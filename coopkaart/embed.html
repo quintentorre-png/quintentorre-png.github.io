@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="vendor/leaflet-bundle.css">
+<link rel="stylesheet" href="css/coopkaart.css">
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="js/config.js"></script>
+<script src="js/coopkaart.js"></script>
+<title>Co-opkaart</title>
+<style>html,body{height:100%;background:transparent} #kaart{height:100%} .ck{border-radius:8px}</style></head>
+<body><div id="kaart"></div>
+<script>
+// Instellingen via ?thema=wonen&wijk=Zuidoost (eigen website) of #wonen, #zuidoost, #wonen-zuidoost
+const q=new URLSearchParams(location.search), h=(location.hash||'').slice(1).toLowerCase().split('-');
+const wijken={centrum:'Centrum',noord:'Noord',west:'West',nieuwwest:'Nieuw-West',zuid:'Zuid',oost:'Oost',zuidoost:'Zuidoost',weesp:'Weesp'};
+let thema=q.get('thema')||h.find(x=>COOPKAART_CATS[x])||null;
+let wijk=q.get('wijk')||wijken[(h.find(x=>wijken[x])||'')]||'';
+const compact=q.get('lijst')!=='ja' && !h.includes('lijst');
+Coopkaart.Data.laad().then(()=>{const k=Coopkaart.maakKaart(document.getElementById('kaart'),{compact,thema,wijk});
+addEventListener('hashchange',()=>{const h2=location.hash.slice(1).toLowerCase().split('-');k.zet({thema:h2.find(x=>COOPKAART_CATS[x])||null,wijk:wijken[(h2.find(x=>wijken[x])||'')]||''});});});
+</script></body></html>

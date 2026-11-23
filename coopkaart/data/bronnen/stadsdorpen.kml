@@ -1,0 +1,878 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Alle stadsdorpen in Amsterdam en omgeving</name>
+    <description>Op deze kaart vind je alle stadsdorpen die in Amsterdam en omgeving actief zijn. Door te klikken op een druppel zie je meer informatie en een link naar de website van elk stadsdorp.</description>
+    <Style id="icon-1899-0288D1-normal">
+      <IconStyle>
+        <color>ffd18802</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+        <hotSpot x="32" xunits="pixels" y="64" yunits="insetPixels"/>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-1899-0288D1-highlight">
+      <IconStyle>
+        <color>ffd18802</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+        <hotSpot x="32" xunits="pixels" y="64" yunits="insetPixels"/>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-1899-0288D1">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-1899-0288D1-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-1899-0288D1-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Folder>
+      <name>Actueel stadsdorpen 2024kaart.xlsx</name>
+      <Placemark>
+        <name>Buurtdorp Ouderkerk</name>
+        <address>Buurtdorp Ouderkerk Diederick van Haarlemstraat</address>
+        <description><![CDATA[Place: Ouderkerk aan de Amstel<br>Address: Diederick van Haarlemstraat<br>Website: www.Coherente.nl/buurtdorp<br>Stadsdeel: Buiten Amsterdam<br>Rechtsvorm: deel van buurtorganisatie<br>Opgericht in: Jan-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Ouderkerk aan de Amstel</value>
+          </Data>
+          <Data name="Address">
+            <value>Diederick van Haarlemstraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.Coherente.nl/buurtdorp</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Buiten Amsterdam</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>deel van buurtorganisatie</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Beter een Goede Buurt</name>
+        <address>Stadsdorp Beter een Goede Buurt Hoofddorpplein</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Hoofddorpplein<br>Website: www.betereengoedebuurt.nl<br>Stadsdeel: Zuid<br>Rechtsvorm: B.V.<br>Opgericht in: Jan-20]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Hoofddorpplein</value>
+          </Data>
+          <Data name="Website">
+            <value>www.betereengoedebuurt.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>B.V.</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-20</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Centrum Oost</name>
+        <address>Stadsdorp Centrum Oost Wilhelmina Blombergplein</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Wilhelmina Blombergplein<br>Website: www.stadsdorpcentrumoost.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: vereniging<br>Opgericht in: May-13]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Wilhelmina Blombergplein</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpcentrumoost.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>May-13</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp de Pijp</name>
+        <address>Stadsdorp de Pijp Tolstraat</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Tolstraat<br>Website: www.stadsdorpdepijp.nl<br>Stadsdeel: Zuid<br>Rechtsvorm: vereniging<br>Opgericht in: Mar-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Tolstraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpdepijp.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Mar-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Dijk en Plein</name>
+        <address>Stadsdorp Dijk en Plein Haarlemmerdijk</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Haarlemmerdijk<br>Website: www.dijkenplein.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: vereniging<br>Opgericht in: Jan-17]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Haarlemmerdijk</value>
+          </Data>
+          <Data name="Website">
+            <value>www.dijkenplein.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-17</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Elsrijk</name>
+        <address>Stadsdorp Elsrijk Rembrandtweg</address>
+        <description><![CDATA[Place: Amstelveen<br>Address: Rembrandtweg<br>Website: www.stadsdorpelsrijk.nl<br>Stadsdeel: Buiten Amsterdam<br>Rechtsvorm: stichting<br>Opgericht in: Feb-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amstelveen</value>
+          </Data>
+          <Data name="Address">
+            <value>Rembrandtweg</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpelsrijk.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Buiten Amsterdam</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>stichting</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Feb-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Geerdinkhof</name>
+        <address>Stadsdorp Geerdinkhof Geerdinkhof</address>
+        <description><![CDATA[Place: Amsterdam-ZuidOost<br>Address: Geerdinkhof<br>Website: www.stadsdorpgeerdinkhof.nl<br>Stadsdeel: Zuid-Oost<br>Rechtsvorm: deel van buurtorganisatie<br>Opgericht in: Jan-17]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam-ZuidOost</value>
+          </Data>
+          <Data name="Address">
+            <value>Geerdinkhof</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpgeerdinkhof.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid-Oost</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>deel van buurtorganisatie</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-17</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Goud</name>
+        <address>Stadsdorp Goud Gouden Leeuw</address>
+        <description><![CDATA[Place: Amsterdam-ZuidOost<br>Address: Gouden Leeuw<br>Website: https://www.facebook.com/profile.php?id=100093272594408<br>Stadsdeel: Zuid-Oost<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Feb-20]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam-ZuidOost</value>
+          </Data>
+          <Data name="Address">
+            <value>Gouden Leeuw</value>
+          </Data>
+          <Data name="Website">
+            <value>https://www.facebook.com/profile.php?id=100093272594408</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid-Oost</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Feb-20</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Grachten en Straatjes</name>
+        <address>Stadsdorp Grachten en Straatjes Herengracht</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Herengracht<br>Website: www.stadsdorpgrachtenstraatjes.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: vereniging<br>Opgericht in: Feb-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Herengracht</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpgrachtenstraatjes.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Feb-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Doe je Mee Ijburg</name>
+        <address>Doe je Mee Ijburg Ijburglaan</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Ijburglaan<br>Website: https://www.ijburgdoejemee.nl<br>Stadsdeel: Oost<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Oct-22]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Ijburglaan</value>
+          </Data>
+          <Data name="Website">
+            <value>https://www.ijburgdoejemee.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Oost</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Oct-22</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Java-eiland</name>
+        <address>Stadsdorp Java-eiland Sumatrakade</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Sumatrakade<br>Website: www.stadsdorpjava-eiland.nl<br>Stadsdeel: Oost<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Mar-15]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Sumatrakade</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpjava-eiland.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Oost</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Mar-15</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp KNSM</name>
+        <address>Stadsdorp KNSM KNSM-laan</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: KNSM-laan<br>Website: www.stadsdorpknsm.nl<br>Stadsdeel: Oost<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jan-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>KNSM-laan</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpknsm.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Oost</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Nabuurschap Landsmeer</name>
+        <address>Nabuurschap Landsmeer Zultestraat</address>
+        <description><![CDATA[Place: Landsmeer<br>Address: Zultestraat<br>Website: www.nabuurschaplandsmeer.nl<br>Stadsdeel: Buiten Amsterdam<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jan-20]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Landsmeer</value>
+          </Data>
+          <Data name="Address">
+            <value>Zultestraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.nabuurschaplandsmeer.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Buiten Amsterdam</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-20</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Nieuwmarkt</name>
+        <address>Stadsdorp Nieuwmarkt Nieuwmarkt</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Nieuwmarkt<br>Website: www.stadsdorpnieuwmarkt.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jan-12]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Nieuwmarkt</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpnieuwmarkt.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-12</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Noord-Jordaan</name>
+        <address>Stadsdorp Noord-Jordaan Vuile Weespad</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Vuile Weespad<br>Website: www.stadsdorpnoordjordaan.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jan-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Vuile Weespad</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpnoordjordaan.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Olympia</name>
+        <address>Stadsdorp Olympia Olympiaplein</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Olympiaplein<br>Website: www.stadsdorp-olympia.nl<br>Stadsdeel: Zuid<br>Rechtsvorm: vereniging<br>Opgericht in: Oct-15]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Olympiaplein</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorp-olympia.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Oct-15</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Overtoomsesluis</name>
+        <address>Stadsdorp Overtoomsesluis J.J. Cremerplein</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: J.J. Cremerplein<br>Website: www.stadsdorpovertoomsesluis.nl<br>Stadsdeel: West<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Apr-15]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>J.J. Cremerplein</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpovertoomsesluis.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>West</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Apr-15</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Postjesbuurt</name>
+        <address>Stadsdorp Postjesbuurt Corantijnstraat</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Corantijnstraat<br>Website: www.stadsdorppostjesbuurt.nl<br>Stadsdeel: West<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jan-17]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Corantijnstraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorppostjesbuurt.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>West</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-17</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Rivierenbuurt</name>
+        <address>Stadsdorp Rivierenbuurt Rooseveltlaan</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Rooseveltlaan<br>Website: www.stadsdorprivierenbuurt.nl<br>Stadsdeel: Zuid<br>Rechtsvorm: informele vereniging<br>Opgericht in: Sep-13]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Rooseveltlaan</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorprivierenbuurt.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>informele vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Sep-13</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Utrechtsestraat</name>
+        <address>Stadsdorp Utrechtsestraat Utrechtsestraat</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Utrechtsestraat<br>Website: www.stadsdorputrechtsestraat.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Aug-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Utrechtsestraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorputrechtsestraat.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Aug-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Vondeldorp</name>
+        <address>Stadsdorp Vondeldorp Johannes Verhulststraat</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Johannes Verhulststraat<br>Website: www.stadsdorpvondelpark.nl<br>Stadsdeel: Zuid<br>Rechtsvorm: vereniging<br>Opgericht in: Jul-13]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Johannes Verhulststraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpvondelpark.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jul-13</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Vondel Helmers</name>
+        <address>Stadsdorp Vondel Helmers Eerste Helmersstraat</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Eerste Helmersstraat<br>Website: www.stadsdorpvondelhelmers.nl<br>Stadsdeel: West<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jul-13]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Eerste Helmersstraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpvondelhelmers.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>West</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jul-13</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Westerdok</name>
+        <address>Stadsdorp Westerdok Westerdok</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Westerdok<br>Website: www.stadsdorpwesterdok.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: stichting<br>Opgericht in: Nov-14]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Westerdok</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpwesterdok.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>stichting</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Nov-14</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Wetering+</name>
+        <address>Stadsdorp Wetering+ 1e Weteringdwarsstraat</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: 1e Weteringdwarsstraat<br>Website: www.stadsdorpweteringplus.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: stichting<br>Opgericht in: Aug-15]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>1e Weteringdwarsstraat</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpweteringplus.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>stichting</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Aug-15</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>StadsdorpBuurt7</name>
+        <address>StadsdorpBuurt7 Brouwersgracht</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Brouwersgracht<br>Website: www.stadsdorpbuurt7.nl<br>Stadsdeel: Centrum<br>Rechtsvorm: stichting<br>Opgericht in: Jul-13]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Brouwersgracht</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpbuurt7.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>stichting</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jul-13</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Zuid</name>
+        <address>Stadsdorp Zuid Olympiaplein</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Olympiaplein<br>Website: www.stadsdorpzuid.nl<br>Stadsdeel: Zuid<br>Rechtsvorm: vereniging<br>Opgericht in: Oct-10]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Olympiaplein</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpzuid.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Oct-10</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Westerpark</name>
+        <address>Stadsdorp Westerpark De Wittenkade</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: De Wittenkade<br>Website: www.stadsdorpwesterpark.nl<br>Stadsdeel: West<br>Rechtsvorm: informele vereniging<br>Opgericht in: Jun-17]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>De Wittenkade</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpwesterpark.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>West</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>informele vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jun-17</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp ZuidOost</name>
+        <address>Stadsdorp ZuidOost Geldershoofd</address>
+        <description><![CDATA[Place: Amsterdam-ZuidOost<br>Address: Geldershoofd<br>Website: geen<br>Stadsdeel: Zuid-Oost<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jan-19]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam-ZuidOost</value>
+          </Data>
+          <Data name="Address">
+            <value>Geldershoofd</value>
+          </Data>
+          <Data name="Website">
+            <value>geen</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Zuid-Oost</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-19</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Roze Stadsdorp</name>
+        <address>Roze Stadsdorp Elandsgracht</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Elandsgracht<br>Website: www.rozestadsdorp.amsterdam<br>Stadsdeel: Centrum<br>Rechtsvorm: vereniging<br>Opgericht in: Apr-15]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Elandsgracht</value>
+          </Data>
+          <Data name="Website">
+            <value>www.rozestadsdorp.amsterdam</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Centrum</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>vereniging</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Apr-15</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp de Aker</name>
+        <address>Stadsdorp de Aker Rudi Bloemgartensingel</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Rudi Bloemgartensingel<br>Website: www.stadsdorpaker.nl<br>Stadsdeel: Nieuw-West<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Oct-22]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Rudi Bloemgartensingel</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpaker.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Nieuw-West</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Oct-22</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Columbusplein</name>
+        <address>Stadsdorp Columbusplein Columbusplein</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Columbusplein<br>Website: www.stadsdorpcolumbusplein<br>Stadsdeel: West<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: May-22]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Columbusplein</value>
+          </Data>
+          <Data name="Website">
+            <value>www.stadsdorpcolumbusplein</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>West</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>May-22</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Stadsdorp Slotervaart-Noord</name>
+        <address>Stadsdorp Slotervaart-Noord Bonnefantenstraat</address>
+        <description><![CDATA[Place: Amsterdam<br>Address: Bonnefantenstraat<br>Website: https://www.stadsdorp-slotervaart-noord.nl<br>Stadsdeel: Nieuw West<br>Rechtsvorm: niet formeel georganiseerd<br>Opgericht in: Jan-24]]></description>
+        <styleUrl>#icon-1899-0288D1</styleUrl>
+        <ExtendedData>
+          <Data name="Place">
+            <value>Amsterdam</value>
+          </Data>
+          <Data name="Address">
+            <value>Bonnefantenstraat</value>
+          </Data>
+          <Data name="Website">
+            <value>https://www.stadsdorp-slotervaart-noord.nl</value>
+          </Data>
+          <Data name="Stadsdeel">
+            <value>Nieuw West</value>
+          </Data>
+          <Data name="Rechtsvorm">
+            <value>niet formeel georganiseerd</value>
+          </Data>
+          <Data name="Opgericht in">
+            <value>Jan-24</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

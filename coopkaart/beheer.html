@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="vendor/leaflet-bundle.css">
+<link rel="stylesheet" href="css/coopkaart.css">
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="js/config.js"></script>
+<script src="js/coopkaart.js"></script>
+<title>Co-opkaart beheer</title>
+<style>
+main{max-width:1200px;margin:0 auto;padding:16px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:8px 12px;cursor:pointer;border-bottom:2px solid transparent;font-size:14px}
+.tabs button.on{border-color:var(--accent);font-weight:500}
+.tabs .n{background:#a0483a;color:#fff;border-radius:99px;font-size:11px;padding:1px 6px;margin-left:4px}
+.rij{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.rij .veld{width:auto;flex:1 1 180px}
+.grid{display:grid;grid-template-columns:1fr 420px;gap:14px;align-items:start}
+table{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:12.5px;background:#f8f5ee}
+tr.k{cursor:pointer} tr.k:hover{background:#f6f2e8} tr.sel{background:#eef3ee}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.st{font-size:11.5px;border-radius:99px;padding:1px 7px;background:#eee}
+.st.gewijzigd{background:#f3e9cf}.st.nieuw{background:#dde9de}.st.verwijderd{background:#f2dcd7}
+.paneel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.paneel h3{margin:0 0 6px}
+#minikaart{height:220px;border-radius:8px;border:1px solid var(--line);margin-top:4px}
+.fotovak{display:flex;gap:10px;align-items:center}.fotovak img{width:110px;height:66px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kaartje{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
+.kaartje h4{margin:0 0 4px}.kaartje .meta{font-size:12.5px;color:var(--muted)}
+.uitleg{max-width:760px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:18px}
+.uitleg h3{margin:16px 0 4px}.uitleg li{margin:4px 0}
+.meer{padding:8px;text-align:center}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.paneel{position:static;max-height:none}.verberg{display:none}}
+</style></head>
+<body><header class="top"><a class="merk" href="index.html"><span class="logo">MC</span><span><b>Co-opkaart</b><small>van MeentCoop</small></span></a><nav><a href="index.html">De kaart</a><a href="plugin.html">Op je eigen website</a><a href="beheer.html" class="on">Beheer</a></nav></header>
+<main>
+<div id="status" class="melding">Beheer laden…</div>
+<div class="tabs"><button data-t="init" class="on">Initiatieven</button><button data-t="aanm">Aanmeldingen<span class="n" id="n-aanm" hidden></span></button><button data-t="meld">Meldingen<span class="n" id="n-meld" hidden></span></button><button data-t="uitleg">Handleiding</button></div>
+
+<section id="t-init">
+ <div class="rij"><input class="veld" id="zoek" placeholder="Zoek initiatief"><select class="veld" id="fcat"></select><select class="veld" id="fstat"><option value="">Alle</option><option value="gewijzigd">Gewijzigd</option><option value="nieuw">Zelf toegevoegd</option><option value="verwijderd">Verwijderd</option><option value="zonderfoto">Zonder foto</option></select>
+ <button class="knop" id="nieuw">+ Nieuw initiatief</button><button class="knop licht" id="export">Kopieer dataset (JSON)</button></div>
+ <div class="grid"><div><table><thead><tr><th>Naam</th><th class="verberg">Soort</th><th>Stadsdeel</th><th class="verberg">Bron</th><th></th></tr></thead><tbody id="rijen"></tbody></table><div class="meer" id="meer"></div></div>
+ <div class="paneel" id="paneel"><h3>Kies een initiatief</h3><p style="color:var(--muted);font-size:14px">Klik op een regel om te bewerken, of voeg een nieuw initiatief toe. Wijzigingen staan direct op de kaart en blijven bestaan na de maandelijkse update.</p></div></div>
+</section>
+<section id="t-aanm" hidden></section>
+<section id="t-meld" hidden></section>
+<section id="t-uitleg" hidden><div class="uitleg">
+<h2 style="margin-top:0">Hoe werkt de Co-opkaart achter de schermen?</h2>
+<h3>1. De basis: maandelijks uit open bronnen</h3>
+<p>Eén keer per maand draait het script <code>scripts/bouw_dataset.py</code>. Dat haalt alles opnieuw op uit dezelfde bronnen als de Monitor Gemeenschapseconomie (AmsterDOEN, 2025): de open data van de gemeente (voedselinitiatieven, stadslandbouw, buurtcompost), Repair Cafés Amsterdam, de kaart van buurtplatforms, het Netwerk Amsterdamse Stadsdorpen en het Platform Wooncoöperaties. Adressen worden omgezet naar een plek op de kaart via PDOK, de gratis adresdienst van de overheid. Het resultaat is <code>data/initiatieven.json</code>.</p>
+<h3>2. Daarbovenop: jullie eigen wijzigingen</h3>
+<p>Alles wat je hier aanpast, toevoegt of verwijdert, wordt apart opgeslagen. Bij de maandelijkse update gaat dat dus niet verloren: jouw correctie wint altijd van de bron. Wil je toch terug naar wat de bron zegt? Kies dan "Terug naar bron".</p>
+<h3>3. Aanmeldingen en meldingen</h3>
+<p>Bezoekers kunnen een initiatief aanmelden of melden dat iets niet klopt. Die komen binnen onder de tabbladen hierboven. Met "Op de kaart zetten" maak je van een aanmelding een initiatief: kies dan nog even de plek op de minikaart.</p>
+<h3>4. Foto's</h3>
+<p>Upload een foto bij een initiatief, of plak een link. Zonder foto toont de kaart automatisch een vlak in de kleur en met het icoon van het thema.</p>
+<h3>5. Op andere websites</h3>
+<p>Partners plakken de code van de pagina "Op je eigen website". Die laadt <code>plugin.js</code>, die de kaart als venster op hun site zet. Iedereen kijkt naar dezelfde data.</p>
+<h3>Nog te doen voor de echte lancering</h3>
+<ul><li>Een vaste plek op internet kiezen (bijvoorbeeld kaart.meentcoop.nl) en de bestanden daar neerzetten.</li><li>Een mailadres voor vragen invullen in <code>js/config.js</code>.</li><li>Het Meentcoop-logo toevoegen.</li><li>Ontbrekende bronnen toevoegen: energiecoöperaties, minibiebs, kringloopwinkels, broodfondsen.</li><li>De wooncoöperaties zonder adres aanvullen (zie <code>data/nog_te_plaatsen.csv</code>).</li></ul>
+</div></section>
+</main>
+<script>
+const C=Coopkaart, CATS=COOPKAART_CATS, esc=C.esc;
+let db=null, assets=null, magSchrijven=false, aanm=[], meld=[], sel=null, toon=100, edMap=null, edMarker=null, vanAanm=null;
+const vandaag=()=>new Date().toISOString().slice(0,10);
+document.getElementById('fcat').innerHTML='<option value="">Alle thema\'s</option>'+Object.entries(CATS).map(([k,c])=>`<option value="${k}">${esc(c.naam)}</option>`).join('');
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['init','aanm','meld','uitleg'].forEach(t=>document.getElementById('t-'+t).hidden=t!==b.dataset.t);});
+function status(t,fout){const s=document.getElementById('status');s.textContent=t;s.className='melding'+(fout?' fout':'');s.hidden=!t;}
+
+function rijen(){
+  const wz=C.Data.wijz, basisIds=new Set(C.Data.basis.map(i=>i.id));
+  const alle=new Map(C.Data.basis.map(i=>[i.id,Object.assign({},i,{_st:''})]));
+  for(const [id,w] of Object.entries(wz)){ if(!w)continue; const o=alle.get(id)||{id};
+    if(w.verwijderd) alle.set(id,Object.assign({},o,{_st:'verwijderd'}));
+    else alle.set(id,Object.assign({},o,w.velden||{},{id,_st:basisIds.has(id)?'gewijzigd':'nieuw'})); }
+  return [...alle.values()];
+}
+function lijst(){
+  const z=document.getElementById('zoek').value.trim().toLowerCase(), fc=fcat.value, fs=fstat.value;
+  let r=rijen().filter(i=>(!fc||i.categorie===fc)&&(!fs||(fs==='zonderfoto'?!i.afbeelding&&i._st!=='verwijderd':i._st===fs))&&(!z||(i.naam+' '+i.soort+' '+i.adres+' '+i.stadsdeel).toLowerCase().includes(z)));
+  r.sort((a,b)=>(b._st?1:0)-(a._st?1:0)||String(a.naam).localeCompare(b.naam,'nl'));
+  document.getElementById('rijen').innerHTML=r.slice(0,toon).map(i=>`<tr class="k${sel===i.id?' sel':''}" data-id="${esc(i.id)}"><td><span class="dot" style="background:${(CATS[i.categorie]||{}).kleur}"></span>${esc(i.naam)}</td><td class="verberg">${esc(i.soort)}</td><td>${esc(i.stadsdeel)}</td><td class="verberg" style="font-size:12px;color:var(--muted)">${esc(i.bron||'')}</td><td>${i._st?`<span class="st ${i._st}">${i._st==='nieuw'?'zelf toegevoegd':i._st}</span>`:''}</td></tr>`).join('');
+  document.getElementById('meer').innerHTML=`<span style="font-size:13px;color:var(--muted)">${r.length} initiatieven</span>`+(r.length>toon?` <button class="knop licht klein" onclick="toon+=200;lijst()">Toon meer</button>`:'');
+}
+document.getElementById('rijen').onclick=e=>{const t=e.target.closest('tr[data-id]'); if(t){const it=rijen().find(i=>i.id===t.dataset.id); bewerk(it);}};
+['zoek','fcat','fstat'].forEach(id=>document.getElementById(id).addEventListener(id==='zoek'?'input':'change',()=>{toon=100;lijst();}));
+
+function slug(s){return String(s).normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'initiatief';}
+async function bewerk(it, nieuw){
+  sel=it?it.id:null; lijst();
+  it=it||{naam:'',categorie:'ontmoeten',soort:'',omschrijving:'',adres:'',stadsdeel:'',website:'',afbeelding:'',lat:null,lng:null,precisie:'adres'};
+  const p=document.getElementById('paneel'), verwijderd=it._st==='verwijderd', heeftWijz=C.Data.wijz[it.id];
+  const wijkOpts=['','Centrum','Noord','West','Nieuw-West','Zuid','Oost','Zuidoost','Weesp','Westpoort'].map(w=>`<option${w===it.stadsdeel?' selected':''}>${w}</option>`).join('');
+  p.innerHTML=`<h3>${nieuw?'Nieuw initiatief':esc(it.naam)}</h3>${verwijderd?'<div class="melding fout">Dit initiatief is verwijderd van de kaart.</div>':''}
+   ${!magSchrijven?'<div class="melding fout">Je kunt hier kijken, maar alleen beheerders kunnen opslaan.</div>':''}
+   <label class="v">Naam</label><input class="veld" id="f-naam" value="${esc(it.naam)}">
+   <div class="twee"><div><label class="v">Thema</label><select class="veld" id="f-cat">${Object.entries(CATS).map(([k,c])=>`<option value="${k}"${k===it.categorie?' selected':''}>${esc(c.naam)}</option>`).join('')}</select></div>
+   <div><label class="v">Soort</label><input class="veld" id="f-soort" value="${esc(it.soort)}" placeholder="bv. Wooncoöperatie"></div></div>
+   <label class="v">Korte omschrijving</label><textarea class="veld" id="f-oms">${esc(it.omschrijving||'')}</textarea>
+   <div class="twee"><div><label class="v">Adres</label><input class="veld" id="f-adres" value="${esc(it.adres||'')}"></div><div><label class="v">Stadsdeel</label><select class="veld" id="f-wijk">${wijkOpts}</select></div></div>
+   <label class="v">Website</label><input class="veld" id="f-web" value="${esc(it.website||'')}">
+   <label class="v">Plek op de kaart (klik of sleep de punaise)</label><div id="minikaart"></div>
+   <div style="font-size:12px;color:var(--muted)" id="f-pos"></div>
+   <label class="v">Foto</label><div class="fotovak"><img id="f-img" src="${esc(C.foto(it))}"><div><input type="file" id="f-file" accept="image/*" ${assets?'':'disabled'}><br><input class="veld" id="f-url" placeholder="of plak een link naar een foto" value="${esc(it.afbeelding||'')}" style="margin-top:6px"></div></div>
+   <div class="melding" id="f-msg" hidden></div>
+   <div class="rij" style="margin-top:12px"><button class="knop" id="f-opslaan" ${magSchrijven?'':'disabled'}>${verwijderd?'Terugzetten op de kaart':'Opslaan'}</button>
+   ${!nieuw&&!verwijderd?`<button class="knop rood" id="f-weg" ${magSchrijven?'':'disabled'}>Verwijderen</button>`:''}
+   ${heeftWijz&&C.Data.basis.some(b=>b.id===it.id)?`<button class="knop licht" id="f-reset" ${magSchrijven?'':'disabled'}>Terug naar bron</button>`:''}</div>
+   ${it.bron?`<p style="font-size:12px;color:var(--muted)">Bron: ${esc(it.bron)}</p>`:''}`;
+  let pos=it.lat!=null?[it.lat,it.lng]:null;
+  const g=await C.laadBasiskaart();
+  if(edMap){edMap.remove();}
+  edMap=L.map('minikaart',{attributionControl:false}).setView(pos||COOPKAART_CONFIG.centrum,pos?15:11);
+  L.geoJSON(g,{style:{color:'#d6cfbf',weight:1,fillColor:'#ede8dc',fillOpacity:1},interactive:false}).addTo(edMap);
+  document.getElementById('minikaart').style.background='var(--water)';
+  function zet(ll){pos=[+ll.lat.toFixed(6),+ll.lng.toFixed(6)]; if(!edMarker||!edMap.hasLayer(edMarker)){edMarker=L.marker(pos,{draggable:true,icon:L.divIcon({className:'',iconSize:[22,22],html:'<span style="display:block;width:22px;height:22px;border-radius:50%;background:#a0483a;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>'})}).addTo(edMap);edMarker.on('dragend',e=>zet(e.target.getLatLng()));} else edMarker.setLatLng(pos); document.getElementById('f-pos').textContent=`${pos[0]}, ${pos[1]}`;}
+  edMarker=null; if(pos) zet({lat:pos[0],lng:pos[1]}); else document.getElementById('f-pos').textContent='Nog geen plek gekozen: klik op de kaart.';
+  edMap.on('click',e=>zet(e.latlng));
+  setTimeout(()=>edMap.invalidateSize(),100);
+  const msg=(t,f)=>{const m=document.getElementById('f-msg');m.hidden=false;m.textContent=t;m.className='melding'+(f?' fout':'');};
+  document.getElementById('f-url').oninput=e=>{document.getElementById('f-img').src=e.target.value||C.placeholder({categorie:document.getElementById('f-cat').value,id:it.id||'nieuw',soort:document.getElementById('f-soort').value});};
+  document.getElementById('f-cat').onchange=e=>{if(!document.getElementById('f-url').value)document.getElementById('f-img').src=C.placeholder({categorie:e.target.value,id:it.id||'nieuw',soort:document.getElementById('f-soort').value});};
+  document.getElementById('f-file').onchange=async e=>{const f=e.target.files[0]; if(!f||!assets)return; msg('Foto uploaden…'); try{const r=await assets.upload(f); document.getElementById('f-url').value='/_blob/'+r.id; document.getElementById('f-img').src=r.url; msg('Foto geüpload. Vergeet niet op te slaan.');}catch(err){msg('Uploaden lukte niet: '+(err.message||err.code),true);}};
+  document.getElementById('f-opslaan').onclick=async()=>{
+    const v={naam:document.getElementById('f-naam').value.trim(),categorie:document.getElementById('f-cat').value,soort:document.getElementById('f-soort').value.trim(),omschrijving:document.getElementById('f-oms').value.trim(),adres:document.getElementById('f-adres').value.trim(),stadsdeel:document.getElementById('f-wijk').value,website:document.getElementById('f-web').value.trim(),afbeelding:document.getElementById('f-url').value.trim()};
+    if(!v.naam)return msg('Vul een naam in.',true); if(!pos)return msg('Kies een plek op de minikaart.',true);
+    v.lat=pos[0]; v.lng=pos[1]; v.precisie='adres'; if(!v.soort)v.soort=CATS[v.categorie].naam;
+    let id=it.id; if(nieuw||!id){id=slug(v.naam); const bestaand=new Set(rijen().map(r=>r.id)); let n=2,b=id; while(bestaand.has(id))id=b+'-'+(n++); v.bron=v.bron||COOPKAART_CONFIG.organisatie;}
+    try{await db.doc('wijzigingen/'+id).set({velden:v,verwijderd:false,datum:new Date().toISOString()}); msg('Opgeslagen. Staat nu op de kaart.');
+      if(vanAanm){await db.doc('aanmeldingen/'+vanAanm).update({status:'verwerkt',initiatief:id}); vanAanm=null;}
+      sel=id; lijst();}catch(err){msg('Opslaan lukte niet ('+(err.code||err.message)+').',true);}
+  };
+  const weg=document.getElementById('f-weg'); if(weg) weg.onclick=async()=>{ if(!weg.dataset.zeker){weg.dataset.zeker=1;weg.textContent='Zeker weten? Klik nog eens';return;}
+    try{await db.doc('wijzigingen/'+it.id).set({verwijderd:true,datum:new Date().toISOString(),velden:{naam:it.naam}}); msg('Verwijderd van de kaart. Je kunt het terugzetten via het filter "Verwijderd".');}catch(err){msg('Lukte niet ('+(err.code||err.message)+').',true);} };
+  const rs=document.getElementById('f-reset'); if(rs) rs.onclick=async()=>{try{await db.doc('wijzigingen/'+it.id).delete(); msg('Teruggezet naar wat de bron zegt.');}catch(err){msg('Lukte niet.',true);}};
+}
+document.getElementById('nieuw').onclick=()=>{vanAanm=null;bewerk(null,true);};
+document.getElementById('export').onclick=async()=>{const data={versie:vandaag(),aantal:C.Data.items.length,initiatieven:C.Data.items}; try{await navigator.clipboard.writeText(JSON.stringify(data,null,1)); status('Dataset gekopieerd ('+data.aantal+' initiatieven). Plak hem in data/initiatieven.json op de eigen website.');}catch(e){status('Kopiëren lukte niet in deze weergave.',true);}};
+
+function inbox(soort,lijstje){
+  const el=document.getElementById(soort==='aanmeldingen'?'t-aanm':'t-meld'), open=lijstje.filter(x=>x.status==='nieuw');
+  const n=document.getElementById(soort==='aanmeldingen'?'n-aanm':'n-meld'); n.hidden=!open.length; n.textContent=open.length;
+  if(!lijstje.length){el.innerHTML=`<p style="color:var(--muted)">Nog geen ${soort}. Bezoekers sturen die in via de kaart.</p>`;return;}
+  el.innerHTML=lijstje.sort((a,b)=>String(b.datum).localeCompare(a.datum)).map(x=>`<div class="kaartje"><h4>${esc(x.naam||x.initiatief_naam||'(zonder naam)')} <span class="st ${x.status==='nieuw'?'nieuw':''}">${esc(x.status)}</span></h4>
+    <div class="meta">${esc(String(x.datum).slice(0,10))}${x.contact?' · '+esc(x.contact):''}</div>
+    ${soort==='aanmeldingen'?`<p>${esc((CATS[x.categorie]||{}).naam||'')} · ${esc(x.adres||'geen adres')}${x.website?' · '+esc(x.website):''}</p><p>${esc(x.omschrijving||'')}</p>`:`<p>${esc(x.bericht||'')}</p>`}
+    <div class="rij">${soort==='aanmeldingen'?`<button class="knop klein" data-a="plaats" data-id="${x._id}">Op de kaart zetten</button>`:`<button class="knop klein" data-a="open" data-id="${esc(x.initiatief)}">Initiatief openen</button>`}
+    ${x.status==='nieuw'?`<button class="knop licht klein" data-a="${soort==='aanmeldingen'?'afwijzen':'klaar'}" data-id="${x._id}">${soort==='aanmeldingen'?'Afwijzen':'Afgehandeld'}</button>`:''}</div></div>`).join('');
+  el.onclick=async e=>{const b=e.target.closest('button[data-a]'); if(!b)return; const a=b.dataset.a,id=b.dataset.id;
+    if(a==='plaats'){const x=aanm.find(y=>y._id===id); vanAanm=id; document.querySelector('.tabs button[data-t=init]').click(); bewerk({naam:x.naam,categorie:CATS[x.categorie]?x.categorie:'ontmoeten',soort:'',omschrijving:x.omschrijving,adres:x.adres,website:x.website,stadsdeel:'',afbeelding:'',lat:null,lng:null},true);}
+    if(a==='open'){document.querySelector('.tabs button[data-t=init]').click(); const it=rijen().find(i=>i.id===id); if(it)bewerk(it); const m=meld.find(y=>y.initiatief===id&&y.status==='nieuw'); if(m) db.doc('meldingen/'+m._id).update({status:'gezien'}).catch(()=>{});}
+    if(a==='afwijzen'||a==='klaar'){try{await db.doc(soort+'/'+id).update({status:a==='afwijzen'?'afgewezen':'afgehandeld'});}catch(err){status('Lukte niet: '+(err.code||err.message),true);}}};
+}
+
+(async()=>{
+  await C.Data.laad(); C.Data.op(()=>lijst()); lijst();
+  if(!window.claude||!window.claude.use){status('Beheer werkt alleen binnen de Co-opkaart-omgeving met een database. De kaart zelf werkt wel.',true);return;}
+  db=await claude.use('db');
+  if(!db){status('Geen verbinding met de database in deze weergave. Open de pagina ingelogd.',true);return;}
+  const user=await claude.use('user'); assets=await claude.use('assets').catch(()=>null);
+  try{magSchrijven=user?!!(await user.canEdit()):true;}catch(e){magSchrijven=true;}
+  status(magSchrijven?'':'Je bekijkt het beheer zonder schrijfrechten.',!magSchrijven);
+  db.collection('aanmeldingen').onSnapshot(s=>{aanm=s.docs.map(d=>Object.assign({_id:d.id},d.data()));inbox('aanmeldingen',aanm);},e=>console.warn(e));
+  db.collection('meldingen').onSnapshot(s=>{meld=s.docs.map(d=>Object.assign({_id:d.id},d.data()));inbox('meldingen',meld);},e=>console.warn(e));
+})();
+</script></body></html>

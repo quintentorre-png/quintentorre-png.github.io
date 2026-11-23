@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="vendor/leaflet-bundle.css">
+<link rel="stylesheet" href="css/coopkaart.css">
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="js/config.js"></script>
+<script src="js/coopkaart.js"></script>
+<title>Co-opkaart op je eigen website</title>
+<style>main{max-width:1180px;margin:0 auto;padding:16px} h1{font-size:22px;margin:4px 0} .intro{max-width:720px;margin-bottom:14px}
+.twee{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:start} .site{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.balk{background:#ece8df;padding:7px 10px;font-size:12px;color:var(--muted)} .binnen{padding:16px} .binnen h2{margin:0 0 4px;font-size:19px} .binnen p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.paneel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px} .paneel h3{margin:0 0 6px}
+pre{background:#2a2926;color:#f1ede3;padding:12px;border-radius:8px;font:12.5px/1.5 "IBM Plex Mono",monospace;white-space:pre-wrap;word-break:break-all}
+#voorbeeld{height:460px} @media(max-width:820px){.twee{grid-template-columns:1fr}}</style></head>
+<body><header class="top"><a class="merk" href="index.html"><span class="logo">MC</span><span><b>Co-opkaart</b><small>van MeentCoop</small></span></a><nav><a href="index.html">De kaart</a><a href="plugin.html" class="on">Op je eigen website</a><a href="beheer.html">Beheer</a></nav></header>
+<main><h1>Eén kaart, op elke website</h1>
+<div class="intro">Elke partner zet de Co-opkaart met een paar regels code op de eigen website. Iedereen toont dezelfde gedeelde kaart, maar kiest zelf wat er standaard aan staat. Een aanmelding of correctie die ergens binnenkomt, is overal meteen zichtbaar. Zo verenigen we de gemeenschapseconomie op één kaart.</div>
+<div class="twee"><div class="site"><div class="balk" id="url">www.partner.nl/kaart</div><div class="binnen"><h2 id="titel">Wat is er in de buurt?</h2><p>Zo ziet de kaart eruit op de website van een partner.</p><div id="voorbeeld"></div></div></div>
+<div class="paneel"><h3>Instellingen</h3>
+<label class="v">Wat staat standaard aan</label><select class="veld" id="thema"><option value="">Alles</option><option value="wonen">Wonen</option><option value="energie">Energie</option><option value="voedsel">Voedsel</option><option value="hergebruik">Repareren & hergebruik</option><option value="ontmoeten">Ontmoeten & zorg</option></select>
+<label class="v">Inzoomen op stadsdeel</label><select class="veld" id="wijk"><option value="">Heel Amsterdam</option><option value="Centrum">Centrum</option><option value="Noord">Noord</option><option value="West">West</option><option value="Nieuw-West">Nieuw-West</option><option value="Zuid">Zuid</option><option value="Oost">Oost</option><option value="Zuidoost">Zuidoost</option><option value="Weesp">Weesp</option></select>
+<label class="v">Hoogte</label><select class="veld" id="hoogte"><option>420</option><option selected>520</option><option>640</option></select>
+<label class="v">Code om op je website te plakken</label><pre id="code"></pre>
+<button class="knop" id="kopie">Kopieer code</button> <span id="gekopieerd" style="font-size:13px;color:var(--accent)"></span>
+<p style="font-size:13px;color:var(--muted);margin-top:12px">Werkt in WordPress, Wix, Squarespace en gewone websites: plak het in een HTML-blok. De kaart staat nu op quintentorre-png.github.io/coopkaart. Later kan dit een eigen adres van MeentCoop worden.</p></div></div></main>
+<script>
+const ADRES='https://quintentorre-png.github.io/coopkaart/';
+let kaart;
+Coopkaart.Data.laad().then(()=>{kaart=Coopkaart.maakKaart(document.getElementById('voorbeeld'),{compact:true});werk();});
+function werk(){const t=thema.value,w=wijk.value;
+ document.getElementById('code').textContent=`<div data-coopkaart${t?` data-thema="${t}"`:''}${w?` data-wijk="${w}"`:''} data-hoogte="${hoogte.value}"></div>\n<script src="${ADRES}plugin.js" async><\/script>`;
+ document.getElementById('titel').textContent=t?COOPKAART_CATS[t].naam+(w?' in '+w:' in Amsterdam'):(w?'Wat is er in '+w+'?':'Wat is er in de buurt?');
+ if(kaart)kaart.zet({thema:t||null,wijk:w});}
+[thema,wijk,hoogte].forEach(x=>x.onchange=werk);
+kopie.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('code').textContent);gekopieerd.textContent='Gekopieerd';}catch(e){gekopieerd.textContent='Selecteer de code en kopieer zelf';}};
+</script></body></html>

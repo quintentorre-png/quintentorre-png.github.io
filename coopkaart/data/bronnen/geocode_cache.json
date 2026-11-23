@@ -1,0 +1,830 @@
+{
+"Spuistraat 216, Amsterdam": {
+"lng": 4.88919812,
+"lat": 52.37167386,
+"type": "adres",
+"label": "Spuistraat 216, 1012VT Amsterdam"
+},
+"Tussen de Bogen 16, Amsterdam": {
+"lng": 4.88826703,
+"lat": 52.38339343,
+"type": "weg",
+"label": "Tussen de Bogen, Amsterdam"
+},
+"Dapperstraat 76, Amsterdam": {
+"lng": 4.92799599,
+"lat": 52.36150382,
+"type": "adres",
+"label": "Dapperstraat 76, 1093BX Amsterdam"
+},
+"Ceintuurbaan 480, Amsterdam": {
+"lng": 4.90458489,
+"lat": 52.35567652,
+"type": "adres",
+"label": "Ceintuurbaan 480, 1074EC Amsterdam"
+},
+"Karnstraat 2, Amsterdam": {
+"lng": 4.94575283,
+"lat": 52.3403841,
+"type": "weg",
+"label": "Karnstraat, Amsterdam"
+},
+"Het Breed 16, Amsterdam": {
+"lng": 4.93172508,
+"lat": 52.39723524,
+"type": "adres",
+"label": "Het Breed 16, 1025KD Amsterdam"
+},
+"A.J. Ernststraat 112, Amsterdam": {
+"lng": 4.87822544,
+"lat": 52.33231476,
+"type": "adres",
+"label": "Arent Janszoon Ernststraat 112, 1082LP Amsterdam"
+},
+"Hoofdweg 495 a, Amsterdam": {
+"lng": 4.846776,
+"lat": 52.37591735,
+"type": "adres",
+"label": "Hoofdweg 495A, 1055SC Amsterdam"
+},
+"Kraaiennest 68, Amsterdam": {
+"lng": 4.98006337,
+"lat": 52.31724105,
+"type": "adres",
+"label": "Kraaiennest 68, 1104CD Amsterdam"
+},
+"Recht Boomssloot 52, Amsterdam": {
+"lng": 4.90348266,
+"lat": 52.37195777,
+"type": "adres",
+"label": "Recht Boomssloot 52, 1011EC Amsterdam"
+},
+"J.M. Coenenstraat 4 - 6, Amsterdam": {
+"lng": 4.88074021,
+"lat": 52.35208954,
+"type": "weg",
+"label": "Joh.M. Coenenstraat, Amsterdam"
+},
+"Arent Krijtsstraat 48hs, Amsterdam": {
+"lng": 4.87535272,
+"lat": 52.33209198,
+"type": "weg",
+"label": "Arent Janszoon Ernststraat, Amsterdam"
+},
+"Holendrechtplein 44, Amsterdam": {
+"lng": 4.96435087,
+"lat": 52.29929126,
+"type": "adres",
+"label": "Holendrechtplein 44, 1106LP Amsterdam"
+},
+"Douwes Dekkerstraat 2, Amsterdam": {
+"lng": 4.86589657,
+"lat": 52.36873119,
+"type": "weg",
+"label": "Douwes Dekkerstraat, Amsterdam"
+},
+"Motorwal 300, Amsterdam": {
+"lng": 4.91777047,
+"lat": 52.38443626,
+"type": "adres",
+"label": "Motorwal 300, 1021PH Amsterdam"
+},
+"Balistraat 48 A, Amsterdam": {
+"lng": 4.93389674,
+"lat": 52.3630275,
+"type": "adres",
+"label": "Balistraat 48A, 1094JN Amsterdam"
+},
+"Lutmastraat 61a, Amsterdam": {
+"lng": 4.89535961,
+"lat": 52.35100987,
+"type": "adres",
+"label": "Lutmastraat 61A, 1073GN Amsterdam"
+},
+"Haarlemmer Houttuinen 8, Amsterdam": {
+"lng": 4.88865192,
+"lat": 52.38286774,
+"type": "weg",
+"label": "Haarlemmer Houttuinen, Amsterdam"
+},
+"Derde Schinkelstraat 9, Amsterdam": {
+"lng": 4.85461203,
+"lat": 52.35285117,
+"type": "weg",
+"label": "Derde Schinkelstraat, Amsterdam"
+},
+"Van Der Hoopstraat 70HS, Amsterdam": {
+"lng": 4.87321028,
+"lat": 52.38443616,
+"type": "weg",
+"label": "Van der Hoopstraat, Amsterdam"
+},
+"Woudrichemstraat 8, Amsterdam": {
+"lng": 4.98769118,
+"lat": 52.29424037,
+"type": "adres",
+"label": "Woudrichemstraat 8, 1107NG Amsterdam"
+},
+"Albardakade 5-7, Amsterdam": {
+"lng": 4.80272749,
+"lat": 52.37802839,
+"type": "adres",
+"label": "Albardakade 7, 1067DD Amsterdam"
+},
+"Geldershoofd 79, Amsterdam": {
+"lng": 4.97069632,
+"lat": 52.32301454,
+"type": "adres",
+"label": "Geldershoofd 79, 1103BG Amsterdam"
+},
+"Elandsgracht 70, Amsterdam": {
+"lng": 4.88090762,
+"lat": 52.36985913,
+"type": "adres",
+"label": "Elandsgracht 70, 1016TX Amsterdam"
+},
+"Erich Salomonstraat 135 - 151, Amsterdam": {
+"lng": 4.99447804,
+"lat": 52.35927565,
+"type": "adres",
+"label": "Erich Salomonstraat 151A, 1087AV Amsterdam"
+},
+"Eerste Helmersstraat 106-N, Amsterdam": {
+"lng": 4.86895772,
+"lat": 52.36210494,
+"type": "adres",
+"label": "Eerste Helmersstraat 106N, 1054EG Amsterdam"
+},
+"Waterlandplein 302, Amsterdam": {
+"lng": 4.95483514,
+"lat": 52.3931107,
+"type": "adres",
+"label": "Waterlandplein 302, 1024NB Amsterdam"
+},
+"OBA maakplaats, Javaplein 2 (oost), Amsterdam": {
+"lng": 4.93941961,
+"lat": 52.36366978,
+"type": "weg",
+"label": "Javaplein, Amsterdam"
+},
+"Pieter Nieuwlandstraat 93, Amsterdam": {
+"lng": 4.92999901,
+"lat": 52.36230249,
+"type": "adres",
+"label": "Pieter Nieuwlandstraat 93, 1093XN Amsterdam"
+},
+"Tussen Meer 68, Amsterdam": {
+"lng": 4.79786743,
+"lat": 52.35805143,
+"type": "adres",
+"label": "Tussen Meer 68, 1069DS Amsterdam"
+},
+"Hulstweg 11, Amsterdam": {
+"lng": 4.90797328,
+"lat": 52.39667417,
+"type": "adres",
+"label": "Hulstweg 11, 1032LB Amsterdam"
+},
+"Toekomsthuis, Arie Biemondstraat 113, Amsterdam": {
+"lng": 4.86716826,
+"lat": 52.36334718,
+"type": "adres",
+"label": "Arie Biemondstraat 113, 1054PD Amsterdam"
+},
+"Columbusplein 253, Amsterdam": {
+"lng": 4.85527586,
+"lat": 52.36571125,
+"type": "adres",
+"label": "Columbusplein 253, 1057TX Amsterdam"
+},
+"C van Eesterenlaan 266, Amsterdam": {
+"lng": 4.93812049,
+"lat": 52.37071909,
+"type": "adres",
+"label": "C. van Eesterenlaan 266, 1019JR Amsterdam"
+},
+"Rijnstraat 115, Amsterdam": {
+"lng": 4.90627404,
+"lat": 52.34418696,
+"type": "adres",
+"label": "Rijnstraat 115, 1079HA Amsterdam"
+},
+"Johan van Hasseltkade 225-b, Amsterdam": {
+"lng": 4.90624583,
+"lat": 52.39462689,
+"type": "adres",
+"label": "Johan van Hasseltkade 225B, 1032LP Amsterdam"
+},
+"Nieuwe Akerweg 14, Amsterdam": {
+"lng": 4.7963339,
+"lat": 52.3420275,
+"type": "adres",
+"label": "Nieuwe Akerweg 14, 1066ES Amsterdam"
+},
+"President Allendelaan 733, Amsterdam": {
+"lng": 4.80532739,
+"lat": 52.36568301,
+"type": "adres",
+"label": "President Allendelaan 733, 1068VN Amsterdam"
+},
+"Wintertuin 24, Amsterdam": {
+"lng": 5.04356448,
+"lat": 52.3051889,
+"type": "adres",
+"label": "Wintertuin 24, 1381BZ Weesp"
+},
+"Van Limburg Stirumstraat 119, Amsterdam": {
+"lng": 4.87654994,
+"lat": 52.3836006,
+"type": "adres",
+"label": "Van Limburg Stirumstraat 119, 1051BA Amsterdam"
+},
+"Kleine Wittenburgerstraat 201, Amsterdam": {
+"lng": 4.92181721,
+"lat": 52.37142195,
+"type": "adres",
+"label": "Kleine Wittenburgerstraat 201, 1018LT Amsterdam"
+},
+"Zonneplein 19, Amsterdam": {
+"lng": 4.89040573,
+"lat": 52.41330984,
+"type": "adres",
+"label": "Zonneplein 19, 1033EJ Amsterdam"
+},
+"Sierplein, Amsterdam": {
+"lng": 4.82605168,
+"lat": 52.35536162,
+"type": "weg",
+"label": "Sierplein, Amsterdam"
+},
+"Lodewijk van Deysselstraat, Amsterdam": {
+"lng": 4.81311028,
+"lat": 52.37751175,
+"type": "weg",
+"label": "Lodewijk van Deysselstraat, Amsterdam"
+},
+"H-buurt, Amsterdam": {
+"lng": 4.76493875,
+"lat": 52.38758558,
+"type": "weg",
+"label": "Dubbele Buurt, Amsterdam"
+},
+"K-Buurt, Amsterdam": {
+"lng": 4.76493875,
+"lat": 52.38758558,
+"type": "weg",
+"label": "Dubbele Buurt, Amsterdam"
+},
+"Riekerhaven, Amsterdam": {
+"lng": 4.83894149,
+"lat": 52.3419382,
+"type": "buurt",
+"label": "Riekerhaven Amsterdam"
+},
+"mosveld 101, Amsterdam": {
+"lng": 4.91387564,
+"lat": 52.39095274,
+"type": "adres",
+"label": "Mosveld 101, 1031AD Amsterdam"
+},
+"Osdorp, Amsterdam": {
+"lng": 4.84304991,
+"lat": 52.35817788,
+"type": "weg",
+"label": "Osdorp 6, Amsterdam"
+},
+"Lelylaan, Amsterdam": {
+"lng": 4.82870978,
+"lat": 52.35772965,
+"type": "weg",
+"label": "Cornelis Lelylaan, Amsterdam"
+},
+"De Pijp, Amsterdam": {
+"lng": 4.8960247,
+"lat": 52.35190862,
+"type": "wijk",
+"label": "Nieuwe Pijp Amsterdam"
+},
+"Jordaan, Amsterdam": {
+"lng": 4.88078276,
+"lat": 52.37480592,
+"type": "wijk",
+"label": "Jordaan Amsterdam"
+},
+"Nieuwmarkt, Amsterdam": {
+"lng": 4.90068715,
+"lat": 52.37243629,
+"type": "weg",
+"label": "Nieuwmarkt, Amsterdam"
+},
+"Amstelveld, Amsterdam": {
+"lng": 4.89753745,
+"lat": 52.36202999,
+"type": "weg",
+"label": "Amstelveld, Amsterdam"
+},
+"Rembrandtplein, Amsterdam": {
+"lng": 4.89671142,
+"lat": 52.36581492,
+"type": "weg",
+"label": "Rembrandtplein, Amsterdam"
+},
+"Kerkstraat 123, Amsterdam": {
+"lng": 4.88781558,
+"lat": 52.36404645,
+"type": "adres",
+"label": "Kerkstraat 123, 1017GE Amsterdam"
+},
+"Plantage Middenlaan 9, Amsterdam": {
+"lng": 4.91431283,
+"lat": 52.36518651,
+"type": "adres",
+"label": "Plantage Middenlaan 50C-9, 1018DH Amsterdam"
+},
+"Edmond halleystraat 15, Amsterdam": {
+"lng": 4.9817229,
+"lat": 52.36037883,
+"type": "adres",
+"label": "Edmond Halleylaan 15, 1086ZV Amsterdam"
+},
+"Javastraat, Amsterdam": {
+"lng": 4.93684779,
+"lat": 52.36375475,
+"type": "weg",
+"label": "Javastraat, Amsterdam"
+},
+"Egoli, Amsterdam": {
+"lng": 4.96181715,
+"lat": 52.32420736,
+"type": "weg",
+"label": "EGoli, Amsterdam"
+},
+"Nellestein, Amsterdam": {
+"lng": 4.99212155,
+"lat": 52.30721862,
+"type": "wijk",
+"label": "Nellestein Amsterdam"
+},
+"Reigersbos, Amsterdam": {
+"lng": 4.97621035,
+"lat": 52.29544227,
+"type": "weg",
+"label": "Reigersbos, Amsterdam"
+},
+"stadionbuurt, Amsterdam": {
+"lng": 4.85792626,
+"lat": 52.34448931,
+"type": "wijk",
+"label": "Stadionbuurt Amsterdam"
+},
+"De Diamantbuurt, Amsterdam": {
+"lng": 4.90684297,
+"lat": 52.35111763,
+"type": "buurt",
+"label": "Diamantbuurt Amsterdam"
+},
+"Floradorp, Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"Fazantenweg 47, Amsterdam": {
+"lng": 4.92098139,
+"lat": 52.38778337,
+"type": "adres",
+"label": "Fazantenweg 47, 1021HK Amsterdam"
+},
+"Aakstraat 60, Amsterdam": {
+"lng": 4.91270505,
+"lat": 52.40757726,
+"type": "adres",
+"label": "Aakstraat 60, 1034BP Amsterdam"
+},
+"Buiksloterham, Amsterdam": {
+"lng": 4.90487149,
+"lat": 52.39691818,
+"type": "buurt",
+"label": "Buiksloterham-Noord Amsterdam"
+},
+"Van der Pekbuurt, Amsterdam": {
+"lng": 4.90981588,
+"lat": 52.38804679,
+"type": "buurt",
+"label": "Van der Pekbuurt Amsterdam"
+},
+"Mosveld 101, Amsterdam": {
+"lng": 4.91387564,
+"lat": 52.39095274,
+"type": "adres",
+"label": "Mosveld 101, 1031AD Amsterdam"
+},
+"Banne Zuid, Amsterdam": {
+"lng": 4.91250289,
+"lat": 52.40666952,
+"type": "weg",
+"label": "Banne Buikslootlaan, Amsterdam"
+},
+"Dorpsweg Ransdorp 35, 1028 BK Amsterdam": {
+"lng": 4.99429634,
+"lat": 52.39273182,
+"type": "adres",
+"label": "Dorpsweg Ransdorp 35, 1028BK Amsterdam"
+},
+"Driemond, Amsterdam": {
+"lng": 5.01848691,
+"lat": 52.3059922,
+"type": "weg",
+"label": "Dorpsplein Driemond, Amsterdam"
+},
+"Gulden winckelstraat, Amsterdam": {
+"lng": 4.84681675,
+"lat": 52.38069553,
+"type": "weg",
+"label": "Gulden Winckelstraat, Amsterdam"
+},
+"Contactweg, Amsterdam": {
+"lng": 4.8551849,
+"lat": 52.39557492,
+"type": "weg",
+"label": "Contactweg, Amsterdam"
+},
+"Klipperstraat, Amsterdam": {
+"lng": 4.912171,
+"lat": 52.40464452,
+"type": "weg",
+"label": "Klipperstraat, Amsterdam"
+},
+"van Eesterenlaan 266, Amsterdam": {
+"lng": 4.93812049,
+"lat": 52.37071909,
+"type": "adres",
+"label": "C. van Eesterenlaan 266, 1019JR Amsterdam"
+},
+"Edmond Halleystraat 15, Amsterdam": {
+"lng": 4.9817229,
+"lat": 52.36037883,
+"type": "adres",
+"label": "Edmond Halleylaan 15, 1086ZV Amsterdam"
+},
+"Weespersluis, Amsterdam": {
+"lng": 5.03462193,
+"lat": 52.32688455,
+"type": "buurt",
+"label": "Weespersluis-Noord Amsterdam"
+},
+"Watertorenplein, Amsterdam": {
+"lng": 4.8681124,
+"lat": 52.38450573,
+"type": "weg",
+"label": "Watertorenplein, Amsterdam"
+},
+"egoli, Amsterdam": {
+"lng": 4.96181715,
+"lat": 52.32420736,
+"type": "weg",
+"label": "EGoli, Amsterdam"
+},
+"Buurtdorp Ouderkerk Diederick van Haarlemstraat, Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"Stadsdorp Beter een Goede Buurt Hoofddorpplein, Amsterdam": {
+"lng": 4.84994211,
+"lat": 52.35155154,
+"type": "weg",
+"label": "Hoofddorpplein, Amsterdam"
+},
+"Stadsdorp Centrum Oost Wilhelmina Blombergplein, Amsterdam": {
+"lng": 4.92323369,
+"lat": 52.36515615,
+"type": "weg",
+"label": "Wilhelmina Blombergplein, Amsterdam"
+},
+"Stadsdorp de Pijp Tolstraat, Amsterdam": {
+"lng": 4.90345673,
+"lat": 52.35223497,
+"type": "weg",
+"label": "Tolstraat, Amsterdam"
+},
+"Stadsdorp Dijk en Plein Haarlemmerdijk, Amsterdam": {
+"lng": 4.8866561,
+"lat": 52.38297008,
+"type": "weg",
+"label": "Haarlemmerdijk, Amsterdam"
+},
+"Stadsdorp Elsrijk Rembrandtweg, Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"Stadsdorp Geerdinkhof Geerdinkhof, Amsterdam": {
+"lng": 4.98193622,
+"lat": 52.32623701,
+"type": "weg",
+"label": "Geerdinkhof, Amsterdam"
+},
+"Stadsdorp Goud Gouden Leeuw, Amsterdam": {
+"lng": 4.97392641,
+"lat": 52.32464816,
+"type": "weg",
+"label": "Gouden Leeuw, Amsterdam"
+},
+"Stadsdorp Grachten en Straatjes Herengracht, Amsterdam": {
+"lng": 5.04284079,
+"lat": 52.30538673,
+"type": "weg",
+"label": "Tussen de Grachten, Weesp"
+},
+"Doe je Mee Ijburg Ijburglaan, Amsterdam": {
+"lng": 5.01215958,
+"lat": 52.36957496,
+"type": "weg",
+"label": "IJburg-Pampus-Muiden, Amsterdam"
+},
+"Stadsdorp Java-eiland Sumatrakade, Amsterdam": {
+"lng": 4.92845132,
+"lat": 52.37934124,
+"type": "buurt",
+"label": "Java-eiland Amsterdam"
+},
+"Stadsdorp KNSM KNSM-laan, Amsterdam": {
+"lng": 4.94224628,
+"lat": 52.37705525,
+"type": "weg",
+"label": "KNSM-laan, Amsterdam"
+},
+"Nabuurschap Landsmeer Zultestraat, Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"Stadsdorp Nieuwmarkt Nieuwmarkt, Amsterdam": {
+"lng": 4.90068715,
+"lat": 52.37243629,
+"type": "weg",
+"label": "Nieuwmarkt, Amsterdam"
+},
+"Stadsdorp Noord-Jordaan Vuile Weespad, Amsterdam": {
+"lng": 4.8786465,
+"lat": 52.37190016,
+"type": "weg",
+"label": "Vuile Weespad, Amsterdam"
+},
+"Stadsdorp Olympia Olympiaplein, Amsterdam": {
+"lng": 4.86553425,
+"lat": 52.34792275,
+"type": "weg",
+"label": "Olympiaplein, Amsterdam"
+},
+"Stadsdorp Overtoomsesluis J.J. Cremerplein, Amsterdam": {
+"lng": 4.85843762,
+"lat": 52.35923446,
+"type": "weg",
+"label": "J.J. Cremerplein, Amsterdam"
+},
+"Stadsdorp Postjesbuurt Corantijnstraat, Amsterdam": {
+"lng": 4.85160597,
+"lat": 52.3617748,
+"type": "weg",
+"label": "Corantijnstraat, Amsterdam"
+},
+"Stadsdorp Rivierenbuurt Rooseveltlaan, Amsterdam": {
+"lng": 4.89254554,
+"lat": 52.3340985,
+"type": "weg",
+"label": "Amsterdam-Rivierenbuurt 9, Amsterdam"
+},
+"Stadsdorp Utrechtsestraat Utrechtsestraat, Amsterdam": {
+"lng": 4.89848055,
+"lat": 52.36335361,
+"type": "weg",
+"label": "Utrechtsestraat, Amsterdam"
+},
+"Stadsdorp Vondeldorp Johannes Verhulststraat, Amsterdam": {
+"lng": 4.87132027,
+"lat": 52.35427122,
+"type": "weg",
+"label": "Johannes Verhulststraat, Amsterdam"
+},
+"Stadsdorp Vondel Helmers Eerste Helmersstraat, Amsterdam": {
+"lng": 4.86926137,
+"lat": 52.36196762,
+"type": "weg",
+"label": "Eerste Helmersstraat, Amsterdam"
+},
+"Stadsdorp Westerdok Westerdok, Amsterdam": {
+"lng": 4.89163688,
+"lat": 52.38559645,
+"type": "weg",
+"label": "Westerdok, Amsterdam"
+},
+"Stadsdorp Wetering+ 1e Weteringdwarsstraat, Amsterdam": {
+"lng": 4.88935741,
+"lat": 52.36182359,
+"type": "weg",
+"label": "Eerste Weteringdwarsstraat, Amsterdam"
+},
+"StadsdorpBuurt7 Brouwersgracht, Amsterdam": {
+"lng": 4.88788381,
+"lat": 52.38103634,
+"type": "weg",
+"label": "Brouwersgracht, Amsterdam"
+},
+"Stadsdorp Zuid Olympiaplein, Amsterdam": {
+"lng": 4.86553425,
+"lat": 52.34792275,
+"type": "weg",
+"label": "Olympiaplein, Amsterdam"
+},
+"Stadsdorp Westerpark De Wittenkade, Amsterdam": {
+"lng": 4.87686571,
+"lat": 52.38326815,
+"type": "weg",
+"label": "De Wittenkade, Amsterdam"
+},
+"Stadsdorp ZuidOost Geldershoofd, Amsterdam": {
+"lng": 4.9480407,
+"lat": 52.30032561,
+"type": "weg",
+"label": "Amsterdam-Zuidoost 3, Amsterdam"
+},
+"Roze Stadsdorp Elandsgracht, Amsterdam": {
+"lng": 4.87886069,
+"lat": 52.36909384,
+"type": "weg",
+"label": "Elandsgracht, Amsterdam"
+},
+"Stadsdorp de Aker Rudi Bloemgartensingel, Amsterdam": {
+"lng": 4.78529556,
+"lat": 52.35324671,
+"type": "weg",
+"label": "Rudi Bloemgartensingel, Amsterdam"
+},
+"Stadsdorp Columbusplein Columbusplein, Amsterdam": {
+"lng": 4.85498227,
+"lat": 52.36582987,
+"type": "weg",
+"label": "Columbusplein, Amsterdam"
+},
+"Stadsdorp Slotervaart-Noord Bonnefantenstraat, Amsterdam": {
+"lng": 4.84150606,
+"lat": 52.34484733,
+"type": "weg",
+"label": "Amsterdam-Slotervaart 7, Amsterdam"
+},
+"Centrumeiland, Amsterdam": {
+"lng": 5.01452712,
+"lat": 52.3516003,
+"type": "buurt",
+"label": "Centrumeiland Amsterdam"
+},
+"1381 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1106 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1078 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1076 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1064 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1062 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1054 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1051 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1033 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1031 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1019 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1013 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1098 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1015 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1027 Amsterdam": {
+"lng": 4.9649364,
+"lat": 52.40634885,
+"type": "postcode",
+"label": "Achtergouwtje, 1027AV Amsterdam"
+},
+"1028 Amsterdam": {
+"lng": 5.00431689,
+"lat": 52.42174061,
+"type": "postcode",
+"label": "Belmermeer, 1028BA Amsterdam"
+},
+"1032 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1053 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1063 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1069 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1018 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1086 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1087 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+},
+"1095 Amsterdam": {
+"lng": 4.91978668,
+"lat": 52.36648685,
+"type": "gemeente",
+"label": "Gemeente Amsterdam"
+}
+}

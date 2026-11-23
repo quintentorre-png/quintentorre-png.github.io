@@ -1,0 +1,260 @@
+[
+ {
+  "slug": "abc-community-bike-repair",
+  "naam": "ABC Community bike repair",
+  "adres": "Spuistraat 216, Amsterdam",
+  "stadsdeel": "Centrum"
+ },
+ {
+  "slug": "ac-reel-tussen-de-bogen",
+  "naam": "AC REEL Tussen de Bogen",
+  "adres": "Tussen de Bogen 16, Amsterdam",
+  "stadsdeel": "Centrum"
+ },
+ {
+  "slug": "afvalpaleis-(elektra)",
+  "naam": "Afvalpaleis (elektra)",
+  "adres": "Dapperstraat 76, Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "afvalpaleis-(textiel)",
+  "naam": "Afvalpaleis (textiel)",
+  "adres": "Dapperstraat 76, Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "amstelhuis",
+  "naam": "AMSTELhuis",
+  "adres": "Ceintuurbaan 480, Amsterdam",
+  "stadsdeel": "Zuid"
+ },
+ {
+  "slug": "betondorp",
+  "naam": "Betondorp",
+  "adres": "Karnstraat 2, Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "breedhuis",
+  "naam": "Breedhuis",
+  "adres": "Het Breed 16, Amsterdam",
+  "stadsdeel": "Noord"
+ },
+ {
+  "slug": "buitenveldert",
+  "naam": "Buitenveldert",
+  "adres": "A.J. Ernststraat 112, Amsterdam",
+  "stadsdeel": "Zuid"
+ },
+ {
+  "slug": "de-boeg",
+  "naam": "De Boeg",
+  "adres": "Hoofdweg 495 a, Amsterdam",
+  "stadsdeel": "West"
+ },
+ {
+  "slug": "de-bonte-kraai",
+  "naam": "De Bonte Kraai",
+  "adres": "Kraaiennest 68, Amsterdam",
+  "stadsdeel": "Zuidoost"
+ },
+ {
+  "slug": "de-boomsspijker",
+  "naam": "De Boomsspijker",
+  "adres": "Recht Boomssloot 52, Amsterdam",
+  "stadsdeel": "Centrum"
+ },
+ {
+  "slug": "de-coenen",
+  "naam": "De Coenen",
+  "adres": "J.M. Coenenstraat 4 - 6, Amsterdam",
+  "stadsdeel": "Zuid"
+ },
+ {
+  "slug": "de-diem",
+  "naam": "De Diem",
+  "adres": "Arent Krijtsstraat 48hs, Amsterdam",
+  "stadsdeel": "Diemen"
+ },
+ {
+  "slug": "de-groene-hub",
+  "naam": "De Groene Hub",
+  "adres": "Holendrechtplein 44, Amsterdam",
+  "stadsdeel": "Zuidoost"
+ },
+ {
+  "slug": "de-havelaar",
+  "naam": "De Havelaar",
+  "adres": "Douwes Dekkerstraat 2, Amsterdam",
+  "stadsdeel": "West"
+ },
+ {
+  "slug": "de-meeuw",
+  "naam": "De Meeuw",
+  "adres": "Motorwal 300, Amsterdam",
+  "stadsdeel": "Noord"
+ },
+ {
+  "slug": "de-meevaart",
+  "naam": "De Meevaart",
+  "adres": "Balistraat 48 A, Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "de-pijp",
+  "naam": "De Pijp",
+  "adres": "Lutmastraat 61a, Amsterdam",
+  "stadsdeel": "Zuid"
+ },
+ {
+  "slug": "de-piramide",
+  "naam": "De Piramide",
+  "adres": "Haarlemmer Houttuinen 8, Amsterdam",
+  "stadsdeel": "Centrum"
+ },
+ {
+  "slug": "de-schinkel",
+  "naam": "De Schinkel",
+  "adres": "Derde Schinkelstraat 9, Amsterdam",
+  "stadsdeel": "Zuid"
+ },
+ {
+  "slug": "de-steek",
+  "naam": "De steek",
+  "adres": "Van Der Hoopstraat 70HS, Amsterdam",
+  "stadsdeel": "West"
+ },
+ {
+  "slug": "de-ster",
+  "naam": "De Ster",
+  "adres": "Woudrichemstraat 8, Amsterdam",
+  "stadsdeel": "Zuidoost"
+ },
+ {
+  "slug": "geuzenveld",
+  "naam": "Geuzenveld",
+  "adres": "Albardakade 5-7, Amsterdam",
+  "stadsdeel": "Nieuw-West"
+ },
+ {
+  "slug": "gliphoeve-kinderboerderij",
+  "naam": "Gliphoeve kinderboerderij",
+  "adres": "Geldershoofd 79, Amsterdam",
+  "stadsdeel": "Zuidoost"
+ },
+ {
+  "slug": "het-claverhuis",
+  "naam": "Het Claverhuis",
+  "adres": "Elandsgracht 70, Amsterdam",
+  "stadsdeel": "Centrum"
+ },
+ {
+  "slug": "ijburg",
+  "naam": "IJburg",
+  "adres": "Erich Salomonstraat 135 - 151, Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "jeltje",
+  "naam": "Jeltje",
+  "adres": "Eerste Helmersstraat 106-N, Amsterdam",
+  "stadsdeel": "West"
+ },
+ {
+  "slug": "kleding-repair-cafe",
+  "naam": "Kleding Repair Café",
+  "adres": "Waterlandplein 302, Amsterdam",
+  "stadsdeel": "Noord"
+ },
+ {
+  "slug": "linux-repair-cafe-oba-javaplein",
+  "naam": "Linux Repair Café OBA javaplein",
+  "adres": "OBA maakplaats, Javaplein 2 (oost), Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "nieuwland",
+  "naam": "Nieuwland",
+  "adres": "Pieter Nieuwlandstraat 93, Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "osdorp",
+  "naam": "Osdorp",
+  "adres": "Tussen Meer 68, Amsterdam",
+  "stadsdeel": "Nieuw-West"
+ },
+ {
+  "slug": "oud-noord",
+  "naam": "Oud Noord",
+  "adres": "Hulstweg 11, Amsterdam",
+  "stadsdeel": "Noord"
+ },
+ {
+  "slug": "re-upsalon",
+  "naam": "RE-UPsalon",
+  "adres": "Toekomsthuis, Arie Biemondstraat 113, Amsterdam",
+  "stadsdeel": "West"
+ },
+ {
+  "slug": "repairclub-jacob-maris",
+  "naam": "Repairclub Jacob Maris",
+  "adres": "Columbusplein 253, Amsterdam",
+  "stadsdeel": "West"
+ },
+ {
+  "slug": "reparatietafel-de-eester",
+  "naam": "Reparatietafel de Eester",
+  "adres": "C van Eesterenlaan 266, Amsterdam",
+  "stadsdeel": "Oost"
+ },
+ {
+  "slug": "rijnstraat-rivierenbuurt",
+  "naam": "Rijnstraat - Rivierenbuurt",
+  "adres": "Rijnstraat 115, Amsterdam",
+  "stadsdeel": "Zuid"
+ },
+ {
+  "slug": "schoon-schip",
+  "naam": "Schoon Schip",
+  "adres": "Johan van Hasseltkade 225-b, Amsterdam",
+  "stadsdeel": "Noord"
+ },
+ {
+  "slug": "sloten-oud-osdorp",
+  "naam": "Sloten – Oud Osdorp",
+  "adres": "Nieuwe Akerweg 14, Amsterdam",
+  "stadsdeel": "Nieuw-West"
+ },
+ {
+  "slug": "textiel-repair-cafe",
+  "naam": "Textiel Repair Café",
+  "adres": "President Allendelaan 733, Amsterdam",
+  "stadsdeel": "Nieuw-West"
+ },
+ {
+  "slug": "weesp",
+  "naam": "Weesp",
+  "adres": "Wintertuin 24, Amsterdam",
+  "stadsdeel": "Weesp"
+ },
+ {
+  "slug": "westerpark",
+  "naam": "Westerpark",
+  "adres": "Van Limburg Stirumstraat 119, Amsterdam",
+  "stadsdeel": "West"
+ },
+ {
+  "slug": "witte-boei",
+  "naam": "Witte Boei",
+  "adres": "Kleine Wittenburgerstraat 201, Amsterdam",
+  "stadsdeel": "Centrum"
+ },
+ {
+  "slug": "zonneplein",
+  "naam": "Zonneplein",
+  "adres": "Zonneplein 19, Amsterdam",
+  "stadsdeel": "Noord"
+ }
+]

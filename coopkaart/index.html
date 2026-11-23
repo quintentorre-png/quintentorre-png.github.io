@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="vendor/leaflet-bundle.css">
+<link rel="stylesheet" href="css/coopkaart.css">
+<script src="vendor/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster.js"></script>
+<script src="js/config.js"></script>
+<script src="js/coopkaart.js"></script>
+<title>Co-opkaart</title>
+<style>body{display:flex;flex-direction:column;height:100vh} main{flex:1;padding:12px;min-height:0;display:flex;flex-direction:column;gap:10px}
+.kopje{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap} .kopje h1{margin:0;font-size:21px} .kopje p{margin:2px 0 0;color:var(--muted);font-size:14px}
+#kaart{flex:1;min-height:0} @media(max-width:820px){body{height:auto} #kaart{height:auto} .ck{min-height:0} .ck-midden{grid-template-rows:62vh auto}}</style></head>
+<body><header class="top"><a class="merk" href="index.html"><span class="logo">MC</span><span><b>Co-opkaart</b><small>van MeentCoop</small></span></a><nav><a href="index.html" class="on">De kaart</a><a href="plugin.html">Op je eigen website</a><a href="beheer.html">Beheer</a></nav></header>
+<main><div class="kopje"><div><h1>Wat is er in jouw wijk?</h1><p>Coöperaties, gemeenschapsinitiatieven en ophaalpunten in heel Amsterdam, op één kaart.</p></div>
+<button class="knop licht klein" onclick="Coopkaart.toonInfo()">Hoe werkt de Co-opkaart?</button></div>
+<div id="kaart"></div></main>
+<script>Coopkaart.Data.laad().then(()=>Coopkaart.maakKaart(document.getElementById('kaart')));</script>
+</body></html>

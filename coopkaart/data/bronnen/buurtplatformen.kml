@@ -1,0 +1,1101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>kaartbuurtplatformenamsterdam</name>
+    <description>www.bit.ly/kaartbuurtplatformenamsterdam is een overzicht van buurten met een buurtnetwerk organisaties en sommige ondersteunende organisaties die bezig zijn bewoners van de buurt te helpen in de onderlinge samenwerking waardoor er een kan gaan ontstaan. Via de proeftuin buurtplatformrecht hebben sommigen de status van buurtplatform gekregen van de stad. Hopelijk kan dit via het buurtplatformrecht worden uitgebreid. Heeft u ook een buurtorganisatie om toe te voegen, email ons via coalitievanbuurten@gmail.com . Meer info op de website www.buurtplatformenamsterdam.nl</description>
+    <Style id="icon-1502-424242-normal">
+      <IconStyle>
+        <color>ff424242</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-1502-424242-highlight">
+      <IconStyle>
+        <color>ff424242</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-1502-424242">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-1502-424242-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-1502-424242-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-1502-757575-normal">
+      <IconStyle>
+        <color>ff757575</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-1502-757575-highlight">
+      <IconStyle>
+        <color>ff757575</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-1502-757575">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-1502-757575-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-1502-757575-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-1592-E65100-normal">
+      <IconStyle>
+        <color>ff0051e6</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-1592-E65100-highlight">
+      <IconStyle>
+        <color>ff0051e6</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-1592-E65100">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-1592-E65100-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-1592-E65100-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-1644-FFEA00-normal">
+      <IconStyle>
+        <color>ff00eaff</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-1644-FFEA00-highlight">
+      <IconStyle>
+        <color>ff00eaff</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-1644-FFEA00">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-1644-FFEA00-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-1644-FFEA00-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Style id="icon-1769-097138-normal">
+      <IconStyle>
+        <color>ff387109</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>0</scale>
+      </LabelStyle>
+    </Style>
+    <Style id="icon-1769-097138-highlight">
+      <IconStyle>
+        <color>ff387109</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <LabelStyle>
+        <scale>1</scale>
+      </LabelStyle>
+    </Style>
+    <StyleMap id="icon-1769-097138">
+      <Pair>
+        <key>normal</key>
+        <styleUrl>#icon-1769-097138-normal</styleUrl>
+      </Pair>
+      <Pair>
+        <key>highlight</key>
+        <styleUrl>#icon-1769-097138-highlight</styleUrl>
+      </Pair>
+    </StyleMap>
+    <Folder>
+      <name>deelnemers proeftuin buurtplatformrecht</name>
+      <Placemark>
+        <name>Platform Sierpleinbuurt</name>
+        <address>Sierplein</address>
+        <description><![CDATA[Locatie: Sierplein<br>Info: ]]></description>
+        <styleUrl>#icon-1644-FFEA00</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Sierplein</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buurtplatform Van Deyssel</name>
+        <address>Lodewijk van Deysselstraat, Amsterdam</address>
+        <description><![CDATA[Locatie: Lodewijk van Deysselstraat, Amsterdam<br>Info: https://deysselplatform.nl]]></description>
+        <styleUrl>#icon-1644-FFEA00</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Lodewijk van Deysselstraat, Amsterdam</value>
+          </Data>
+          <Data name="Info">
+            <value>https://deysselplatform.nl</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>H-buurt</name>
+        <address>H-buurt</address>
+        <description><![CDATA[Locatie: H-buurt<br>Info: https://www.clthbuurt.nl]]></description>
+        <styleUrl>#icon-1644-FFEA00</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>H-buurt</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.clthbuurt.nl</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>K-Buurt </name>
+        <address>K-Buurt</address>
+        <description><![CDATA[Locatie: K-Buurt <br>Info: www.1104enzo.nl]]></description>
+        <styleUrl>#icon-1644-FFEA00</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>K-Buurt </value>
+          </Data>
+          <Data name="Info">
+            <value>www.1104enzo.nl</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Schinkelkwartier</name>
+        <address>Riekerhaven</address>
+        <description><![CDATA[Locatie: Riekerhaven<br>Info: https://www.schinkelkwartier.amsterdam/]]></description>
+        <styleUrl>#icon-1644-FFEA00</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Riekerhaven</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.schinkelkwartier.amsterdam/</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Red Amsterdam Noord</name>
+        <address>mosveld 101</address>
+        <description><![CDATA[Locatie: mosveld 101<br>Info: https://www.redamsterdamnoord.nl]]></description>
+        <styleUrl>#icon-1644-FFEA00</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>mosveld 101</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.redamsterdamnoord.nl</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>buurtorganisaties amsterdam</name>
+      <Placemark>
+        <name>Platform Sierpleinbuurt </name>
+        <address>Sierplein</address>
+        <description><![CDATA[Locatie: Sierplein <br>Info: https://wijzijnnieuwwest.nl/organization/7888/platform-sierpleinbuurt<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Sierplein </value>
+          </Data>
+          <Data name="Info">
+            <value>https://wijzijnnieuwwest.nl/organization/7888/platform-sierpleinbuurt</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buurtplatform Van Deyssel </name>
+        <address>Lodewijk van Deysselstraat</address>
+        <description><![CDATA[Locatie: Lodewijk van Deysselstraat<br>Info: Buurtplatform van Deyssel - Wij Zijn Nieuw-West<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Lodewijk van Deysselstraat</value>
+          </Data>
+          <Data name="Info">
+            <value>Buurtplatform van Deyssel - Wij Zijn Nieuw-West</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>BewonersCollectief De Punt </name>
+        <address>Osdorp</address>
+        <description><![CDATA[Locatie: Osdorp<br>Info: Bewonerscollectief Osdorp de Punt -<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Osdorp</value>
+          </Data>
+          <Data name="Info">
+            <value>Bewonerscollectief Osdorp de Punt -</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Samen Slotervaart </name>
+        <address>Lelylaan</address>
+        <description><![CDATA[Locatie: Lelylaan <br>Info: Samen voor een Schoon, Veilig en Verbonden Slotervaart | Amsterdam | Facebook<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Lelylaan </value>
+          </Data>
+          <Data name="Info">
+            <value>Samen voor een Schoon, Veilig en Verbonden Slotervaart | Amsterdam | Facebook</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Wijkcentrum de Pijp</name>
+        <address>De Pijp</address>
+        <description><![CDATA[Locatie: De Pijp <br>Info: Wijkcentrum De Pijp: Wijkcentrum De Pijp<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>De Pijp </value>
+          </Data>
+          <Data name="Info">
+            <value>Wijkcentrum De Pijp: Wijkcentrum De Pijp</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Wijkcentrum Jordaan & Gouden Reael]]></name>
+        <address>Jordaan</address>
+        <description><![CDATA[Locatie: Jordaan <br>Info: Contact - Wijkcentrum Jordaan en Gouden Reael<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Jordaan </value>
+          </Data>
+          <Data name="Info">
+            <value>Contact - Wijkcentrum Jordaan en Gouden Reael</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>NV Zeedijk/Nieuwmarkt </name>
+        <address>Nieuwmarkt</address>
+        <description><![CDATA[Locatie: Nieuwmarkt <br>Info: Over NV Zeedijk – NV Zeedijk<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Nieuwmarkt </value>
+          </Data>
+          <Data name="Info">
+            <value>Over NV Zeedijk – NV Zeedijk</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Vereniging Amstelveldbuurt </name>
+        <address>Amstelveld</address>
+        <description><![CDATA[Locatie: Amstelveld <br>Info: Vereniging Amstelveldbuurt | amstelveldbuurt<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Amstelveld </value>
+          </Data>
+          <Data name="Info">
+            <value>Vereniging Amstelveldbuurt | amstelveldbuurt</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>De Nachtwacht </name>
+        <address>Rembrandtplein</address>
+        <description><![CDATA[Locatie: Rembrandtplein <br>Info: Stichting Buurtplatform De Nachtwacht<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Rembrandtplein </value>
+          </Data>
+          <Data name="Info">
+            <value>Stichting Buurtplatform De Nachtwacht</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>De Oude Stadt </name>
+        <address>Kerkstraat 123</address>
+        <description><![CDATA[Locatie: Kerkstraat 123<br>Info: Wijkcentrum d’Oude Stadt - Wijkcentrum d'Oude Stadt<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Kerkstraat 123</value>
+          </Data>
+          <Data name="Info">
+            <value><![CDATA[Wijkcentrum d’Oude Stadt - Wijkcentrum d'Oude Stadt]]></value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Platform 1018</name>
+        <address>Plantage Middenlaan 9</address>
+        <description><![CDATA[Locatie: Plantage Middenlaan 9 <br>Info: https://www.buurtorganisatie1018.nl/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Plantage Middenlaan 9 </value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.buurtorganisatie1018.nl/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Natuurlijk IJburg</name>
+        <address>Edmond halleystraat 15</address>
+        <description><![CDATA[Locatie: Edmond halleystraat 15<br>Info: https://www.natuurlijkijburg.nl/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Edmond halleystraat 15</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.natuurlijkijburg.nl/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Samen Vooruit </name>
+        <address>Javastraat</address>
+        <description><![CDATA[Locatie: Javastraat <br>Info: Samen Vooruit – indische buurt aan zet!<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Javastraat </value>
+          </Data>
+          <Data name="Info">
+            <value>Samen Vooruit – indische buurt aan zet!</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>E-Buurt Platform</name>
+        <address>Egoli</address>
+        <description><![CDATA[Locatie: Egoli<br>Info: https://www.ebuurtbijlmer.nl<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Egoli</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.ebuurtbijlmer.nl</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buurtplatform Bijlmer West - Amstel III</name>
+        <description><![CDATA[Locatie: Amstel III<br>Info: buurtplatformbijlmeramstel3@gmail.com<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Amstel III</value>
+          </Data>
+          <Data name="Info">
+            <value>buurtplatformbijlmeramstel3@gmail.com</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9416391,52.3041769,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Bewoners Vereniging Nellestein </name>
+        <address>Nellestein</address>
+        <description><![CDATA[Locatie: Nellestein <br>Info: https://www.bvnellestein.nl/wp/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Nellestein </value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.bvnellestein.nl/wp/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Platform Reigers</name>
+        <address>Reigersbos</address>
+        <description><![CDATA[Locatie: Reigersbos<br>Info: https://www.platformreigers.nl/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Reigersbos</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.platformreigers.nl/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buurt-connect Venserpolder  </name>
+        <description><![CDATA[Locatie: Venserpolder <br>Info: buurtconnectvp@gmail.com <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Venserpolder </value>
+          </Data>
+          <Data name="Info">
+            <value>buurtconnectvp@gmail.com </value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9444172,52.3230306,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Bewonersraad Amsterdam Zuid-West </name>
+        <address>stadionbuurt</address>
+        <description><![CDATA[Locatie: stadionbuurt<br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>stadionbuurt</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>De Diamantbuurt </name>
+        <address>De Diamantbuurt</address>
+        <description><![CDATA[Locatie: De Diamantbuurt <br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>De Diamantbuurt </value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Flora4Life </name>
+        <address>Floradorp</address>
+        <description><![CDATA[Locatie: Floradorp<br>Info: https://www.facebook.com/groups/flora4life/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Floradorp</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.facebook.com/groups/flora4life/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Vogelbuurt IJplein </name>
+        <address>Fazantenweg 47, Amsterdam</address>
+        <description><![CDATA[Locatie: Fazantenweg 47, Amsterdam<br>Info: https://www.bewonersplatformvogelbuurtijplein.nl/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Fazantenweg 47, Amsterdam</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.bewonersplatformvogelbuurtijplein.nl/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>De Noordas</name>
+        <address>Aakstraat 60</address>
+        <description><![CDATA[Locatie: Aakstraat 60<br>Info: https://www.denoordas.nl/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Aakstraat 60</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.denoordas.nl/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buiksloterham </name>
+        <address>Buiksloterham</address>
+        <description><![CDATA[Locatie: Buiksloterham <br>Info: https://buiksloterham.nl/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Buiksloterham </value>
+          </Data>
+          <Data name="Info">
+            <value>https://buiksloterham.nl/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Van der Pekbuurt </name>
+        <address>Van der Pekbuurt</address>
+        <description><![CDATA[Locatie: Van der Pekbuurt <br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Van der Pekbuurt </value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Red Amsterdam Noord </name>
+        <address>Mosveld 101</address>
+        <description><![CDATA[Locatie: Mosveld 101<br>Info: www.redamsterdamnoord.nl<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Mosveld 101</value>
+          </Data>
+          <Data name="Info">
+            <value>www.redamsterdamnoord.nl</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buurtplatform Banne Zuid </name>
+        <address>Banne Zuid</address>
+        <description><![CDATA[Locatie: Banne Zuid <br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Banne Zuid </value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Centrale dorpraad Noord</name>
+        <address>Dorpsweg Ransdorp 35, 1028 BK Amsterdam</address>
+        <description><![CDATA[Locatie: Dorpsweg Ransdorp 35, 1028 BK Amsterdam<br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Dorpsweg Ransdorp 35, 1028 BK Amsterdam</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Dorpsraad Driemond </name>
+        <address>Driemond</address>
+        <description><![CDATA[Locatie: Driemond<br>Info: https://www.driemond.info/dorpsraad/<br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Driemond</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.driemond.info/dorpsraad/</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Punt 31</name>
+        <description><![CDATA[Locatie: <br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.7669384,52.3563139,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Schinkelkwartier</name>
+        <address>Riekerhaven</address>
+        <description><![CDATA[Locatie: Riekerhaven<br>Info: <br>Info: https://www.schinkelkwartier.amsterdam/]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Riekerhaven</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value>https://www.schinkelkwartier.amsterdam/</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Bosleeuwbuurt</name>
+        <address>Gulden winckelstraat</address>
+        <description><![CDATA[Locatie: Gulden winckelstraat<br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Gulden winckelstraat</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Westerpark Haven</name>
+        <address>Contactweg</address>
+        <description><![CDATA[Locatie: Contactweg<br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Contactweg</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buurtplatform BijlmerWest Amstel</name>
+        <description><![CDATA[Locatie: Bijlmer 3<br>Info: <br>Info: buurtplatformbijlmeramstel3@gmail.com]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Bijlmer 3</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value>buurtplatformbijlmeramstel3@gmail.com</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9419159,52.2977992,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Banne Zuid</name>
+        <address>Klipperstraat</address>
+        <description><![CDATA[Locatie: Klipperstraat<br>Info: <br>Info: ]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Klipperstraat</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Buurtplatform Gein</name>
+        <description><![CDATA[Locatie: Woudrichemstraat 8, amsterdam<br>Info: <br>Info: www.bewonersplatformgein.nl]]></description>
+        <styleUrl>#icon-1592-E65100</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Woudrichemstraat 8, amsterdam</value>
+          </Data>
+          <Data name="Info">
+            <value/>
+          </Data>
+          <Data name="Info">
+            <value>www.bewonersplatformgein.nl</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9901132,52.294244,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Erkend als buurtplatform</name>
+      <Placemark>
+        <name>Bewonersvereninging De Mirandabuurt </name>
+        <description><![CDATA[Locatie: De Mirandabuurt <br>Info: De Mirandabuurt]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>De Mirandabuurt </value>
+          </Data>
+          <Data name="Info">
+            <value>De Mirandabuurt</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9054831,52.3409124,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Buurtcoöperatie De Eester </name>
+        <address>van Eesterenlaan 266</address>
+        <description><![CDATA[Locatie: van Eesterenlaan 266<br>Info: Home - buurtcoöperatie de Eester]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>van Eesterenlaan 266</value>
+          </Data>
+          <Data name="Info">
+            <value>Home - buurtcoöperatie de Eester</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Natuurlijk IJburg</name>
+        <address>Edmond Halleystraat  15, Amsterdam</address>
+        <description><![CDATA[Locatie: Edmond Halleystraat  15, Amsterdam<br>Info: Natuurlijkijburg]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Edmond Halleystraat  15, Amsterdam</value>
+          </Data>
+          <Data name="Info">
+            <value>Natuurlijkijburg</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Bewonersplatform Leeuw & Sluis ]]></name>
+        <address>Weespersluis</address>
+        <description><![CDATA[Locatie: Weespersluis<br>Info: https://leeuwensluis.nl]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Weespersluis</value>
+          </Data>
+          <Data name="Info">
+            <value>https://leeuwensluis.nl</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Vogelbuurt - ijplein</name>
+        <address>Fazantenweg 47</address>
+        <description><![CDATA[Locatie: Fazantenweg 47<br>Info: www.bewonersplatformvogelbuurtijplein.nl]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Fazantenweg 47</value>
+          </Data>
+          <Data name="Info">
+            <value>www.bewonersplatformvogelbuurtijplein.nl</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Bijlmerplein</name>
+        <description><![CDATA[Locatie: Bijlmerplein<br>Info: www.buurtplatformbijlmerplein.com]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Bijlmerplein</value>
+          </Data>
+          <Data name="Info">
+            <value>www.buurtplatformbijlmerplein.com</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9528557,52.3146758,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>F/D/ Vogeltjeswei Mama Florijn</name>
+        <description><![CDATA[Locatie: Florijn<br>Info: www.mamaflorijn.nl]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Florijn</value>
+          </Data>
+          <Data name="Info">
+            <value>www.mamaflorijn.nl</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9566579,52.3205262,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Buurtcoalitie G-buurt United</name>
+        <description><![CDATA[Locatie: Gravenstein, Amsterdam<br>Info: www.gbuurtamsterdam.nl]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Gravenstein, Amsterdam</value>
+          </Data>
+          <Data name="Info">
+            <value>www.gbuurtamsterdam.nl</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            4.9692073,52.3229859,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>GWL</name>
+        <address>Watertorenplein</address>
+        <description><![CDATA[Locatie: Watertorenplein<br>Info: https://gwl-terrein.nl/]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>Watertorenplein</value>
+          </Data>
+          <Data name="Info">
+            <value>https://gwl-terrein.nl/</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>E buurt</name>
+        <address>egoli</address>
+        <description><![CDATA[Locatie: egoli<br>Info: https://www.ebuurtbijlmer.nl/]]></description>
+        <styleUrl>#icon-1769-097138</styleUrl>
+        <ExtendedData>
+          <Data name="Locatie">
+            <value>egoli</value>
+          </Data>
+          <Data name="Info">
+            <value>https://www.ebuurtbijlmer.nl/</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>geaffilieerde organisaties</name>
+      <Placemark>
+        <name>Noorderpark</name>
+        <address/>
+        <description><![CDATA[beschrijving: <br>Locatie: Floraparkweg<br>Naam: Stichting Noorderpark<br>Info: https://noorderpark.nl/over-het-noorderpark/]]></description>
+        <styleUrl>#icon-1502-424242</styleUrl>
+        <ExtendedData>
+          <Data name="beschrijving">
+            <value/>
+          </Data>
+          <Data name="Locatie">
+            <value>Floraparkweg</value>
+          </Data>
+          <Data name="Naam">
+            <value>Stichting Noorderpark</value>
+          </Data>
+          <Data name="Info">
+            <value>https://noorderpark.nl/over-het-noorderpark/</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+      <Placemark>
+        <name>Indische </name>
+        <address/>
+        <description><![CDATA[beschrijving: <br>Locatie: Balistraat<br>Naam: Staat van de Indische Buurt<br>Info: https://ibuurtbalie.nl/destaatvandeindischebuurt]]></description>
+        <styleUrl>#icon-1502-757575</styleUrl>
+        <ExtendedData>
+          <Data name="beschrijving">
+            <value/>
+          </Data>
+          <Data name="Locatie">
+            <value>Balistraat</value>
+          </Data>
+          <Data name="Naam">
+            <value>Staat van de Indische Buurt</value>
+          </Data>
+          <Data name="Info">
+            <value>https://ibuurtbalie.nl/destaatvandeindischebuurt</value>
+          </Data>
+        </ExtendedData>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>
