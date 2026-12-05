@@ -37,7 +37,10 @@ const CONFIG = {
   showTitel: 'Collectie',          // komt onder het JOOP-logo
   slotBericht: 'Laat het maar aan de Sint zien!',
   // Q's eigen nummer: My song 12, stuk 0:58-3:54 in een lus (0,8 s overvloei naar 0:58). null = geen muziek. Oud: muziek_disco.mp3
-  muziek: 'art/naaigame/muziek_mysong12.mp3', muziekVolume: .4,
+  // Catwalk 5 (lusversie, van de muziek-thread) eindeloos onder het naaien.
+  // Terug naar Q's eigen nummer? Zet muziek op muziekMySong12 (stuk 0:58-3:54 in een lus).
+  muziek: 'art/naaigame/muziek_catwalk_v5_lus.mp3', muziekVolume: .5,
+  muziekMySong12: 'art/naaigame/muziek_mysong12.mp3',
   // per level één doorlopende naad; de stoffen gaan onderweg in elkaar over
   levels: [
     { kledingstuk: 'Rok', lengte: 5200, stoffen: [
@@ -190,13 +193,27 @@ function motor(v) {
   AU.motor.frequency.setTargetAtTime(28 + v * .22, t, .05);
   AU.motorGain.gain.setTargetAtTime(v > 5 ? .04 + v / VMAX * .1 : 0, t, .05);
 }
-// achtergrondmuziek (gewoon een <audio>, werkt ook via file://)
-const MUZ = { el: null };
+// achtergrondmuziek: via WebAudio naadloos rond (http/https); via file:// valt hij terug op een <audio>-lus
+const MUZ = { el: null, src: null, gain: null, laden: false, doel: 0 };
 function muziek(vol) {
   if (!CONFIG.muziek) return;
+  const to = Phaser.Math.Clamp(vol * CONFIG.muziekVolume, 0, 1); MUZ.doel = to;
   try {
-    if (!MUZ.el) { MUZ.el = new Audio(CONFIG.muziek); MUZ.el.loop = true; MUZ.el.volume = 0; }
-    const el = MUZ.el, to = Phaser.Math.Clamp(vol * CONFIG.muziekVolume, 0, 1);
+    if (AU.ctx && /^https?:/.test(location.protocol) && !MUZ.el) {
+      if (!MUZ.gain) { MUZ.gain = AU.ctx.createGain(); MUZ.gain.gain.value = 0; MUZ.gain.connect(AU.ctx.destination); }
+      if (!MUZ.src && !MUZ.laden) {
+        MUZ.laden = true;
+        fetch(CONFIG.muziek).then(r => r.arrayBuffer()).then(b => AU.ctx.decodeAudioData(b)).then(buf => {
+          const s = AU.ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(MUZ.gain); s.start(); MUZ.src = s;
+          MUZ.gain.gain.setTargetAtTime(MUZ.doel, AU.ctx.currentTime, .3);
+        }).catch(() => { MUZ.laden = false; MUZ.el = 'fallback'; muziek(vol); });
+      }
+      if (AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {});
+      MUZ.gain.gain.setTargetAtTime(to, AU.ctx.currentTime, .3);
+      return;
+    }
+    if (!MUZ.el || MUZ.el === 'fallback') { MUZ.el = new Audio(CONFIG.muziek); MUZ.el.loop = true; MUZ.el.volume = 0; }
+    const el = MUZ.el;
     if (to > 0 && el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { const go = () => { el.play().catch(() => {}); window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); }; window.addEventListener('pointerdown', go); window.addEventListener('keydown', go); }); }
     clearInterval(MUZ.fade); const step = (to - el.volume) / 20;
     MUZ.fade = setInterval(() => { el.volume = Phaser.Math.Clamp(el.volume + step, 0, 1); if (Math.abs(el.volume - to) < Math.abs(step) + .001) { el.volume = to; clearInterval(MUZ.fade); if (to === 0) el.pause(); } }, 40);
@@ -861,23 +878,23 @@ class Sew extends Phaser.Scene {
     const bg = this.add.image(0, 0, panelTex(this, 440, 330, .96)).setOrigin(.5);
     const kop = this.add.text(0, -138, 'Zo naai je', { fontFamily: FONT_T, fontSize: 30, fontStyle: 'bold', color: '#ffd75e', stroke: '#0d1530', strokeThickness: 5 }).setOrigin(.5);
     // telefoontje dat heen en weer kantelt, met de stof die meedraait
-    const tel = this.add.container(-110, -42);
+    const telC = this.add.container(-110, -42);
     const tg = this.add.graphics();
     tg.fillStyle(0x0d1530).fillRoundedRect(-24, -44, 48, 88, 9); tg.lineStyle(3, 0xd9b45a).strokeRoundedRect(-24, -44, 48, 88, 9);
     tg.fillStyle(0x223060).fillRoundedRect(-18, -36, 36, 66, 4);
     tg.fillStyle(0x3ddc97).fillRoundedRect(-14, 6, 28, 16, 4);
-    tel.add([tg, this.add.text(0, 14, 'SPRING', { fontFamily: FONT, fontSize: 8, color: '#0d1530' }).setOrigin(.5)]);
+    telC.add([tg, this.add.text(0, 14, 'SPRING', { fontFamily: FONT, fontSize: 8, color: '#0d1530' }).setOrigin(.5)]);
     const pijlL = this.add.text(-160, -50, '↶', { fontFamily: FONT, fontSize: 30, color: '#9cf0c4' }).setOrigin(.5);
     const pijlR = this.add.text(-60, -50, '↷', { fontFamily: FONT, fontSize: 30, color: '#9cf0c4' }).setOrigin(.5);
     const lap = this.add.tileSprite(95, -42, 90, 90, 'stof_' + this.LV.stoffen[0].naam).setTileScale(.5);
     const lijn = this.add.rectangle(95, -42, 4, 90, 0xffffff, .9);
     const naald = this.add.image(95, -42, 'voet').setScale(.5);
-    this.tweens.add({ targets: tel, angle: { from: -22, to: 22 }, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: telC, angle: { from: -22, to: 22 }, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
     this.tweens.add({ targets: [lap, lijn], angle: { from: 22, to: -22 }, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
     const tx = this.add.text(0, 48, 'Kantel je telefoon naar links of rechts:\nde stof draait mee.\nHoud de naald op de groene lijn,\ndan gaat het steeds sneller!', { fontFamily: FONT, fontSize: 16, color: '#f4ecd8', align: 'center', lineSpacing: 3 }).setOrigin(.5);
     const snap = this.add.text(0, 118, 'Snappie?', { fontFamily: FONT_T, fontSize: 26, fontStyle: 'bold', color: '#ffd75e', stroke: '#0d1530', strokeThickness: 5 }).setOrigin(.5);
     const go = this.add.text(0, 148, 'Druk op SPRING = ja, beginnen!', { fontFamily: FONT, fontSize: 14, color: '#9cf0c4' }).setOrigin(.5);
-    g.add([bg, kop, tel, pijlL, pijlR, lap, lijn, naald, tx, snap, go]); g.setScale(.6).setAlpha(0);
+    g.add([bg, kop, telC, pijlL, pijlR, lap, lijn, naald, tx, snap, go]); g.setScale(.6).setAlpha(0);
     this.tweens.add({ targets: g, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
     this.tweens.add({ targets: go, alpha: .35, yoyo: true, repeat: -1, duration: 500 });
     tone(784, .12, 'triangle', .15); tone(1046, .2, 'triangle', .12, now() + .1);
