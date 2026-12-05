@@ -57,7 +57,7 @@ const CONFIG = {
   level1ObstakelsVanaf: .5,
   uitleg: { kop: 'Pas op!', tekst: 'Spring over spelden en knopen\n(middelste knop: SPRING)\n\nPak mijters voor bonuspunten:\ndaar naai je gewoon overheen!' },
   // reaction corner in de kamer aan de Bakboordstraat 10
-  hoek: { jopie: { x: 92, y: 98 }, vera: { x: 290, y: 238, schaal: .8 } },  // jopie = linksboven van het gebakken stuk tafel (124x108)  // posities in de kamer-art (480x270)
+  hoek: { jopie: { x: 92, y: 98 }, vera: { x: 292, y: 246, schaal: 1.04 } },  // jopie = linksboven van het gebakken stuk tafel (124x108)  // posities in de kamer-art (480x270)
   // Oma Vera (Ada). *woorden tussen sterretjes* worden schuin gedrukt
   oma: {
     start: 'Nou, start jij maar, Joop. Ik wacht wel en val *heus niet* in slaap hoor.',
@@ -109,10 +109,16 @@ let LINK = null;
 if (!EMB && window.JopieLink && (location.protocol === 'file:' || /[?&]link/.test(location.search))) {
   try {
     LINK = JopieLink.host({ onMessage: ctrlMsg, onStatus: s => { Ctrl.connected = s === 'verbonden'; document.getElementById('qr').style.display = Ctrl.connected ? 'none' : 'block'; } });
-    LINK.setMode('naai', {});
+    LINK.setMode('naai', { fase: 'wacht', tekst: 'Kijk naar het scherm 📺' });
     document.getElementById('qrc').appendChild(LINK.qrCanvas(180));
     document.getElementById('qr').style.display = 'block';
   } catch (e) { LINK = null; }
+}
+// telefoon: kantelscherm alleen tijdens het echte naaien ('speel'); anders tekst + evt. één grote knop (= SPRING)
+function tel(fase, tekst, knop) {
+  const data = { fase, tekst: tekst || '', knop: knop || '' };
+  if (LINK) try { LINK.setMode('naai', data); } catch (e) {}
+  else if (EMB) window.parent.postMessage({ type: 'naaigame-telefoon', mode: 'naai', data }, '*');
 }
 function tril(ms) { if (LINK) LINK.tril(ms); else if (EMB) window.parent.postMessage({ type: 'naaigame-tril', ms }, '*'); }
 function done() { motor(0); muziek(0); if (EMB) window.parent.postMessage({ type: 'naaigame-klaar' }, '*'); else if (window.__game) window.__game.scene.getScenes(true).forEach(s => s.scene.start('Intro')); }
@@ -779,8 +785,8 @@ class Sew extends Phaser.Scene {
     this.sparks = this.add.particles(0, 0, 'vonk', { speed: { min: 60, max: 180 }, lifespan: 500, scale: { start: .8, end: 0 }, tint: [0xffe14d, 0xffffff, 0xff9df5], emitting: false }).setDepth(30);
     this.setFabLabel();
     // begin van het level
-    if (this.li === 0 && this.fromIntro) this.openingInKamer();
-    else { this.pause = 2.2; this.say(this.li === CONFIG.levels.length - 1 ? `Level ${this.li + 1}: LAATSTE LEVEL!\n${LV.kledingstuk} · ${nS} stoffen` : `Level ${this.li + 1}: ${LV.kledingstuk}\n${nS} stoffen`, '#ffd75e', 1800); this.cameras.main.fadeIn(400, 7, 9, 26); }
+    if (this.li === 0 && this.fromIntro) { this.openingInKamer(); tel('wacht', 'Kijk naar het scherm 📺'); }
+    else { tel('speel'); this.pause = 2.2; this.say(this.li === CONFIG.levels.length - 1 ? `Level ${this.li + 1}: LAATSTE LEVEL!\n${LV.kledingstuk} · ${nS} stoffen` : `Level ${this.li + 1}: ${LV.kledingstuk}\n${nS} stoffen`, '#ffd75e', 1800); this.cameras.main.fadeIn(400, 7, 9, 26); }
   }
   // de woonkamer vult eerst het hele scherm, Ada zegt iets, dan schuift het beeld naar de linkerhoek
   openingInKamer() {
@@ -850,7 +856,7 @@ class Sew extends Phaser.Scene {
   }
   // uitleg vóór het naaien: kantelen = stof draaien; "Snappie?" -> SPRING = ja, dan pas starten
   showStuurUitleg() {
-    this.popup = true; this.pause = 0; motor(0);
+    this.popup = true; this.pause = 0; motor(0); tel('wacht', 'Snappie?', 'Ja, snappie! ✔');
     const g = this.add.container(NX, H / 2).setDepth(95);
     const bg = this.add.image(0, 0, panelTex(this, 440, 330, .96)).setOrigin(.5);
     const kop = this.add.text(0, -138, 'Zo naai je', { fontFamily: FONT_T, fontSize: 30, fontStyle: 'bold', color: '#ffd75e', stroke: '#0d1530', strokeThickness: 5 }).setOrigin(.5);
@@ -880,12 +886,12 @@ class Sew extends Phaser.Scene {
       if (!this.popup || this.time.now - t0 < 1500) return;
       this.popup = false; this.liftPrev = true; tone(988, .1, 'triangle', .15); tone(1318, .16, 'triangle', .12, now() + .08);
       this.tweens.add({ targets: g, alpha: 0, scale: .8, duration: 200, onComplete: () => g.destroy() });
-      this.pause = 1; this.say('Daar gaat ie!', '#3ddc97', 700);
+      this.pause = 1; this.say('Daar gaat ie!', '#3ddc97', 700); tel('speel');
     };
   }
   // uitleg-pop-up in level 1, vlak voor de eerste obstakels
   showUitleg() {
-    this.popup = true; motor(0);
+    this.popup = true; motor(0); tel('wacht', 'Spring over spelden en knopen, pak de mijters!', 'Begrepen ✔');
     const g = this.add.container(NX, H / 2).setDepth(95);
     const bg = this.add.image(0, 0, panelTex(this, 420, 290, .95)).setOrigin(.5);
     const kop = this.add.text(0, -118, CONFIG.uitleg.kop, { fontFamily: FONT_T, fontSize: 30, fontStyle: 'bold', color: '#ffd75e', stroke: '#0d1530', strokeThickness: 5 }).setOrigin(.5);
@@ -899,7 +905,7 @@ class Sew extends Phaser.Scene {
     tone(784, .12, 'triangle', .15); tone(1046, .2, 'triangle', .12, now() + .1); tril(120);
     this.oma.say(CONFIG.oma.speld, 2, 'schrik');
     const t0 = this.time.now;
-    this.closeUitleg = () => { if (!this.popup || this.time.now - t0 < 1200) return; this.popup = false; this.liftPrev = true; this.tweens.add({ targets: g, alpha: 0, scale: .8, duration: 200, onComplete: () => g.destroy() }); this.pause = .6; };
+    this.closeUitleg = () => { if (!this.popup || this.time.now - t0 < 1200) return; this.popup = false; tel('speel'); this.liftPrev = true; this.tweens.add({ targets: g, alpha: 0, scale: .8, duration: 200, onComplete: () => g.destroy() }); this.pause = .6; };
     this.time.delayedCall(12000, () => this.closeUitleg && this.closeUitleg());
   }
   update(time, dms) {
@@ -1003,7 +1009,7 @@ class Sew extends Phaser.Scene {
     if (this.pop) this.pop.setReveal(0);
   }
   levelDone() {
-    this.done = true; motor(0); this.warn = false; this.render(this.time.now);
+    this.done = true; motor(0); tel('wacht', 'KLAAR! Kijk naar het scherm 📺'); this.warn = false; this.render(this.time.now);
     // eventuele gaatjes in het kledingstuk dichtmaken (netjes, je hebt het af)
     this.pop.setReveal(1); this.tweens.add({ targets: this.pop.c, scale: 1.06, yoyo: true, duration: 200 }); this.sparks.explode(20, PW / 2, 360);
     const s = this.stats, tot = s.p + s.g + s.b;
@@ -1064,7 +1070,7 @@ function springVerder(scene, fn, na) {
   let armed = false, prev = true, used = false;
   const f = () => { if (used || !scene.sys.isActive()) return; used = true; fn(); };
   scene.time.delayedCall(na, () => {
-    armed = true;
+    armed = true; tel('wacht', 'Mooi gedaan!', 'Verder ▶');
     const t = scene.add.text(W - 16, H - 12, 'SPRING = verder ▶', { fontFamily: FONT, fontSize: 14, color: '#d9b45a', stroke: '#0d1530', strokeThickness: 4 }).setOrigin(1, 1).setDepth(99);
     scene.tweens.add({ targets: t, alpha: .35, yoyo: true, repeat: -1, duration: 600 });
   });

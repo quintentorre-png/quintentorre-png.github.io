@@ -665,11 +665,12 @@
     }
     if (skipNu) { puzzelExtra = null; E.fade = 0; return; }
     const f = document.createElement('iframe'); f.src = 'naaigame.html'; f.allow = 'autoplay'; $('#gameWrap').innerHTML = ''; $('#gameWrap').appendChild(f); show('#gameWrap');
-    phone('naai', {});
+    phone('naai', { fase: 'wacht', tekst: 'Kijk naar het scherm 📺' });   // kantelscherm pas als de game 'speel' doorgeeft
     await new Promise(res => {
       const on = e => {
         const d = e.data || {};
         if (d.type === 'naaigame-tril') tril(d.ms || 120);
+        if (d.type === 'naaigame-telefoon') phone(d.mode || 'naai', d.data || {});
         if (d.type === 'naaigame-klaar') { window.removeEventListener('message', on); res(); }
       };
       window.addEventListener('message', on);

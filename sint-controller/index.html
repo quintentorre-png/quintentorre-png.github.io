@@ -50,6 +50,13 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 #meter{position:fixed;left:50%;top:32px;width:180px;height:8px;margin-left:-90px;background:#0006;border-radius:4px;display:none}
 #meter i{position:absolute;top:-4px;width:6px;height:16px;background:var(--c);border-radius:3px;left:calc(50% - 3px)}
 #v-naai.kantel~#meter{display:block}
+#v-naai.wacht #L,#v-naai.wacht #R,#v-naai.wacht #voet{display:none}
+#v-naai.wacht~#meter,body.naaiwacht #tiltbox{display:none!important}
+#wacht{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+#v-naai.wacht #wacht{display:flex}
+#wacht p{font-size:clamp(22px,6vw,34px);font-weight:700;margin:0;padding:0 16px}
+#wknop{background:var(--a);color:#fff;font-size:clamp(28px,8vw,44px);padding:26px 40px;border-radius:24px}
+#wknop.on{background:#fff;color:var(--a)}
 #rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;z-index:9;padding:30px}
 /* controller blijft altijd staand (Q): geen draai-melding meer */
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#000c;padding:16px 22px;border-radius:14px;font-size:24px;font-weight:800;display:none;z-index:10;text-align:center}
@@ -76,6 +83,7 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 <div id="v-code" class="view"><div id="hint"></div><div id="shown"></div><div id="pad"></div></div>
 <div id="v-keuze" class="view"></div>
 <div id="v-naai" class="view">
+  <div id="wacht"><p id="wtekst"></p><button id="wknop"></button></div>
   <button id="L" aria-label="links">◀</button>
   <button id="voet">SPRING<small>over spelden &amp; knopen</small></button>
   <button id="R" aria-label="rechts">▶</button>
@@ -193,6 +201,7 @@ function setMode(mode, d) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.body.className = mode;
   $('#tiltbox').style.display = mode === 'naai' ? 'flex' : 'none';
+  if (mode === 'naai') naaiFase(d);
   if (mode === 'naai' && curMode !== 'naai' && !tiltUit) setTilt(true);   // standaard: sturen door te kantelen
   if (mode !== 'naai' && curMode === 'naai') { setSteer(0, true); setVoet(false, true); }
   curMode = mode;
@@ -239,7 +248,18 @@ function bindHold(el, on, off) {
 const updBtn = () => { const v = (held.R.size ? 1 : 0) - (held.L.size ? 1 : 0); $('#L').classList.toggle('on', !!held.L.size); $('#R').classList.toggle('on', !!held.R.size); if (!tilt) setSteer(v); };
 bindHold($('#L'), id => { held.L.add(id); buzz(8); updBtn(); }, id => { held.L.delete(id); updBtn(); });
 bindHold($('#R'), id => { held.R.add(id); buzz(8); updBtn(); }, id => { held.R.delete(id); updBtn(); });
+// naai-fases: alleen tijdens het echte naaien ('speel') het kantelscherm; anders tekst + evt. één knop (= SPRING)
+let naaiF = 'speel';
+function naaiFase(d) {
+  const f = d.fase || 'speel', was = naaiF; naaiF = f;
+  $('#v-naai').classList.toggle('wacht', f !== 'speel'); document.body.classList.toggle('naaiwacht', f !== 'speel');
+  $('#wtekst').textContent = d.tekst || '';
+  $('#wknop').textContent = d.knop || ''; $('#wknop').style.display = d.knop ? 'block' : 'none';
+  if (f !== 'speel') { setSteer(0, true); setVoet(false, true); }
+  else if (was !== 'speel' && tilt) { setTimeout(() => cal = smTilt, 250); buzz(40); }   // bij het begin: zo als je hem nu houdt = rechtdoor
+}
 const voetIds = new Set();
+bindHold($('#wknop'), id => { voetIds.add(id); setVoet(true); $('#wknop').classList.add('on'); }, id => { voetIds.delete(id); if (!voetIds.size) setVoet(false); $('#wknop').classList.remove('on'); });
 bindHold($('#voet'), id => { voetIds.add(id); setVoet(true); }, id => { voetIds.delete(id); if (!voetIds.size) setVoet(false); });
 
 // ---------- naaien: kantelen (zwaartekracht in schermrichting) ----------
@@ -255,7 +275,7 @@ function onMotion(e) {
   let sx = ang === 90 ? -dy : ang === 270 || ang === -90 ? dy : ang === 180 ? -dx : dx;
   rawTilt = Math.asin(Math.max(-1, Math.min(1, sx / 9.81))) * 180 / Math.PI;   // graden
   smTilt += (rawTilt - smTilt) * .2;                  // rustiger: kleine trillingen eruit
-  if (!tilt) return;
+  if (!tilt || naaiF !== 'speel') return;
   let d = smTilt - cal; d = Math.abs(d) < 6 ? 0 : d - Math.sign(d) * 6;   // rechtop houden = rechtdoor
   const x = Math.max(-1, Math.min(1, d / 30));
   steerTilt = Math.sign(x) * Math.pow(Math.abs(x), 1.1);    // kantelstand = hoe schuin de stof staat
