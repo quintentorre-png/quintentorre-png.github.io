@@ -530,7 +530,7 @@
   async function puzzel() {
     phase = 'code';
     E.letterbox = 0; E.camTo(Object.assign(camDuo(1.12), { x: 280 }), 2200);
-    SND.music('muziek_C_puzzel_loop', .4, 3000);
+    SND.music(CONFIG.puzzelMuziek || 'muziek_puzzel_v5_deep', .55, 3000);   // Q koos P1 deep; lofi staat klaar in CONFIG
     show('#code'); const inp = $('#inp'); inp.value = '';
     phone('code', { hint: 'DD MM JJJJ', lengte: 8 });
     const t0 = Date.now(); let hintI = 0, foutI = 0, lastTalk = Date.now(), busy = false, klaar, stoelGezegd = false;

@@ -10,7 +10,7 @@
   // ---- muziek met crossfade
   // Gewone stukken: <audio loop>. Stukken in LUS (catwalk) gaan via WebAudio: naadloos rond (mp3 heeft anders een gaatje)
   // en ze kunnen precies op de maat in elkaar overlopen.
-  const LUS = { muziek_catwalk_v5_lus: 32 };    // naadloze lus, lengte in seconden
+  const LUS = { muziek_catwalk_v5_lus: 32, muziek_puzzel_v5_deep: 64 * 4 * 60 / 118, muziek_puzzel_v5_lofi: 64 * 4 * 60 / 88 };    // naadloze lus, lengte in seconden
   const INTRO = { muziek_catwalk_v5: [32, 'muziek_catwalk_v5_lus'] };   // eerst één keer met opbouw, dan naadloos door in de lus
   const WEB_OK = location.protocol !== 'file:';   // fetch werkt niet vanaf een losse map (file://): dan gewone <audio>
   const MAAT = 2;                                // 120 bpm, 4/4 → 2 s per maat
