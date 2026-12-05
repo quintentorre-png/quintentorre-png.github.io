@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b1640">
+<title>Controller</title>
+<style>
+:root{--bg:#2b1640;--ink:#fff;--a:#ff3d7f;--b:#3ddc97;--c:#ffc23d;--d:#8e5cff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1.3 system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#bar{position:fixed;top:0;left:0;right:0;height:26px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;opacity:.8;z-index:5}
+#dot{width:10px;height:10px;border-radius:50%;background:#f44}
+#dot.ok{background:#3ddc97}
+.view{position:fixed;inset:26px 0 0 0;display:none;padding:12px}
+.view.on{display:flex}
+button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch-action:none}
+/* tekst */
+#v-tekst{align-items:center;justify-content:center;text-align:center;font-size:clamp(22px,6vw,40px);font-weight:800;padding:24px}
+/* code */
+#v-code{flex-direction:column;align-items:center;gap:10px}
+#hint{font-size:16px;opacity:.85;text-align:center}
+#shown{font:800 clamp(28px,8vw,44px)/1 ui-monospace,monospace;letter-spacing:.08em;background:#0005;border-radius:12px;padding:10px 16px;min-width:70%;text-align:center}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(100%,420px);flex:1;max-height:440px}
+#pad button{background:#fff;font-size:clamp(26px,7vw,38px)}
+#pad .ok{background:var(--b)}#pad .del{background:var(--c)}
+/* keuze */
+#v-keuze{flex-direction:column;gap:14px;justify-content:center}
+#v-keuze button{flex:1;max-height:160px;font-size:clamp(22px,6vw,34px);background:var(--c)}
+#v-keuze button:nth-child(2){background:var(--b)}#v-keuze button:nth-child(3){background:var(--a)}
+/* naai */
+#v-naai{gap:12px}
+#steer{display:flex;gap:12px;flex:1.2}
+#steer button{flex:1;font-size:64px;background:#fff}
+#steer button.on{background:var(--c)}
+#voet{flex:1;background:var(--a);color:#fff;font-size:clamp(26px,6vw,40px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#voet small{font-size:15px;font-weight:600;opacity:.9}
+#voet.on{background:#fff;color:var(--a)}
+#v-naai.kantel #steer{display:none}
+#tiltbox{position:fixed;right:12px;top:1px;display:flex;gap:8px;z-index:6}
+#tiltbox button{font-size:13px;padding:3px 10px;border-radius:8px;background:#ffffffcc}
+#meter{position:fixed;left:50%;top:32px;width:180px;height:8px;margin-left:-90px;background:#0006;border-radius:4px;display:none}
+#meter i{position:absolute;top:-4px;width:6px;height:16px;background:var(--c);border-radius:3px;left:calc(50% - 3px)}
+#v-naai.kantel~#meter{display:block}
+#rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;z-index:9;padding:30px}
+@media (orientation:portrait){body.naai #rot{display:flex}}
+#toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#000c;padding:16px 22px;border-radius:14px;font-size:24px;font-weight:800;display:none;z-index:10;text-align:center}
+#start{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:20;text-align:center;padding:24px}
+#start button{background:var(--c);font-size:28px;padding:22px 38px}
+</style>
+</head>
+<body>
+<div id="bar"><span id="dot"></span><span id="st">verbinden...</span></div>
+<div id="v-tekst" class="view on">Verbinden met het grote scherm...</div>
+<div id="v-code" class="view"><div id="hint"></div><div id="shown"></div><div id="pad"></div></div>
+<div id="v-keuze" class="view"></div>
+<div id="v-naai" class="view">
+  <div id="steer"><button id="L" aria-label="links">◀</button><button id="R" aria-label="rechts">▶</button></div>
+  <button id="voet">VOET ↑<small>vasthouden = niet naaien</small></button>
+</div>
+<div id="meter"><i id="mi"></i></div>
+<div id="tiltbox" style="display:none"><button id="tiltBtn">Kantelen: uit</button><button id="calBtn" style="display:none">Recht = hier</button></div>
+<div id="rot">Draai je telefoon even een kwartslag (liggend) 📱↻</div>
+<div id="toast"></div>
+<div id="start"><div style="font-size:26px;font-weight:800">Jij bent de controller!</div><button id="go">Tik om te beginnen</button></div>
+
+<script src="peerjs.min.js"></script>
+<script src="mqtt.min.js"></script>
+<script>
+{
+const Q = new URLSearchParams(location.search);
+const KEY = (Q.get('k') || '').replace(/[^a-z0-9]/g, '');
+const PREFIX = 'sintjopie-';
+const MQTT = Q.get('mqtt') || 'wss://broker.hivemq.com:8884/mqtt';
+const PEER = Q.get('peer') ? (() => { const [h, p] = Q.get('peer').split(':'); return { host: h, port: +p, path: '/', secure: false }; })() : {};
+const $ = s => document.querySelector(s);
+const SID = Math.random().toString(36).slice(2, 7);
+let n = 0, conn = null, mq = null, lastIn = 0;
+
+if (!KEY) { $('#v-tekst').textContent = 'Scan de QR-code op het grote scherm.'; $('#start').style.display = 'none'; }
+
+// ---------- verbinding (PeerJS + MQTT tegelijk) ----------
+function send(t, extra = {}) {
+  const m = Object.assign({ t, id: SID + '-' + (++n), s: SID, n }, extra), s = JSON.stringify(m);
+  if (conn && conn.open) try { conn.send(s); } catch (e) {}
+  if (mq && mq.connected) mq.publish(PREFIX + KEY + '/naar-laptop', s);
+}
+function recv(raw) {
+  let m; try { m = JSON.parse(typeof raw === 'string' ? raw : raw.toString()); } catch (e) { return; }
+  lastIn = Date.now(); status(true);
+  if (m.t === 'mode') setMode(m.mode, m.data || {});
+  if (m.t === 'melding') toast(m.tekst);
+  if (m.t === 'tril' && navigator.vibrate) navigator.vibrate(m.ms || 150);
+}
+function status(ok) { $('#dot').classList.toggle('ok', ok); $('#st').textContent = ok ? 'verbonden' : 'verbinden...'; }
+function connectPeer() {
+  if (!window.Peer || !KEY) return;
+  const p = new Peer(undefined, PEER);
+  p.on('open', () => {
+    conn = p.connect(PREFIX + KEY, { reliable: true });
+    conn.on('open', () => send('hallo'));
+    conn.on('data', recv);
+    conn.on('close', () => { conn = null; setTimeout(() => { p.destroy(); connectPeer(); }, 1500); });
+  });
+  p.on('error', () => { setTimeout(() => { try { p.destroy(); } catch (e) {} connectPeer(); }, 3000); });
+}
+function connectMqtt() {
+  if (!window.mqtt || !KEY) return;
+  mq = mqtt.connect(MQTT, { reconnectPeriod: 2000, connectTimeout: 8000 });
+  mq.on('connect', () => { mq.subscribe(PREFIX + KEY + '/naar-tel'); send('hallo'); });
+  mq.on('message', (t, b) => recv(b));
+}
+connectPeer(); connectMqtt();
+setInterval(() => { send('ping'); if (Date.now() - lastIn > 7000) status(false); }, 2000);
+
+// ---------- start: schermvergrendeling + volledig scherm ----------
+let wake = null;
+async function keepAwake() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+$('#go').onclick = () => { $('#start').style.display = 'none'; keepAwake(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+
+// ---------- weergaven ----------
+let curMode = '';
+function setMode(mode, d) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.body.className = mode;
+  $('#tiltbox').style.display = mode === 'naai' ? 'flex' : 'none';
+  if (mode !== 'naai' && curMode === 'naai') { setSteer(0, true); setVoet(false, true); }
+  curMode = mode;
+  if (mode === 'code') { code = ''; codeLen = d.lengte || 8; $('#hint').textContent = d.hint || 'Typ de code'; drawCode(); }
+  if (mode === 'keuze') { const v = $('#v-keuze'); v.innerHTML = ''; (d.knoppen || []).forEach((k, i) => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { send('knop', { i }); buzz(); }; v.appendChild(b); }); }
+  if (mode === 'tekst') $('#v-tekst').textContent = d.tekst || '';
+  $('#v-' + mode) && $('#v-' + mode).classList.add('on');
+}
+function toast(t) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = 'none', 2200); }
+const buzz = (ms = 15) => navigator.vibrate && navigator.vibrate(ms);
+
+// code-toetsenbord
+let code = '', codeLen = 8;
+function drawCode() {
+  let s = ''; for (let i = 0; i < codeLen; i++) { s += code[i] || '_'; if (codeLen === 8 && (i === 1 || i === 3)) s += '-'; }
+  $('#shown').textContent = s;
+}
+['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'].forEach(k => {
+  const b = document.createElement('button'); b.textContent = k; if (k === 'OK') b.className = 'ok'; if (k === '⌫') b.className = 'del';
+  b.onclick = () => {
+    buzz();
+    if (k === '⌫') code = code.slice(0, -1);
+    else if (k === 'OK') { if (code.length) send('code', { v: code }); }
+    else if (code.length < codeLen) code += k;
+    drawCode();
+  };
+  $('#pad').appendChild(b);
+});
+
+// ---------- naaien: knoppen ----------
+let steerBtn = 0, steerTilt = 0, sentSteer = 0, voet = false;
+const held = { L: new Set(), R: new Set() };
+function setSteer(v, force) {
+  v = Math.max(-1, Math.min(1, Math.round(v * 20) / 20));
+  if (v !== sentSteer || force) { sentSteer = v; send('stuur', { v }); }
+}
+function setVoet(v, force) { if (v !== voet || force) { voet = v; $('#voet').classList.toggle('on', v); send('voet', { v }); if (v) buzz(25); } }
+function bindHold(el, on, off) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); el.setPointerCapture(e.pointerId); on(e.pointerId); });
+  const up = e => off(e.pointerId);
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+}
+const updBtn = () => { const v = (held.R.size ? 1 : 0) - (held.L.size ? 1 : 0); $('#L').classList.toggle('on', !!held.L.size); $('#R').classList.toggle('on', !!held.R.size); if (!tilt) setSteer(v); };
+bindHold($('#L'), id => { held.L.add(id); buzz(8); updBtn(); }, id => { held.L.delete(id); updBtn(); });
+bindHold($('#R'), id => { held.R.add(id); buzz(8); updBtn(); }, id => { held.R.delete(id); updBtn(); });
+const voetIds = new Set();
+bindHold($('#voet'), id => { voetIds.add(id); setVoet(true); }, id => { voetIds.delete(id); if (!voetIds.size) setVoet(false); });
+
+// ---------- naaien: kantelen (zwaartekracht in schermrichting) ----------
+let tilt = false, cal = 0, rawTilt = 0;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x === null) return;
+  const s = a.z >= 0 ? -1 : 1;                       // Android en iOS hebben tegengestelde tekens
+  const dx = s * a.x, dy = s * a.y;                   // zwaartekracht (omlaag) in toestel-coördinaten
+  const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  let sx = ang === 90 ? -dy : ang === 270 || ang === -90 ? dy : ang === 180 ? -dx : dx;
+  rawTilt = Math.asin(Math.max(-1, Math.min(1, sx / 9.81))) * 180 / Math.PI;   // graden
+  if (!tilt) return;
+  let d = rawTilt - cal; d = Math.abs(d) < 3 ? 0 : d - Math.sign(d) * 3;
+  steerTilt = Math.max(-1, Math.min(1, d / 22));
+  $('#mi').style.left = `calc(${50 + steerTilt * 48}% - 3px)`;
+  setSteer(steerTilt);
+}
+$('#tiltBtn').onclick = async () => {
+  if (!tilt && window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) {
+    try { if (await DeviceMotionEvent.requestPermission() !== 'granted') { toast('Geen toestemming voor kantelen'); return; } } catch (e) { toast('Kantelen werkt hier niet'); return; }
+  }
+  tilt = !tilt;
+  if (tilt) setTimeout(() => cal = rawTilt, 300);
+  else { setSteer(0); }
+  $('#tiltBtn').textContent = 'Kantelen: ' + (tilt ? 'aan' : 'uit');
+  $('#calBtn').style.display = tilt ? 'block' : 'none';
+  $('#v-naai').classList.toggle('kantel', tilt);
+  $('#voet').querySelector('small').textContent = tilt ? 'kantel om te sturen · vasthouden = niet naaien' : 'vasthouden = niet naaien';
+};
+$('#calBtn').onclick = () => { cal = rawTilt; toast('Zo is recht!'); };
+window.addEventListener('devicemotion', onMotion);
+}
+</script>
+</body>
+</html>
