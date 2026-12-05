@@ -31,16 +31,17 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 /* keuze */
 #v-keuze{flex-direction:column;gap:14px;justify-content:center}
 #v-keuze button{flex:1;max-height:160px;font-size:clamp(22px,6vw,34px);background:var(--c)}
-#v-keuze button:nth-child(2){background:var(--b)}#v-keuze button:nth-child(3){background:var(--a)}
+#v-keuze .ktekst{font-size:clamp(15px,4vw,20px);opacity:.9;text-align:center;padding:0 8px;max-height:30%;overflow:hidden}
+#v-keuze button.tik{transform:scale(.97);filter:brightness(1.15)}
+#v-keuze button:nth-of-type(2){background:var(--b)}#v-keuze button:nth-of-type(3){background:var(--a)}
 /* naai */
 #v-naai{gap:12px}
-#steer{display:flex;gap:12px;flex:1.2}
-#steer button{flex:1;font-size:64px;background:#fff}
-#steer button.on{background:var(--c)}
-#voet{flex:1;background:var(--a);color:#fff;font-size:clamp(26px,6vw,40px);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#L,#R{flex:1;font-size:72px;background:#fff}
+#L.on,#R.on{background:var(--c)}
+#voet{flex:1.15;background:var(--a);color:#fff;font-size:clamp(26px,6vw,40px);display:flex;flex-direction:column;align-items:center;justify-content:center}
 #voet small{font-size:15px;font-weight:600;opacity:.9}
 #voet.on{background:#fff;color:var(--a)}
-#v-naai.kantel #steer{display:none}
+#v-naai.kantel #L,#v-naai.kantel #R{display:none}
 #tiltbox{position:fixed;right:12px;top:1px;display:flex;gap:8px;z-index:6}
 #tiltbox button{font-size:13px;padding:3px 10px;border-radius:8px;background:#ffffffcc}
 #meter{position:fixed;left:50%;top:32px;width:180px;height:8px;margin-left:-90px;background:#0006;border-radius:4px;display:none}
@@ -60,8 +61,9 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 <div id="v-code" class="view"><div id="hint"></div><div id="shown"></div><div id="pad"></div></div>
 <div id="v-keuze" class="view"></div>
 <div id="v-naai" class="view">
-  <div id="steer"><button id="L" aria-label="links">◀</button><button id="R" aria-label="rechts">▶</button></div>
-  <button id="voet">VOET ↑<small>vasthouden = niet naaien</small></button>
+  <button id="L" aria-label="links">◀</button>
+  <button id="voet">SPRING<small>over spelden &amp; knopen</small></button>
+  <button id="R" aria-label="rechts">▶</button>
 </div>
 <div id="meter"><i id="mi"></i></div>
 <div id="tiltbox" style="display:none"><button id="tiltBtn">Kantelen: uit</button><button id="calBtn" style="display:none">Recht = hier</button></div>
@@ -143,7 +145,7 @@ function setMode(mode, d) {
   curMode = mode;
   if (mode === 'code') { code = ''; codeLen = d.lengte || 8; $('#hint').textContent = d.hint || 'Typ de code'; drawCode(); }
   if (mode === 'keuze') { keuzeN = (d.knoppen || []).length; if (keuzeN === 1 && wantStart && Date.now() - wantStart < 30000) { wantStart = 0; setTimeout(() => send('knop', { i: 0 }), 200); } }
-  if (mode === 'keuze') { const v = $('#v-keuze'); v.innerHTML = ''; (d.knoppen || []).forEach((k, i) => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { send('knop', { i }); buzz(); }; v.appendChild(b); }); }
+  if (mode === 'keuze') { const v = $('#v-keuze'); v.innerHTML = ''; if (d.tekst) { const t = document.createElement('div'); t.className = 'ktekst'; t.textContent = d.tekst; v.appendChild(t); } (d.knoppen || []).forEach((k, i) => { const b = document.createElement('button'); b.textContent = k; b.addEventListener('pointerdown', e => { e.preventDefault(); send('knop', { i }); buzz(20); b.classList.add('tik'); setTimeout(() => b.classList.remove('tik'), 120); }); v.appendChild(b); }); }
   if (mode === 'tekst') $('#v-tekst').textContent = d.tekst || '';
   $('#v-' + mode) && $('#v-' + mode).classList.add('on');
 }
@@ -212,7 +214,7 @@ $('#tiltBtn').onclick = async () => {
   $('#tiltBtn').textContent = 'Kantelen: ' + (tilt ? 'aan' : 'uit');
   $('#calBtn').style.display = tilt ? 'block' : 'none';
   $('#v-naai').classList.toggle('kantel', tilt);
-  $('#voet').querySelector('small').textContent = tilt ? 'kantel om te sturen · vasthouden = niet naaien' : 'vasthouden = niet naaien';
+  $('#voet').querySelector('small').textContent = tilt ? 'kantel om te sturen' : 'over spelden & knopen';
 };
 $('#calBtn').onclick = () => { cal = rawTilt; toast('Zo is recht!'); };
 window.addEventListener('devicemotion', onMotion);
