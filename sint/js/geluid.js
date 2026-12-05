@@ -72,6 +72,13 @@
     const sb = ctx.createBufferSource(); sb.buffer = n; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500; const g2 = ctx.createGain(); g2.gain.value = .25;
     sb.connect(hp); hp.connect(g2); g2.connect(master); sb.start(t);
   };
+  // één piepje: camera/opname gaat aan
+  S.piep = function () {
+    if (!ctx || S.muted) return; const t = ctx.currentTime + .02, o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(2050, t);
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.16, t + .01); gn.gain.setValueAtTime(.16, t + .16); gn.gain.linearRampToValueAtTime(0, t + .2);
+    o.connect(gn); gn.connect(master); o.start(t); o.stop(t + .22);
+  };
   S.woef = function () {
     if (!ctx || S.muted) return; const t = ctx.currentTime, o = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(180, t + .16); lp.type = 'lowpass'; lp.frequency.value = 1200;

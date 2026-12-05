@@ -108,6 +108,8 @@
     lijst.forEach(([px, py, r, c]) => { const [x, y] = fotoPt(px, py); D.lights.push({ x, y, r, c, layer: 'foto' }); });
     return true;
   }
+  // HD-2D voorgrond (wazige takken, hekjes, struiken, lantaarn) vlak voor de lens
+  const fg = (soort, seed, opt) => { const v = D.voorgrond(soort, seed, opt); return { canvas: v.canvas, x: v.x, y: 0, p: 1.8, scr: true, blur: 5 }; };
   function cnvOf(c) { return c.getContext('2d'); }
   function glowFrom(map) {
     return (gg, t, view) => {
@@ -185,6 +187,7 @@
       const wat = D.water(1100, 270, 216); fx.drawImage(wat, 0, 0);
       layers.push({ canvas: far, p: .25, x: -150, y: 10 });
     }
+    layers.push(fg('lucht', 3));
     fotoLichten('bg_lucht', [[323, 150, 18, '255,190,120'], [12, 186, 10, '255,90,70']]);
     return { layers, glow: glowFrom([['far', .25, -150, 10, .5], ['foto', .2, 0, 0, .5]]) };
   }
@@ -197,6 +200,7 @@
       layers.push({ canvas: D.town(1200, 270, 230, { seed: 4, min: 6, var: 10, lit: .2, layer: 'far', col: '#10152e' }), p: .2, x: -200, y: 8 });
       layers.push({ canvas: D.studios(1100, 270, 236), p: .45, x: -150, y: 10 });
     }
+    layers.push(fg('straat', 11, { lantaarn: true }));
     const foto = fotoLichten('bg_studios', [[235, 197, 34, '220,235,255'], [295, 128, 16, '255,230,190'], [165, 140, 22, '255,200,140'], [120, 160, 10, '255,200,140'], [420, 150, 12, '255,210,160']]);
     // lichtbundels (Storm en Mark aan het werk): bij de foto vanaf de daken van de studio's
     const beams = foto ? [[fotoPt(110, 40)[0], 0], [fotoPt(200, 50)[0], 1.3], [fotoPt(300, 115)[0], 2.1], [fotoPt(360, 125)[0], 3.7], [fotoPt(430, 140)[0], 4.4]]
@@ -228,6 +232,7 @@
       layers.push({ canvas: mid, p: .55, x: -150, y: 0 });
       layers.push({ canvas: D.roofsNear(1400, 300, 290, 41), p: 1.5, x: -300, y: 0 });
     }
+    layers.push(fg('straat', 23, { lantaarn: true }));
     fotoLichten('bg_dorp', [[387, 137, 16, '255,215,150'], [282, 110, 10, '255,200,120'], [235, 212, 9, '255,190,110'], [265, 205, 9, '255,190,110'], [300, 237, 12, '255,180,100'], [120, 250, 8, '255,200,140']]);
     return { layers, glow: glowFrom([['far', .25, -200, 0, .45], ['mid', .55, -150, 0, .6], ['binding', .55, -150, 0, .9], ['near', 1.5, -300, 0, .7], ['foto', .2, 0, 0, .75]]) };
   }
@@ -255,6 +260,7 @@
     const R0 = huisRect(...HP.raamBeneden), rm = maakRaam(HP.raamBeneden[2], HP.raamBeneden[3]);
     layers.push({ paint: (g, t) => { rm.tick(t); g.imageSmoothingEnabled = false; g.drawImage(rm.binnen, R0[0], R0[1], R0[2], R0[3]); }, p: .9 });
     layers.push({ canvas: rm.voor, p: .9 + .0055, x: R0[0], y: R0[1], w: R0[2], h: R0[3] });
+    layers.push(fg('straat', 7));
     const glow = glowFrom([['huis', .9, 0, 0, .55]]);
     return { layers, glow, tick: famTick };
   }
@@ -511,7 +517,7 @@
       const min = (Date.now() - t0) / 60000;
       if (hintI < CONFIG.hintsNaMinuten.length && min >= CONFIG.hintsNaMinuten[hintI]) return showHint();
       if (!stoelGezegd && min > 1.6) { stoelGezegd = true; gagBusy = true; await gagDo('stoel').catch(() => {}); gagBusy = false; lastTalk = Date.now(); return; }
-      if (Date.now() - lastTalk < 26000) { if (Math.random() < .25) rondkuieren(); return; }
+      if (Date.now() - lastTalk < 45000) { if (Math.random() < .05) rondkuieren(); return; }
       gagBusy = true; busy = true;
       const k = gags[gi++ % gags.length];
       try { await gagDo(k); } catch (e) {}
@@ -727,12 +733,12 @@
   // de grap: het haardvuur hapert, BOE! Coco en Pieture springen in beeld, en Coco duwt het vuur opzij
   const srcV = im => im ? im._src + (window.BUILD ? '?v=' + BUILD : '') : '';
   // een (strip-)plaatje als groot sprite-element op de kaap-laag; speelt de frames af
-  function sprite(el, key, onFrame) {
+  function sprite(el, key, onFrame, keer = 0) { // keer > 0: zo vaak afspelen en dan stil op het eerste plaatje (niet eindeloos herhalen)
     clearInterval(el._t); const im = E.img[key]; if (!im) { el.style.backgroundImage = 'none'; return; }
     const n = E.info(key).frames || 1, fw = im.width / n, fps = E.info(key).fps || 8;
     el.style.backgroundImage = `url("${srcV(im)}")`; el.style.backgroundSize = `${n * 100}% 100%`; el.style.aspectRatio = `${fw} / ${im.height}`;
     let f = 0; const set = () => { el.style.backgroundPosition = n > 1 ? `${(f % n) / (n - 1) * 100}% 0` : '0 0'; };
-    set(); if (n > 1) el._t = setInterval(() => { f++; if (E.info(key).eenmalig && f >= n) { f = n - 1; clearInterval(el._t); } set(); if (onFrame) onFrame(f % n); }, 1000 / fps);
+    set(); if (n > 1) el._t = setInterval(() => { f++; if (E.info(key).eenmalig && f >= n) { f = n - 1; clearInterval(el._t); } if (keer && f >= n * keer) { f = 0; clearInterval(el._t); set(); return; } set(); if (onFrame) onFrame(f % n, f); }, 1000 / fps);
   }
   // Opening: het haardvuur hapert, en dan staan Coco en Pieture vlak voor de camera. Ze snappen het ding niet,
   // Coco tikt op de lens, het REC-lampje gaat aan, en dan begint "hun filmpje".
@@ -747,15 +753,16 @@
     show('#camui'); ui.classList.remove('rec'); $('#camStat').textContent = 'STANDBY';
     const tik = () => { $('#tv').classList.remove('tik'); void $('#tv').offsetWidth; $('#tv').classList.add('tik'); SND.tik(); };
     const coKey = E.has('coco_tik') ? 'coco_tik' : 'coco';
-    kc.className = 'close'; sprite(kc, coKey, f => { if (f === 3 || f === 5) tik(); });
-    $('#flits').classList.remove('aan'); void $('#flits').offsetWidth; $('#flits').classList.add('aan'); tik(); tril(200);
+    // Coco tikt één keer (twee tikjes) op de lens en staat dan stil; geen eindeloze herhaling
+    kc.className = 'close'; sprite(kc, coKey, (f, tot) => { if (tot < 8 && (f === 3 || f === 5)) tik(); }, 1);
+    $('#flits').classList.remove('aan'); void $('#flits').offsetWidth; $('#flits').classList.add('aan'); tril(200);
     await sleep(900);
     try {
       await say(...TXT.lens[0]);
-      kp.className = 'close'; sprite(kp, E.has('pieture_tik') ? 'pieture_tik' : 'pieture'); void kp.offsetWidth; kp.classList.add('in'); SND.fx('fx_overgang_whoosh', .35);
+      kp.className = 'close'; sprite(kp, E.has('pieture_tik') ? 'pieture_tik' : 'pieture', null, 1); void kp.offsetWidth; kp.classList.add('in'); SND.fx('fx_overgang_whoosh', .35);
       await say(...TXT.lens[1]);
       await say(...TXT.lens[2]);
-      ui.classList.add('rec'); $('#camStat').textContent = 'REC'; { const t0 = Date.now(); clearInterval(ui._t); ui._t = setInterval(() => { const sc = (Date.now() - t0) / 1000 | 0; $('#camTc').textContent = `00:${String(sc / 60 | 0).padStart(2, '0')}:${String(sc % 60).padStart(2, '0')}`; }, 250); } SND.ting(2093);
+      ui.classList.add('rec'); $('#camStat').textContent = 'REC'; SND.piep && SND.piep(); { const t0 = Date.now(); clearInterval(ui._t); ui._t = setInterval(() => { const sc = (Date.now() - t0) / 1000 | 0; $('#camTc').textContent = `00:${String(sc / 60 | 0).padStart(2, '0')}:${String(sc % 60).padStart(2, '0')}`; }, 250); } SND.ting(2093);
       await say(...TXT.lens[3]);
       await say(...TXT.lens[4]);
       await say(...TXT.lens[5]);

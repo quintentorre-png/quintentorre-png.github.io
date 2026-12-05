@@ -120,6 +120,70 @@
   };
 
   // eenvoudige slee + paard als er nog geen art is (zijaanzicht, naar rechts)
+
+  // ------------------------------------------------------------ HD-2D voorgrond (Octopath-stijl)
+  // Donkere silhouetten met sneeuwranden vlak voor de camera; de motor tekent ze wazig (scherptediepte) en
+  // in schermruimte (alleen horizontale parallax), zodat ze bij elke camerahoogte in beeld blijven.
+  // soort: 'straat' (hekjes, struiken, lantaarn, takken) | 'lucht' (boomtoppen onderin, takken bovenin)
+  D.voorgrond = function (soort, seed = 5, opt = {}) {
+    const W = 2200, H = 270, X0 = -700;
+    const [c, x] = cnv(W, H), r = rnd(seed);
+    const donker = '#070a18', donker2 = '#0d1226', sneeuw = '#d6def5', sneeuw2 = '#9fb0d8';
+    const lights = [];
+    // tak: kronkelende lijn die dunner wordt, met sneeuw bovenop (eerst sneeuw 1-2 px hoger tekenen)
+    function tak(x0, y0, ang, len, dik, diepte) {
+      const pts = [[x0, y0]]; let a = ang, px = x0, py = y0;
+      const n = Math.max(3, len / 6 | 0);
+      for (let i = 0; i < n; i++) { a += (r() - .5) * .5; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n; pts.push([px, py]); }
+      const lijn = (col, dy, extra) => { x.strokeStyle = col; x.lineCap = 'round';
+        for (let i = 1; i < pts.length; i++) { x.lineWidth = Math.max(1, dik * (1 - i / pts.length) + extra); x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1] + dy); x.lineTo(pts[i][0], pts[i][1] + dy); x.stroke(); } };
+      lijn('#7d8bb8', -1.2, 0); lijn(donker, 0, 0);
+      if (diepte > 0) for (let i = 2; i < pts.length - 1; i += 2) if (r() < .7) tak(pts[i][0], pts[i][1], a + (r() < .5 ? -1 : 1) * (.4 + r() * .7), len * (.35 + r() * .3), dik * .55, diepte - 1);
+    }
+    function takkenHoek(cx, links) { // takken die vanuit de bovenhoek het beeld in hangen
+      for (let i = 0; i < 2; i++) tak(cx + (links ? -20 : 20), -6 + i * 9, links ? .15 + r() * .35 : Math.PI - .15 - r() * .35, 60 + r() * 40, 6 - i * 1.5, 2);
+    }
+    function struik(cx, by, w, h) {
+      for (let i = 0; i < 9; i++) { const bx = cx + (r() - .5) * w, rr = h * (.35 + r() * .4), byy = by - rr * .5;
+        x.fillStyle = sneeuw2; x.beginPath(); x.arc(bx, byy - 2, rr, 0, 7); x.fill();
+        x.fillStyle = r() < .5 ? donker : donker2; x.beginPath(); x.arc(bx, byy + 1.5, rr, 0, 7); x.fill(); }
+      x.fillStyle = sneeuw; for (let i = 0; i < w / 3; i++) x.fillRect(cx - w / 2 + r() * w, by - h * (.6 + r() * .5), 3, 2);
+    }
+    function hek(x0, x1, by, hh) {
+      x.fillStyle = donker; x.fillRect(x0, by - hh * .72, x1 - x0, 4); x.fillRect(x0, by - hh * .3, x1 - x0, 4);
+      x.fillStyle = sneeuw; x.fillRect(x0, by - hh * .72 - 2, x1 - x0, 2); x.fillRect(x0, by - hh * .3 - 2, x1 - x0, 2);
+      for (let px = x0; px < x1; px += 15) { x.fillStyle = donker; x.fillRect(px, by - hh, 7, hh); x.fillStyle = sneeuw;
+        x.beginPath(); x.moveTo(px - 1, by - hh); x.lineTo(px + 3.5, by - hh - 5); x.lineTo(px + 8, by - hh); x.fill(); }
+    }
+    function lantaarn(px) {
+      x.fillStyle = donker; x.fillRect(px - 3, 60, 7, 215); x.fillRect(px - 7, 250, 15, 25); x.fillRect(px - 12, 44, 25, 4); x.fillRect(px - 9, 26, 19, 4);
+      x.fillStyle = '#ffd890'; x.fillRect(px - 8, 30, 17, 14); x.fillStyle = '#fff2c8'; x.fillRect(px - 4, 33, 9, 8);
+      x.fillStyle = donker; x.fillRect(px - 1, 30, 3, 14); x.beginPath(); x.moveTo(px - 12, 26); x.lineTo(px + .5, 14); x.lineTo(px + 13, 26); x.fill();
+      x.fillStyle = sneeuw; x.beginPath(); x.moveTo(px - 11, 24); x.lineTo(px + .5, 13); x.lineTo(px + 12, 24); x.lineTo(px + .5, 18); x.fill(); x.fillRect(px - 12, 42, 25, 2);
+      const gl = x.createRadialGradient(px, 37, 2, px, 37, 48); gl.addColorStop(0, 'rgba(255,210,140,.55)'); gl.addColorStop(1, 'rgba(255,190,110,0)');
+      x.fillStyle = gl; x.fillRect(px - 50, -11, 100, 100);
+    }
+    function boomtop(cx, by, w) { // besneeuwde dennentop / kale kruin onderin (vlucht)
+      for (let i = 0; i < 6; i++) { const yy = by - i * w * .28, ww = w * (1 - i / 7);
+        x.fillStyle = sneeuw2; x.beginPath(); x.moveTo(cx - ww / 2, yy - 3); x.lineTo(cx, yy - w * .5 - 3); x.lineTo(cx + ww / 2, yy - 3); x.fill();
+        x.fillStyle = donker; x.beginPath(); x.moveTo(cx - ww / 2, yy); x.lineTo(cx, yy - w * .45); x.lineTo(cx + ww / 2, yy); x.fill(); }
+    }
+    if (soort === 'lucht') {
+      for (let bx = 40; bx < W; bx += 150 + r() * 160) boomtop(bx, 335, 50 + r() * 30);
+      for (let bx = 200; bx < W; bx += 700 + r() * 300) takkenHoek(bx, r() < .5);
+    } else {
+      for (let bx = 0; bx < W; bx += 520 + r() * 200) {
+        takkenHoek(bx + 60, true);
+        struik(bx + 30, 278, 120, 34); hek(bx + 80, bx + 200, 276, 34); struik(bx + 260, 280, 90, 26);
+        if (opt.lantaarn && r() < .6) lantaarn(bx + 380);
+      }
+      // sneeuwbank helemaal onderin
+      x.fillStyle = sneeuw2; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W; px += 20) x.lineTo(px, 262 + Math.sin(px * .013) * 5 + r() * 2); x.lineTo(W, H); x.fill();
+      x.fillStyle = sneeuw; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W; px += 20) x.lineTo(px, 265 + Math.sin(px * .013) * 5 + r() * 2); x.lineTo(W, H); x.fill();
+    }
+    return { canvas: c, x: X0, y: 0, lights };
+  };
+
   D.drawSlee = function (g, w, h, t) {
     const s = h / 40; g.save(); g.scale(s, s); g.translate(-48, -40);
     const leg = Math.sin(t * 14);

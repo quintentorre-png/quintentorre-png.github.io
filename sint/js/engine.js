@@ -49,7 +49,7 @@
     bg_huis: [F('huis42'), 'huisvoorstellen/huis42_1_frontaal.png'], bg_zolder: [F('zolder_binnen'), F('zolder')], bg_bakboord: [F('bakboord_voorraadkast'), F('bakboord')]
   };
   // Info over strips: frames/fps/kijkrichting. Strips in art/cast met breedte = n x hoogte worden vanzelf herkend.
-  const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { fps: 8, eenmalig: true }, coco_zwaai_anim: { fps: 7, eenmalig: true }, pieture_anim: { fps: 5 }, paard_staand_idle: { fps: 4, loop: true },
+  const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { fps: 8, eenmalig: true }, coco_zwaai_anim: { fps: 7, eenmalig: true }, pieture_anim: { fps: 6, eenmalig: true }, paard_staand_idle: { fps: 4, loop: true },
     pieture_idle: { fps: 4 }, coco_lopen: { fps: 9 }, pieture_lopen: { fps: 10 }, pieture_blij_idle: { fps: 8 }, pieture_blij_anim: { fps: 9 },
     vera_idle: { fps: 3 }, bobby_idle: { fps: 3 }, mark_idle: { fps: 3 }, storm_idle: { fps: 3 }, macho_idle: { fps: 4 }, jopie_idle: { fps: 3 }, jopie_naai_idle: { fps: 4 }, vera_plaag: { fps: 5 },
     rijden: { fps: 10 }, paard: { fps: 10 } };
@@ -116,7 +116,32 @@
 
   // ---------- deeltjes ----------
   const R = (a, b) => a + Math.random() * (b - a);
-  const snow = []; for (let i = 0; i < 260; i++) snow.push({ x: R(0, 1), y: R(0, 1), d: R(.3, 2.2), s: R(.4, 1), ph: R(0, 6) });
+  const snow = [];
+  for (let i = 0; i < 220; i++) snow.push({ x: R(0, 1), y: R(0, 1), d: R(.2, .5), s: R(.3, .7), ph: R(0, 6), laag: -1 }); // ver weg: fijn en traag
+  for (let i = 0; i < 170; i++) snow.push({ x: R(0, 1), y: R(0, 1), d: R(.6, 1.3), s: R(.5, 1), ph: R(0, 6), laag: 0 });   // midden
+  for (let i = 0; i < 46; i++) snow.push({ x: R(0, 1), y: R(0, 1), d: R(1.6, 3.6), s: R(.4, .9), ph: R(0, 6), laag: 1 });   // vlak voor de lens: groot en wazig
+  // zachte vlok (voor de voorste laag), één keer voorgetekend
+  const vlok = document.createElement('canvas'); vlok.width = vlok.height = 32;
+  { const vx = vlok.getContext('2d'), gr = vx.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.45, 'rgba(240,245,255,.6)'); gr.addColorStop(1, 'rgba(230,240,255,0)'); vx.fillStyle = gr; vx.fillRect(0, 0, 32, 32); }
+  // nabewerking: bloom (lichte plekken gloeien) en tilt-shift (boven- en onderrand wazig), goedkoop via een kleine kopie
+  const pp = document.createElement('canvas'), pg = pp.getContext('2d'), tc = document.createElement('canvas'), tg = tc.getContext('2d');
+  E.bloom = 1; E.tilt = 1;
+  function post(Wc, Hc) {
+    if (E.bloom <= 0 && E.tilt <= 0) return;
+    const w = Math.max(60, Wc >> 2), h = Math.max(34, Hc >> 2);
+    if (pp.width !== w || pp.height !== h) { pp.width = tc.width = w; pp.height = tc.height = h; }
+    pg.globalCompositeOperation = 'copy'; pg.imageSmoothingEnabled = true; pg.drawImage(cv, 0, 0, w, h);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true;
+    if (E.tilt > 0) {
+      tg.globalCompositeOperation = 'copy'; tg.filter = 'blur(1.6px)'; tg.drawImage(pp, 0, 0); tg.filter = 'none';
+      tg.globalCompositeOperation = 'destination-in';
+      const gr = tg.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.2, 'rgba(0,0,0,0)'); gr.addColorStop(.8, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,1)');
+      tg.fillStyle = gr; tg.fillRect(0, 0, w, h); tg.globalCompositeOperation = 'source-over';
+      g.globalAlpha = .85 * E.tilt; g.drawImage(tc, 0, 0, Wc, Hc);
+    }
+    if (E.bloom > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .3 * E.bloom; g.filter = 'brightness(.72) contrast(2.8) saturate(1.4) blur(2px)'; g.drawImage(pp, 0, 0, Wc, Hc); g.filter = 'none'; }
+    g.restore();
+  }
   const bokeh = []; for (let i = 0; i < 18; i++) bokeh.push({ x: R(0, 1), y: R(0, 1), r: R(6, 22), d: R(1.4, 2.4), c: ['255,190,110', '255,220,150', '255,160,90', '200,210,255'][i % 4], ph: R(0, 6) });
   E.snowAmt = 1; E.bokehAmt = 1; E.wind = .3;
 
@@ -139,18 +164,24 @@
     (s.layers || []).forEach(L => items.push({ p: L.p, kind: 'L', L }));
     E.actors.forEach(a => items.push({ p: a.p + a.z * .001, kind: 'A', a }));
     items.sort((A, B) => A.p - B.p);
-    let snowDrawn = 0;
+    let snowDrawn = 0, verDrawn = 0;
     for (const it of items) {
+      if (!verDrawn && it.p >= .5) { drawSnow(-1, view, k); verDrawn = 1; }
       if (snowDrawn === 0 && it.p >= 1) { drawSnow(0, view, k); snowDrawn = 1; }
       const b = it.kind === 'L' && it.L.blur !== undefined ? it.L.blur : blurFor(it.p);
       g.filter = b > .2 ? `blur(${(b * k / 4).toFixed(1)}px)` : 'none';
       view(it.p, g);
+      if (it.kind === 'L' && it.L.scr) { // schermruimte-laag (voorgrond): alleen horizontale parallax, geen zoom
+        const k0 = Wc / W, cx = 240 + (c.x - 240) * it.p; g.setTransform(k0, 0, 0, k0, Wc / 2 - (cx + sx) * k0, sy * k0);
+      }
       if (it.kind === 'L') drawLayer(it.L, now);
       else drawActor(it.a, now);
       g.filter = 'none';
     }
+    if (!verDrawn) drawSnow(-1, view, k);
     if (!snowDrawn) drawSnow(0, view, k);
     drawSnow(1, view, k);
+    post(Wc, Hc);
     if (s.glow) { view(1, gg); s.glow(gg, now / 1000, p => view(p, gg)); }
     if (s.over) { view(1, g); s.over(g, now / 1000, p => view(p, g)); }
     // bokeh vooraan
@@ -194,7 +225,7 @@
       const inf = E.info(ik); if (inf.loop || a.idleLoop) return ik;
       const dur = (inf.frames || 1) / (inf.fps || 4) * 1000;
       if (a._nextIdle === undefined) a._nextIdle = now + 2500 + Math.random() * 7000;
-      if (now >= a._nextIdle) { a._idleStart = now; a._nextIdle = now + dur + 6000 + Math.random() * 8000; }
+      if (now >= a._nextIdle) { a._idleStart = now; a._nextIdle = now + dur + 12000 + Math.random() * 12000; }
       if (a._idleStart !== undefined && now - a._idleStart < dur) return ik;
     }
     return a.img;
@@ -233,12 +264,13 @@
     if (E.snowAmt <= 0) return; const Wc = cv.width, Hc = cv.height, c = E.cam, t = E.t;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff';
     snow.forEach(f => {
-      if ((f.d > 1.3) !== !!front) return;
-      const y = ((f.y * Hc + t * 28 * f.d * k * .25) % (Hc + 20)) - 10;
-      const x = (((f.x * Wc + Math.sin(t * .8 + f.ph) * 6 * k + t * E.wind * 20 * f.d * k - (c.x - 240) * f.d * k * .5) % Wc) + Wc) % Wc;
-      g.globalAlpha = (front ? .55 : .75) * f.s * E.snowAmt;
-      const r = Math.max(1, f.d * k * .45);
-      if (front) { g.beginPath(); g.arc(x, y, r * 1.3, 0, 7); g.fill(); } else g.fillRect(x, y, r, r);
+      if (f.laag !== front) return;
+      const y = ((f.y * (Hc + 60) + t * 28 * f.d * k * .25) % (Hc + 60)) - 30;
+      const x = (((f.x * Wc + Math.sin(t * .8 + f.ph) * 6 * k * f.d + t * E.wind * 20 * f.d * k - (c.x - 240) * f.d * k * .5) % Wc) + Wc) % Wc;
+      if (front === 1) { const r = f.d * k * 1.6; g.globalAlpha = .38 * f.s * E.snowAmt; g.drawImage(vlok, x - r, y - r, r * 2, r * 2); return; }
+      g.globalAlpha = (front < 0 ? .5 : .8) * f.s * E.snowAmt;
+      const r = Math.max(1, f.d * k * .42);
+      g.fillRect(x, y, r, r);
     });
     g.globalAlpha = 1;
   }

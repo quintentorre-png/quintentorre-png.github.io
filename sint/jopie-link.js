@@ -32,7 +32,9 @@
   }
 
   function host(opts = {}) {
-    const key = opts.key || makeKey();
+    // sleutel net zo schoonmaken als de telefoon dat doet (alleen a-z en 0-9), anders praten ze langs elkaar heen:
+    // 'jopie-gzw42' wordt op de telefoon 'jopiegzw42'. Daarom hier ook.
+    const key = String(opts.key || makeKey()).toLowerCase().replace(/[^a-z0-9]/g, '');
     const topicIn = CFG.prefix + key + '/naar-laptop', topicOut = CFG.prefix + key + '/naar-tel';
     let mode = { t: 'mode', mode: 'tekst', data: { tekst: 'Verbonden! Even wachten...' } };
     let conns = [], mq = null, status = 'wacht', lastSeen = 0, peer = null;
