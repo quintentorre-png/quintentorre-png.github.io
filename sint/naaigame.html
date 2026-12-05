@@ -36,6 +36,8 @@ const CONFIG = {
   introSub: 'De Sint wil zien wat jij kunt!',
   showTitel: 'Collectie',          // komt onder het JOOP-logo
   slotBericht: 'Laat het maar aan de Sint zien!',
+  // eigen disco-loopje onder de game (zet op null voor geen muziek)
+  muziek: 'art/naaigame/muziek_disco.mp3', muziekVolume: .45,
   // per level één doorlopende naad; de stoffen gaan onderweg in elkaar over
   levels: [
     { kledingstuk: 'Rok', lengte: 6500, stoffen: [
@@ -105,7 +107,7 @@ if (!EMB && window.JopieLink && (location.protocol === 'file:' || /[?&]link/.tes
   } catch (e) { LINK = null; }
 }
 function tril(ms) { if (LINK) LINK.tril(ms); else if (EMB) window.parent.postMessage({ type: 'naaigame-tril', ms }, '*'); }
-function done() { motor(0); if (EMB) window.parent.postMessage({ type: 'naaigame-klaar' }, '*'); else if (window.__game) window.__game.scene.getScenes(true).forEach(s => s.scene.start('Intro')); }
+function done() { motor(0); muziek(0); if (EMB) window.parent.postMessage({ type: 'naaigame-klaar' }, '*'); else if (window.__game) window.__game.scene.getScenes(true).forEach(s => s.scene.start('Intro')); }
 window.addEventListener('keydown', e => { if (e.shiftKey && e.key === 'N') done(); });
 
 // ---------- naad ----------
@@ -173,6 +175,18 @@ function motor(v) {
   if (!AU.motorGain) return; v = Math.round(v / 5) * 5; if (v === motorV) return; motorV = v; const t = AU.ctx.currentTime;
   AU.motor.frequency.setTargetAtTime(28 + v * .22, t, .05);
   AU.motorGain.gain.setTargetAtTime(v > 5 ? .04 + v / VMAX * .1 : 0, t, .05);
+}
+// achtergrondmuziek (gewoon een <audio>, werkt ook via file://)
+const MUZ = { el: null };
+function muziek(vol) {
+  if (!CONFIG.muziek) return;
+  try {
+    if (!MUZ.el) { MUZ.el = new Audio(CONFIG.muziek); MUZ.el.loop = true; MUZ.el.volume = 0; }
+    const el = MUZ.el, to = Phaser.Math.Clamp(vol * CONFIG.muziekVolume, 0, 1);
+    if (to > 0 && el.paused) { const p = el.play(); if (p && p.catch) p.catch(() => { const go = () => { el.play().catch(() => {}); window.removeEventListener('pointerdown', go); window.removeEventListener('keydown', go); }; window.addEventListener('pointerdown', go); window.addEventListener('keydown', go); }); }
+    clearInterval(MUZ.fade); const step = (to - el.volume) / 20;
+    MUZ.fade = setInterval(() => { el.volume = Phaser.Math.Clamp(el.volume + step, 0, 1); if (Math.abs(el.volume - to) < Math.abs(step) + .001) { el.volume = to; clearInterval(MUZ.fade); if (to === 0) el.pause(); } }, 40);
+  } catch (e) {}
 }
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 const now = () => AU.ctx ? AU.ctx.currentTime : 0;
@@ -659,7 +673,7 @@ class Boot extends Phaser.Scene {
 class Intro extends Phaser.Scene {
   constructor() { super('Intro'); }
   create() {
-    makeTextures(this); audioInit(); OUTFIT = [];
+    makeTextures(this); audioInit(); OUTFIT = []; muziek(.8);
     this.cameras.main.setBackgroundColor('#07091a');
     hd2d(this, { tilt: .6 });
     bokehLayer(this, 26, { x: 0, y: 0, w: W, h: H }, 1);
@@ -693,7 +707,7 @@ class Sew extends Phaser.Scene {
   constructor() { super('Sew'); }
   init(d) { this.li = d.level; this.LV = CONFIG.levels[this.li]; this.fromIntro = d.fromIntro; }
   create() {
-    makeTextures(this); audioInit();
+    makeTextures(this); audioInit(); muziek(1);
     this.cameras.main.setBackgroundColor('#2a1a12');
     const LV = this.LV, nS = LV.stoffen.length;
     this.ctl = LV.sneller || 1;
@@ -994,6 +1008,7 @@ class Result extends Phaser.Scene {
   create() {
     const gm = OUTFIT[this.li], LV = CONFIG.levels[this.li], last = this.li === CONFIG.levels.length - 1;
     const stars = gm.acc > .85 && gm.fails === 0 ? 3 : gm.acc > .65 ? 2 : 1; gm.stars = stars;
+    muziek(.7);
     this.cameras.main.setBackgroundColor('#07091a').fadeIn(400, 7, 9, 26);
     const bk = this.textures.exists('kamer_hd') ? 'kamer_hd' : 'kamer';
     this.add.image(0, 0, bk).setOrigin(0).setTint(0x6a5a70).setScale(W / this.textures.get(bk).source[0].width);
@@ -1033,7 +1048,7 @@ class Result extends Phaser.Scene {
 class Show extends Phaser.Scene {
   constructor() { super('Show'); }
   create() {
-    this.cameras.main.setBackgroundColor('#07091a').fadeIn(500);
+    muziek(1); this.cameras.main.setBackgroundColor('#07091a').fadeIn(500);
     const total = OUTFIT.reduce((a, o) => a + (o.score || 0), 0), stars = OUTFIT.reduce((a, o) => a + (o.stars || 0), 0);
     hd2d(this, { tilt: .55, bloom: true });
     // achterwand met gordijn, spots, catwalk
