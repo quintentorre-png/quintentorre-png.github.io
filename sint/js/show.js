@@ -60,12 +60,17 @@
   // ------------------------------------------------------------ tekstvak
   let skipLine = null;
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  // familienamen krijgen een eigen kleur (Q): woord → klasse
+  const NAAMKLEUR = { jopie: 'jopie', jolanda: 'jopie', jo: 'jopie', mark: 'mark', storm: 'storm', bobby: 'bobby', vera: 'oma', ada: 'oma', oma: 'oma', macho: 'macho', nico: 'nico', lou: 'lou' };
+  const NAAM_RE = new RegExp('(\\bjoop\\b|(?<![\\wÀ-ÿ])(?:' + Object.keys(NAAMKLEUR).join('|') + ')(?![\\wÀ-ÿ]))', 'i');
+  const naamKlasse = w => NAAMKLEUR[String(w).toLowerCase()];
   // tekst → losse letters (zodat ze één voor één verschijnen), met JOOP in eigen letter
   function letters(text) {
     let html = '', n = 0;
-    const parts = text.split(/(\bjoop\b)/i);
+    const parts = text.split(NAAM_RE);
     for (const part of parts) {
       if (/^joop$/i.test(part)) { html += '<span class="joop">' + 'JOOP'.split('').map(c => `<span class="c" data-i="${n++}">${c}</span>`).join('') + '</span>'; }
+      else if (naamKlasse(part)) { html += `<span class="naam n-${naamKlasse(part)}">` + [...part].map(c => `<span class="c" data-i="${n++}">${esc(c)}</span>`).join('') + '</span>'; }
       else for (const c of part) html += `<span class="c" data-i="${n++}">${c === ' ' ? ' ' : esc(c)}</span>`;
     }
     return { html, n };
@@ -348,6 +353,14 @@
   }
   // Macho doet af en toe hondendingen: kwispelen, krabben, snuffelen, rondje draaien, blaffen naar het duo
   const MA = { next: 0, busy: false };
+  // Macho praat één keer mee: eigen tekstvak (oker/groen), blaffen met animatie en geluid
+  async function machoZegt(l) {
+    const m = E.get('macho'); if (!m) return say(...l);
+    MA.busy = true; const co = E.get('coco'); if (co) m.flip = co.x > m.x;
+    const blaf = async () => { m.img = E.has('macho_blaf') ? 'macho_blaf' : 'macho'; SND.woef(); m.sq = .14; E.tween(m, { sq: 0 }, 260, 'back'); await ws(320); m.img = 'macho'; };
+    const zin = say(...l); await blaf(); await ws(180); await blaf();
+    await zin; m.img = 'macho'; MA.busy = false; MA.next = E.t + 6;
+  }
   function machoTick(t) {
     const m = E.get('macho'); if (!m || MA.busy || m.alpha < 1 || t < MA.next) return;
     MA.next = t + 4 + Math.random() * 7; MA.busy = true;
@@ -385,6 +398,11 @@
   };
 
   // de zak naar Spanje: een jute zak met een zonnig label ploft naast oma neer, olé-gitaar, oma kijkt verontwaardigd
+  // pixel-uitroepteken (8x18): wit met rode rand en donkere omlijning
+  const UITROEP = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 18; const x = c.getContext('2d');
+    x.fillStyle = '#1a0608'; x.fillRect(1, 0, 6, 13); x.fillRect(0, 1, 8, 11); x.fillRect(1, 13, 6, 5);
+    x.fillStyle = '#e8283c'; x.fillRect(1, 1, 6, 11); x.fillRect(2, 14, 4, 3);
+    x.fillStyle = '#fff6e0'; x.fillRect(2, 2, 4, 9); x.fillRect(3, 15, 2, 1); x.fillStyle = '#ffffff'; x.fillRect(2, 2, 2, 3); return c; })();
   async function zakMoment(l) {
     const vera = E.get('vera'), r = FAM.r || huisRect(...HP.raamBeneden); if (!vera) return say(...l);
     FAM.on = false; vera.img = 'vera';
@@ -404,7 +422,7 @@
   // ------------------------------------------------------------ het filmpje
   async function film() {
     E.fade = 1; E.letterbox = 1;
-    SND.musicOpMaat('muziek_catwalk_v5_sint', .55, { daarna: 'muziek_A_speeldoos', daarnaVol: .5 });
+    SND.musicOpMaat('muziek_catwalk_v5_sint', .55); SND.preload('muziek_catwalk_v5_sint_lus');   // kapoentje-catwalk, loopt de hele film door
     const combi = (...f) => t => f.forEach(fn => fn && fn(t));
 
     // 1. Hoog in de lucht: Coco op Ozosnel, Pieture achterop
@@ -459,7 +477,8 @@
     walkTo(co, st.co, 2400); await ws(300); walkTo(pi, st.pi, 2600);
     E.camTo(camDuo(1.2), 2600);
     await ws(2700); co.flip = false; pi.flip = false;
-    await say(...TXT.s4[0]); const uk = pose(pi, 'pieture_klap'); await say(...TXT.s4[1]); uk(); await say(...TXT.s4[2]);
+    await say(...TXT.s4[0]); const uk = pose(pi, 'pieture_klap'); await say(...TXT.s4[1]); uk();
+    for (const l of TXT.s4.slice(2)) { if (l[0] === 'macho') await machoZegt(l); else await say(...l); }
 
     // 5. Oma
     co.img = 'coco_boek'; SND.fx('fx_klop_klop', 0); await say(...TXT.s5a[0]);
@@ -476,8 +495,12 @@
     E.camTo(camDuo(1.2), 500, 'out'); co.flip = true;
     await say(...TXT.s5b[0]); co.flip = false;
     vera.img = 'vera_boos'; vera.sq = .05; E.tween(vera, { sq: 0 }, 400, 'back');
-    E.camTo({ x: vera.x + 8, y: rb[1] + rb[3] * .45, z: 3.6, focus: .9 }, 500, 'out'); await ws(1900);
-    const us = pose(co, 'coco_schrik'); E.camTo(camDuo(1.2), 600); await ws(900); us();
+    E.camTo({ x: vera.x + 8, y: rb[1] + rb[3] * .45, z: 3.6, focus: .9 }, 500, 'out'); await ws(450);
+    // "!" boven oma's hoofd (zoals in games): ze heeft Coco Sintel en Haute Pieture door
+    const uit = E.actor('uitroep', { img: 'geen', hideMissing: true, placeholder: pix(UITROEP), x: vera.x + 4, y: vera.y - vera.h * .94, h: vera.h * .3, p: vera.p, z: 9, clip: rb, shadow: false, breathe: false });
+    uit.sq = -.5; E.tween(uit, { sq: 0 }, 320, 'back'); SND.ting(1318); setTimeout(() => SND.ting(1976), 90); E.shake(90);
+    await ws(1450);
+    const us = pose(co, 'coco_schrik'); E.remove('uitroep'); E.camTo(camDuo(1.2), 600); await ws(900); us();
     vera.img = 'vera'; E.remove('zak'); FAM.on = true; FAM.next = E.t + 2;
 
     // 6. Jopie
@@ -572,7 +595,7 @@
     SND.fx('fx_code_goed', .8); tril(500); melding('🎉 Goed zo!');
     await sleep(1600);
     hide('#code'); $('#bar').classList.remove('goed'); E.letterbox = 1;
-    SND.music('muziek_A_speeldoos', .5, 2000);
+    SND.music('muziek_catwalk_v5_sint_lus', .5, 2000);
   }
   // terug naar de vaste plek, of een stukje rondlopen
   function rondkuieren() {
@@ -670,7 +693,7 @@
     decorPuzzel();
     const co = E.get('coco'), pi = E.get('pieture');
     E.camSet(camDuo(2.2)); E.fade = 1; fadeTo(0, 1200);
-    SND.music('muziek_A_speeldoos', .5, 1500);
+    SND.music('muziek_catwalk_v5_sint_lus', .5, 1500);
     phone('tekst', { tekst: 'Kijk naar de tv! 📺' });
     await sleep(900);
     await say(...TXT.naGame[0]);
@@ -846,13 +869,14 @@
     SND.music('muziek_catwalk_v5', .6, 250); SND.preload('muziek_catwalk_v5_lus'); SND.preload('muziek_catwalk_v5_sint');   // de catwalk-beat (Q: grappig, als een modeshow)
     kc.className = 'close'; sprite(kc, coKey, (f, tot) => { if (tot < 8 && (f === 3 || f === 5)) tik(); }, 1);
     $('#flits').classList.remove('aan'); void $('#flits').offsetWidth; $('#flits').classList.add('aan'); tril(200);
+    SND.camPiep && SND.camPiep(.7);   // jumpscare: harde camcorder-piep (Q)
     await sleep(900);
     try {
       await say(...TXT.lens[0]);
       kp.className = 'close'; sprite(kp, E.has('pieture_tik') ? 'pieture_tik' : 'pieture', null, 1); void kp.offsetWidth; kp.classList.add('in'); SND.fx('fx_overgang_whoosh', .35);
       await say(...TXT.lens[1]);
       await say(...TXT.lens[2]);
-      ui.classList.add('rec'); $('#camStat').textContent = 'REC'; SND.piep && SND.piep(); { const t0 = Date.now(); clearInterval(ui._t); ui._t = setInterval(() => { const sc = (Date.now() - t0) / 1000 | 0; $('#camTc').textContent = `00:${String(sc / 60 | 0).padStart(2, '0')}:${String(sc % 60).padStart(2, '0')}`; }, 250); } SND.ting(2093);
+      ui.classList.add('rec'); $('#camStat').textContent = 'REC'; SND.camPiep && SND.camPiep(.55); { const t0 = Date.now(); clearInterval(ui._t); ui._t = setInterval(() => { const sc = (Date.now() - t0) / 1000 | 0; $('#camTc').textContent = `00:${String(sc / 60 | 0).padStart(2, '0')}:${String(sc % 60).padStart(2, '0')}`; }, 250); } SND.ting(2093);
       await say(...TXT.lens[3]);
       await say(...TXT.lens[4]);
       await say(...TXT.lens[5]);

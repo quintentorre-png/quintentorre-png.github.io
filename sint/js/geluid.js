@@ -10,8 +10,8 @@
   // ---- muziek met crossfade
   // Gewone stukken: <audio loop>. Stukken in LUS (catwalk) gaan via WebAudio: naadloos rond (mp3 heeft anders een gaatje)
   // en ze kunnen precies op de maat in elkaar overlopen.
-  const LUS = { muziek_catwalk_v5_lus: 32, muziek_puzzel_v5_deep: 64 * 4 * 60 / 118, muziek_puzzel_v5_lofi: 64 * 4 * 60 / 88 };    // naadloze lus, lengte in seconden
-  const INTRO = { muziek_catwalk_v5: [32, 'muziek_catwalk_v5_lus'] };   // eerst één keer met opbouw, dan naadloos door in de lus
+  const LUS = { muziek_catwalk_v5_lus: 32, muziek_catwalk_v5_sint_lus: 32, muziek_puzzel_v5_deep: 64 * 4 * 60 / 118, muziek_puzzel_v5_lofi: 64 * 4 * 60 / 88 };    // naadloze lus, lengte in seconden
+  const INTRO = { muziek_catwalk_v5: [32, 'muziek_catwalk_v5_lus'], muziek_catwalk_v5_sint: [52, 'muziek_catwalk_v5_sint_lus'] };   // _sint: catwalk + overgang + kapoentje 2x, dan (op maat 26, vóór het slot) naadloos de kapoentje-lus   // eerst één keer met opbouw, dan naadloos door in de lus
   const WEB_OK = location.protocol !== 'file:';   // fetch werkt niet vanaf een losse map (file://): dan gewone <audio>
   const MAAT = 2;                                // 120 bpm, 4/4 → 2 s per maat
   const BUF = {};
@@ -76,7 +76,7 @@
   // ---- effecten
   S.fx = function (name, vol = .8) { if (S.muted) return null; const a = new Audio('geluid/' + name + '.mp3'); a.volume = vol; a.play().catch(() => {}); return a; };
   // ---- tekstgeluid: per letter een klein 'brabbeltje', laag voor Coco, hoog voor Pieture
-  const VOICES = { coco: { f: 150, d: .055, type: 'square', vol: .1 }, pieture: { f: 540, d: .035, type: 'square', vol: .07 }, verteller: { f: 1900, d: .012, type: 'sine', vol: .05 } };
+  const VOICES = { coco: { f: 150, d: .055, type: 'square', vol: .1 }, pieture: { f: 540, d: .035, type: 'square', vol: .07 }, macho: { f: 110, d: .07, type: 'square', vol: .1 }, verteller: { f: 1900, d: .012, type: 'sine', vol: .05 } };
   S.blip = function (who, ch) {
     if (!ctx || S.muted) return; const v = VOICES[who] || VOICES.verteller;
     const vowel = /[aeiouyáéíóú]/i.test(ch);
@@ -125,6 +125,17 @@
     o.type = 'sine'; o.frequency.setValueAtTime(2050, t);
     gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.16, t + .01); gn.gain.setValueAtTime(.16, t + .16); gn.gain.linearRampToValueAtTime(0, t + .2);
     o.connect(gn); gn.connect(master); o.start(t); o.stop(t + .22);
+  };
+  // camcorder-piep (REC): twee korte, hoge piepjes uit een klein speakertje (blokgolf door een bandfilter), mag hard
+  S.camPiep = function (vol = .55) {
+    if (!ctx || S.muted) return; const t0 = ctx.currentTime + .02;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2900; bp.Q.value = 2.2;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
+    const g = ctx.createGain(); g.gain.value = vol; bp.connect(lp); lp.connect(g); g.connect(master);
+    [0, .13].forEach(dt => { const t = t0 + dt, o = ctx.createOscillator(), e = ctx.createGain();
+      o.type = 'square'; o.frequency.setValueAtTime(2730, t);
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + .004); e.gain.setValueAtTime(1, t + .075); e.gain.linearRampToValueAtTime(0, t + .085);
+      o.connect(e); e.connect(bp); o.start(t); o.stop(t + .1); });
   };
   // zak: zwiep + doffe plof op de grond
   S.zak = function () {

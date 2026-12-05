@@ -175,6 +175,25 @@ def sint():
     finish(B, n, False, {'kick': 0, 'clap': -6, 'hat': -15, 'tok': -15, 'sub': -7, 'stab': -20,
                          'mel': -12, 'glint': -21, 'trans': -14}, 'muziek_catwalk_v5_sint', rng, tail_fade=1.5)
 
+# 2b) alleen het kapoentje-deel (2x), naadloos rond: voor de film, na de intro van muziek_catwalk_v5_sint (die op maat 26 overgaat)
+def sint_lus():
+    rng = np.random.default_rng(4); n = int(round(16 * BAR * SR)); B = Buses(n, True)
+    bas = [36, 36, 29, 31]
+    for rep in range(2):
+        for li, line in enumerate(KAP):
+            lb = (rep * 4 + li) * 2 * BAR
+            for m in range(2):
+                r = 36 if (li == 3 and m == 1) else bas[li]
+                catbar(B, rng, lb + m * BAR, r)
+                if rep == 1 and m == 1: riff(B, rng, lb + m * BAR, CHN[r], 0, .7)
+            p = lb
+            for nn, d in line:
+                B.put('mel', pluck(midi(nn), min(1.5, d * BEAT + .45), .8), p, (.85 if rep == 0 else 1) * rng.uniform(.9, 1), -.1)
+                if rep == 1 and d >= 2: B.put('glint', bell(midi(nn + 12), 1.6), p, .45, .3)
+                p += d * BEAT
+    finish(B, n, True, {'kick': 0, 'clap': -6, 'hat': -15, 'tok': -15, 'sub': -7, 'stab': -20,
+                        'mel': -12, 'glint': -21}, 'muziek_catwalk_v5_sint_lus', rng)
+
 # 3) puzzelstuk: zelfde klanken en deuntje, maar halftime, zacht, donker, geen klap, weinig tikken.
 #    80 maten = 160 s, naadloos; vijf delen van 16 maten zodat het niet zeurt.
 def puzzel():

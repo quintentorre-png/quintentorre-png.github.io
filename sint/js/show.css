@@ -21,6 +21,7 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
   text-shadow:0 .06em 0 #000,0 0 .5em rgba(0,0,0,.6);transition:opacity .25s,transform .25s}
 #dlg.coco{--k1:rgba(92,14,22,.94);--k2:rgba(38,4,10,.96);--gl:rgba(255,90,70,.28)}
 #dlg.pieture{--k1:rgba(62,26,104,.94);--k2:rgba(22,8,44,.96);--gl:rgba(190,120,255,.28)}
+#dlg.macho{--k1:rgba(58,60,20,.94);--k2:rgba(22,24,6,.96);--gl:rgba(205,175,70,.30)}
 /* gouden hoekjes */
 #dlg::after{content:'';position:absolute;inset:-.42em;pointer-events:none;
   background:
@@ -40,6 +41,11 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
   background:linear-gradient(180deg,#3a0a10,#1c0408);border:1.5px solid var(--rand);box-shadow:inset 0 0 0 2px rgba(0,0,0,.5),0 .25em .6em rgba(0,0,0,.6);
   font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:.72em;letter-spacing:.1em;color:#ffe9a8;text-shadow:0 .08em 0 #000,0 0 .6em rgba(255,190,90,.45);white-space:nowrap}
 #dlg.pieture .name{background:linear-gradient(180deg,#2d1250,#140628)}
+#dlg.macho .name{background:linear-gradient(180deg,#3b3c12,#1a1b05)}
+/* familienamen in de teksten: elk een eigen kleur (Q) */
+.naam{font-weight:700;letter-spacing:.02em;text-shadow:0 0 .5em currentColor,0 .06em 0 #000}
+.n-jopie{color:#ff9ad5}.n-mark{color:#8ec9ff}.n-storm{color:#7fe3c4}.n-bobby{color:#ffb36b}
+.n-oma{color:#d4a8ff}.n-macho{color:#c9b04a}.n-nico{color:#ffe27a}.n-lou{color:#a6f2a0}
 #dlg .txt{min-height:2.64em}
 #dlg .txt .c{opacity:0}
 #dlg .txt .c.v{opacity:1}
