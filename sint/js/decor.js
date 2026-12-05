@@ -137,11 +137,11 @@
       for (let i = 0; i < n; i++) { a += (r() - .5) * .5; px += Math.cos(a) * len / n; py += Math.sin(a) * len / n; pts.push([px, py]); }
       const lijn = (col, dy, extra) => { x.strokeStyle = col; x.lineCap = 'round';
         for (let i = 1; i < pts.length; i++) { x.lineWidth = Math.max(1, dik * (1 - i / pts.length) + extra); x.beginPath(); x.moveTo(pts[i - 1][0], pts[i - 1][1] + dy); x.lineTo(pts[i][0], pts[i][1] + dy); x.stroke(); } };
-      lijn('#7d8bb8', -1.2, 0); lijn(donker, 0, 0);
+      lijn('#a9b6de', -1.4, .3); lijn(donker, 0, 0);
       if (diepte > 0) for (let i = 2; i < pts.length - 1; i += 2) if (r() < .7) tak(pts[i][0], pts[i][1], a + (r() < .5 ? -1 : 1) * (.4 + r() * .7), len * (.35 + r() * .3), dik * .55, diepte - 1);
     }
     function takkenHoek(cx, links) { // takken die vanuit de bovenhoek het beeld in hangen
-      for (let i = 0; i < 2; i++) tak(cx + (links ? -20 : 20), -6 + i * 9, links ? .15 + r() * .35 : Math.PI - .15 - r() * .35, 60 + r() * 40, 6 - i * 1.5, 2);
+      for (let i = 0; i < 2; i++) tak(cx + (links ? -20 : 20), -6 + i * 10, links ? .2 + r() * .35 : Math.PI - .2 - r() * .35, 85 + r() * 45, 7 - i * 1.5, 2);
     }
     function struik(cx, by, w, h) {
       for (let i = 0; i < 9; i++) { const bx = cx + (r() - .5) * w, rr = h * (.35 + r() * .4), byy = by - rr * .5;
