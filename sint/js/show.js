@@ -91,7 +91,9 @@
       }
       cs.forEach(c => c.classList.add('v')); tx.querySelectorAll('.joop').forEach(j => j.classList.add('v')); if (a) a.talk = 0; d.classList.add('klaar');
       skip = false; const hold = (CONFIG.leesTijd + text.length * (CONFIG.leesPerLetter ?? .035)) * 1000, t0 = Date.now();
-      while (!skip && Date.now() - t0 < hold) await w(sleep(50));
+      // tekst gaat pas verder als Jopie op Verder drukt (of Spatie); alleen tijdens de puzzel lopen de grapjes op de achtergrond vanzelf door
+      const wachtOpDruk = !o.auto && phase !== 'code';
+      while (!skip && (wachtOpDruk || Date.now() - t0 < hold)) await w(sleep(50));
     } finally { if (a) a.talk = 0; skipLine = null; if (!o.keep) d.classList.add('hidden'); }
   }
   async function lines(arr, o) { for (const [who, t] of arr) await say(who, t, o); }
@@ -418,7 +420,7 @@
   // ------------------------------------------------------------ het filmpje
   async function film() {
     E.fade = 1; E.letterbox = 1;
-    SND.music('muziek_A_speeldoos', .5, 2500);
+    SND.musicOpMaat('muziek_catwalk_v5_sint', .55, { daarna: 'muziek_A_speeldoos', daarnaVol: .5 });
     const combi = (...f) => t => f.forEach(fn => fn && fn(t));
 
     // 1. Hoog in de lucht: Coco op Ozosnel, Pieture achterop
@@ -856,6 +858,7 @@
     const tik = () => { $('#tv').classList.remove('tik'); void $('#tv').offsetWidth; $('#tv').classList.add('tik'); SND.tik(); };
     const coKey = E.has('coco_tik') ? 'coco_tik' : 'coco';
     // Coco tikt één keer (twee tikjes) op de lens en staat dan stil; geen eindeloze herhaling
+    SND.music('muziek_catwalk_v5', .6, 250); SND.preload('muziek_catwalk_v5_lus'); SND.preload('muziek_catwalk_v5_sint');   // de catwalk-beat (Q: grappig, als een modeshow)
     kc.className = 'close'; sprite(kc, coKey, (f, tot) => { if (tot < 8 && (f === 3 || f === 5)) tik(); }, 1);
     $('#flits').classList.remove('aan'); void $('#flits').offsetWidth; $('#flits').classList.add('aan'); tril(200);
     await sleep(900);

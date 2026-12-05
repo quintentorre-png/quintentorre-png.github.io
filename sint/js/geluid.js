@@ -8,15 +8,62 @@
   };
   S.ctx = () => ctx;
   // ---- muziek met crossfade
+  // Gewone stukken: <audio loop>. Stukken in LUS (catwalk) gaan via WebAudio: naadloos rond (mp3 heeft anders een gaatje)
+  // en ze kunnen precies op de maat in elkaar overlopen.
+  const LUS = { muziek_catwalk_v5_lus: 32 };    // naadloze lus, lengte in seconden
+  const INTRO = { muziek_catwalk_v5: [32, 'muziek_catwalk_v5_lus'] };   // eerst één keer met opbouw, dan naadloos door in de lus
+  const WEB_OK = location.protocol !== 'file:';   // fetch werkt niet vanaf een losse map (file://): dan gewone <audio>
+  const MAAT = 2;                                // 120 bpm, 4/4 → 2 s per maat
+  const BUF = {};
+  function laad(name) {
+    if (!BUF[name]) BUF[name] = fetch('geluid/' + name + '.mp3' + (window.BUILD ? '?v=' + window.BUILD : '')).then(r => r.arrayBuffer())
+      .then(b => new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)));
+    return BUF[name];
+  }
+  S.preload = n => { if (ctx) laad(n).catch(() => {}); };
+  function voorloop(buf) { const d = buf.getChannelData(0), n = Math.min(d.length, 6000); for (let i = 0; i < n; i++) if (Math.abs(d[i]) > .003) return Math.max(0, (i - 2) / buf.sampleRate); return 0; }
+  function webSpeler(name, opt = {}) {
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(ctx.destination);
+    let src = null, src2 = null;
+    const sp = { _name: name, _vol: 0, _v: 0, web: true, stopped: false,
+      get volume() { return this._v; }, set volume(v) { this._v = v; g.gain.value = v; },
+      pause(when) { this.stopped = true; [src, src2].forEach(x => { try { x && x.stop(when || 0); } catch (e) {} }); } };
+    sp.klaar = laad(name).then(buf => {
+      if (sp.stopped) return;
+      src = ctx.createBufferSource(); src.buffer = buf; src.connect(g);
+      const d = voorloop(buf), wanneer = Math.max(ctx.currentTime, opt.om || 0);
+      if (LUS[name]) { src.loop = true; src.loopStart = d; src.loopEnd = Math.min(buf.duration, d + LUS[name]); }
+      else src.onended = () => { if (!sp.stopped && opt.daarna) S.music(opt.daarna, opt.daarnaVol || S.musicVol, 2500); };
+      src.start(wanneer, d); sp.t0 = wanneer;
+      if (INTRO[name]) { const [len, lus] = INTRO[name]; src.onended = null;
+        laad(lus).then(b2 => { if (sp.stopped) return; src2 = ctx.createBufferSource(); src2.buffer = b2; src2.connect(g);
+          const d2 = voorloop(b2); src2.loop = true; src2.loopStart = d2; src2.loopEnd = Math.min(b2.duration, d2 + LUS[lus]);
+          src2.start(wanneer + len, d2); try { src.stop(wanneer + len); } catch (e) {} }).catch(() => {}); }
+    }).catch(() => {});
+    return sp;
+  }
   let cur = null;
-  S.music = function (name, vol = S.musicVol, fade = 1500) {
+  S.music = function (name, vol = S.musicVol, fade = 1500, opt = {}) {
     const old = cur;
     if (old && old._name === name) return;
     if (old) { const o = old; fadeTo(o, 0, fade).then(() => { o.pause(); }); }
     if (!name) { cur = null; return; }
-    const a = new Audio('geluid/' + name + '.mp3'); a.loop = true; a.volume = 0; a._name = name; a._vol = vol;
+    if (ctx && WEB_OK && (LUS[name] || INTRO[name] || opt.web)) { const sp = webSpeler(name, opt); sp._vol = vol; cur = sp; fadeTo(sp, S.muted ? 0 : vol, fade); return; }
+    if (INTRO[name]) name = INTRO[name][1];
+    const a = new Audio('geluid/' + name + '.mp3'); a.loop = !(opt.daarna); a.volume = 0; a._name = name; a._vol = vol;
+    if (opt.daarna) a.onended = () => { if (cur === a) S.music(opt.daarna, opt.daarnaVol || S.musicVol, 2500); };
     a.play().catch(() => {}); cur = a; fadeTo(a, S.muted ? 0 : vol, fade);
   };
+  // precies op de eerstvolgende maat overstappen van de catwalk-lus naar een ander stuk (geen crossfade, gewoon door op de beat)
+  S.musicOpMaat = async function (name, vol = S.musicVol, opt = {}) {
+    const old = cur;
+    if (!ctx || !WEB_OK || !old || !old.web || old.t0 === undefined) return S.music(name, vol, 1500, Object.assign({ web: true }, opt));
+    await laad(name).catch(() => {});
+    const verstreken = ctx.currentTime - old.t0, om = old.t0 + Math.ceil((verstreken + .15) / MAAT) * MAAT;
+    const sp = webSpeler(name, Object.assign({}, opt, { om })); sp._vol = vol; sp.volume = S.muted ? 0 : vol;
+    old.pause(om); cur = sp;
+  };
+  S.nu = () => cur && cur._name;
   S.musicVolume = function (v, ms = 800) { if (cur) { cur._vol = v; fadeTo(cur, S.muted ? 0 : v, ms); } };
   function fadeTo(a, v, ms) {
     return new Promise(res => {

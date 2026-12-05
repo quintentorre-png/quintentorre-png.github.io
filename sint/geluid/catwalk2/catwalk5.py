@@ -86,8 +86,8 @@ def finish(B, n, wrap, target, name, rng, tail_fade=0.0, lufs=-12):
     if 'clap' in x: x['clap'] = x['clap'] + fx(filt(x['clap'], 'highpass', 500), lambda s: conv(s, rv_room), wrap) * .16
     x['hat'] = filt(x['hat'], 'highpass', 6500)
     if 'hatdark' in x: x['hat'] = filt(x['hat'], 'lowpass', 9000)
-    x['tok'] = x['tok'] + fx(x['tok'], lambda s: conv(s, rv_room), wrap) * .08
-    x['sub'] = filt(filt(x['sub'], 'highpass', 30), 'lowpass', 900)
+    if 'tok' in x: x['tok'] = x['tok'] + fx(x['tok'], lambda s: conv(s, rv_room), wrap) * .08
+    if 'sub' in x: x['sub'] = filt(filt(x['sub'], 'highpass', 30), 'lowpass', 900)
     for k in ('stab', 'mel', 'glint', 'trans'):
         if k not in x: continue
         s = x[k]
@@ -98,7 +98,9 @@ def finish(B, n, wrap, target, name, rng, tail_fade=0.0, lufs=-12):
     mix = np.zeros((n, 2))
     x.pop('hatdark', None)
     for k, v in x.items():
-        L = M.integrated_loudness(v); mix += v * db(target[k] - (L - ref))
+        L = M.integrated_loudness(v)
+        if not np.isfinite(L): continue
+        mix += v * db(target[k] - (L - ref))
     def master(s):
         s = (s / (np.abs(s).max() + 1e-9) * .5).astype(np.float32)
         return pb.Pedalboard([pb.HighpassFilter(25), pb.Compressor(threshold_db=-14, ratio=1.8, attack_ms=15, release_ms=150)])(s.T, SR).T
@@ -124,6 +126,14 @@ def beat():
         catbar(B, rng, bar * BAR, r, clap_on=bar >= 2, hats=bar >= 1, sub_on=bar >= 2,
                chord=CHN[r] if bar >= 4 else None, part=bar % 2)
     finish(B, n, True, {'kick': 0, 'clap': -6, 'hat': -15, 'tok': -15, 'sub': -7, 'stab': -19}, 'muziek_catwalk_v5', rng)
+
+# 1b) zelfde beat zonder intro-opbouw: elke maat vol, zodat hij eindeloos rond kan zonder dipje om de 32 s
+def beat_lus():
+    rng = np.random.default_rng(3); n = int(round(16 * BAR * SR)); B = Buses(n, True)
+    root = [33, 33, 29, 31]
+    for bar in range(16):
+        r = root[bar // 4]; catbar(B, rng, bar * BAR, r, chord=CHN[r], part=bar % 2)
+    finish(B, n, True, {'kick': 0, 'clap': -6, 'hat': -15, 'tok': -15, 'sub': -7, 'stab': -19}, 'muziek_catwalk_v5_lus', rng)
 
 # 2) catwalk -> Sinterklaas kapoentje
 KAP = [[(67, 1), (67, 1), (69, 1), (69, 1), (67, 2), (64, 2)],
