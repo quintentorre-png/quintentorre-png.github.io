@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tante Jopie Naait</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#07091a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #game{width:100%;height:100%}
@@ -34,43 +34,51 @@ const CONFIG = {
   introKop: 'Hoofdstuk II  ·  Het naaiatelier',
   introTitel: "Tante Jopie's Naaiatelier",
   introSub: 'De Sint wil zien wat jij kunt!',
-  showTitel: "Tante Jopie's Collectie",
+  showTitel: 'Collectie',          // komt onder het JOOP-logo
   slotBericht: 'Laat het maar aan de Sint zien!',
+  // per level één doorlopende naad; de stoffen gaan onderweg in elkaar over
   levels: [
-    { kledingstuk: 'Rokje', stoffen: [
-      { naam: 'roze stippenstof', kleur: 0xff6fa8, patroon: 'stip', accent: 0xffd1e3 } ] },
-    { kledingstuk: 'Blouse', stoffen: [
+    { kledingstuk: 'Rok', lengte: 6500, stoffen: [
+      { naam: 'roze stippenstof', kleur: 0xff6fa8, patroon: 'stip', accent: 0xffd1e3 } ],
+      oma: 'Wat een rokje! Daar kan ik zo mee naar de bingo.' },
+    { kledingstuk: 'Blouse', lengte: 10000, stoffen: [
       { naam: 'mintgroen streepje', kleur: 0x3ddc97, patroon: 'streep', accent: 0xc8ffe6 },
-      { naam: 'paarse ruit', kleur: 0x8e5cff, patroon: 'ruit', accent: 0xc9b3ff } ] },
-    { kledingstuk: 'Funky jas', stoffen: [
+      { naam: 'paarse ruit', kleur: 0x8e5cff, patroon: 'ruit', accent: 0xc9b3ff } ],
+      oma: 'Die pofmouwen! Heel chic, kind.' },
+    { kledingstuk: 'Jas', lengte: 13000, sneller: 1.22, stoffen: [
       { naam: 'mosterdgeel', kleur: 0xffc23d, patroon: 'stip', accent: 0x7a3cff },
       { naam: 'disco-blauw', kleur: 0x2ec5ff, patroon: 'streep', accent: 0xffffff },
-      { naam: 'rode luipaard', kleur: 0xff4d4d, patroon: 'vlek', accent: 0x5a1a1a } ] }
+      { naam: 'rode luipaard', kleur: 0xff4d4d, patroon: 'vlek', accent: 0x5a1a1a } ],
+      oma: 'Nou nou! Daar kijkt zelfs de Sint van op.' }
   ],
+  // level 1: pas vanaf dit deel van de naad komen er spelden, knopen en mijters (met eerst uitleg)
+  level1ObstakelsVanaf: .5,
+  uitleg: { kop: 'Pas op!', tekst: 'Spring over spelden en knopen\n(middelste knop: SPRING)\n\nPak mijters voor bonuspunten:\ndaar naai je gewoon overheen!' },
   // reaction corner in de kamer aan de Bakboordstraat 10
   hoek: { jopie: { x: 118, y: 72 }, vera: { x: 272, y: 224, schaal: 1 } },  // posities in de kamer-art (480x270)
+  // Oma Vera (Ada). *woorden tussen sterretjes* worden schuin gedrukt
   oma: {
-    start: ['Kom op Jopie, laat de Sint eens wat zien!'],
+    start: 'Nou, start jij maar, Joop. Ik wacht wel en val *heus niet* in slaap hoor.',
     netjes: ['Prachtig kind!', 'Zo strak als een dekbedovertrek!', 'Dat heb je van mij, hoor.', 'Mooi recht!'],
-    ernaast: ['Ho ho, je zit ernaast!', 'Draaien Jopie, draaien!', 'Bril op, kind!'],
-    speld: ['Pas op, een speld!', 'Voet omhoog!'],
+    ernaast: ['Ho ho, je zit ernaast!', 'Draaien Joop, draaien!', 'Bril op, kind!'],
+    speld: ['Pas op, een speld!', 'Springen!'],
     hop: ['Hop! Netjes!', 'Keurig gesprongen!'],
     au: ['Au! Dat deed ik vroeger ook altijd.', 'Die naald kan wel wat hebben.'],
-    bling: ['Wat glimt dat mooi!', 'Bling bling!'],
+    mijter: ['Een mijter! Mooi zo!', 'Die is voor de Sint!', 'Pak ze allemaal!'],
     rafel: ['Geeft niks, gewoon door!', 'Rustig aan, kind.'],
-    stof: ['Ooh, die stof is mooi!', 'Mooie lap, hoor!'],
+    stof: ['Ooh, die stof is mooi!', 'Mooie lap, hoor!', 'Nu de volgende stof!'],
+    slaap: ['*zzz*... Ik sliep niet hoor!', 'Ik rustte alleen mijn ogen even.'],
     klaar: ['Dat is een plaatje!', 'Om door een ringetje te halen!']
   }
 };
 // =====================================================================
 
-const W = 960, H = 540, NX = 310, NY = 300, PANEL = 640;
+const W = 960, H = 540, PW = 320, NX = 640, NY = 300;   // paneel links (PW breed), naald in het midden van het naaivlak
 const STEP = 4, STITCH = 12, CH = 512;
 const VMIN = 120, VSTART = 170, VMAX = 430, ZP = 11, ZG = 28;
 // race/drift-besturing: draaien bouwt vaart op, de stof glijdt door in de bocht
-const TACC = 8.5, TDAMP = 3.2, GRIP_LO = 10, GRIP_HI = 4;
+const TACC = 8.5, TDAMP = 3.2, GRIP_LO = 10, GRIP_HI = 4, SPRONG = .6;
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
-const SEG_LEN = [[7000], [5200, 5200], [4500, 4500, 4500]];
 const FONT = '"Pixelify Sans", "Trebuchet MS", sans-serif';
 const FONT_T = '"Cinzel", Georgia, serif';
 const FUNKY = [0xff00aa, 0x00e5ff, 0xb6ff00, 0xff7a00, 0x7a3cff, 0xffffff, 0x222222, 0xff2d55];
@@ -102,8 +110,9 @@ window.addEventListener('keydown', e => { if (e.shiftKey && e.key === 'N') done(
 
 // ---------- naad ----------
 function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
-function makeSeam(seed, len, diff) {
-  const R = rng(seed), pts = [];
+// de naad loopt altijd 'omhoog' (koers binnen ±66°), zodat elke stof een eigen baan van de lap is
+function makeSeam(seed, len, diff, nStof, obsFrom) {
+  const R = rng(seed), pts = [], HMAX = 1.15;
   let x = 0, y = 0, h = 0, total = 0;
   const push = () => pts.push({ x, y, h });
   const straight = L => { for (let d = 0; d < L; d += STEP) { x += Math.sin(h) * STEP; y -= Math.cos(h) * STEP; push(); } total += L; };
@@ -111,13 +120,23 @@ function makeSeam(seed, len, diff) {
   push(); straight(260);
   let lastSign = 1;
   while (total < len) {
-    if (R() < .3) straight(120 + R() * 220);
-    else { const sign = R() < .7 ? -lastSign : lastSign; lastSign = sign; arc(Math.max([140, 100, 75][diff], 270 - diff * 50 - R() * 90), sign * (.5 + R() * (.7 + diff * .45))); }
+    if (R() < .28) { straight(120 + R() * 220); continue; }
+    let sign = h > .5 ? -1 : h < -.5 ? 1 : (R() < .7 ? -lastSign : lastSign); lastSign = sign;
+    let a = sign * (.5 + R() * (.7 + diff * .45));
+    a = Phaser.Math.Clamp(h + a, -HMAX, HMAX) - h;
+    if (Math.abs(a) < .2) { straight(140); continue; }
+    arc(Math.max([140, 100, 75][diff], 270 - diff * 50 - R() * 90), a);
   }
-  straight(120);
-  const obs = []; let d = 420 + R() * 200; const gap = [520, 400, 320][diff];
-  while (d < total - 200) { const r = R(); obs.push({ idx: Math.floor(d / STEP), type: r < .55 ? 'speld' : r < .72 ? 'knoop' : 'lover', done: false }); d += gap * (.7 + R() * .7); }
-  return { pts, obs };
+  straight(160);
+  // waar de stoffen in elkaar overgaan
+  const bounds = []; for (let k = 1; k < nStof; k++) bounds.push(Math.floor(pts.length * k / nStof));
+  const obs = []; let d = Math.max(420, total * obsFrom) + R() * 200; const gap = [520, 400, 320][diff];
+  while (d < total - 200) {
+    const idx = Math.floor(d / STEP);
+    if (!bounds.some(b => Math.abs(b - idx) < 40)) { const r = R(); obs.push({ idx, type: r < .55 ? 'speld' : r < .72 ? 'knoop' : 'mijter', done: false }); }
+    d += gap * (.7 + R() * .7);
+  }
+  return { pts, obs, bounds };
 }
 
 // ---------- audio ----------
@@ -158,47 +177,71 @@ function motor(v) {
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 const now = () => AU.ctx ? AU.ctx.currentTime : 0;
 
-// ---------- kledingstuk ----------
+// ---------- kledingstukken: vooraf ontworpen, elk deel van een eigen stof ----------
 const CELL = 8, GS = .9;
-const SHAPES = [
-  (x, y) => y >= 30 && y < 140 && Math.abs(x) < 36 + (y - 30) * .6,
-  (x, y) => (y >= -80 && y < 34 && Math.abs(x) < 40) || (y >= -80 && y < -16 && Math.abs(x) >= 40 && Math.abs(x) < 64),
-  (x, y) => (y >= -88 && y < 48 && Math.abs(x) >= 22 && Math.abs(x) < 50) || (y >= -88 && y < 4 && Math.abs(x) >= 50 && Math.abs(x) < 74)
+// region(x,y): -1 = geen stof, anders welke stof; trim = donkerder randje; knoop = knoopjes
+const DESIGNS = [
+  { // rok: A-lijn met band en geschulpte zoom
+    region: (x, y) => { if (y < 28 || y >= 140) return -1; const hw = 34 + (y - 28) * .55; if (Math.abs(x) >= hw) return -1; if (y >= 132 && (Math.floor((x + 200) / 16) % 2)) return -1; return 0; },
+    trim: (x, y) => y < 36 || y >= 124, knoop: () => false },
+  { // blouse: lijf van stof 1, kraag + pofmouwen van stof 2
+    region: (x, y) => { const ax = Math.abs(x);
+      if (y >= -86 && y < -72 && ax < 24) return 1;
+      if (y >= -86 && y < 30 && ax < 38) return 0;
+      if (ax >= 38 && y >= -84 && y < -10 && ax < (y < -40 ? 66 : 58)) return 1;
+      return -1; },
+    trim: (x, y) => (Math.abs(x) >= 38 && y >= -18) || (y >= 22 && Math.abs(x) < 38), knoop: (x, y) => Math.abs(x) < 8 && y > -66 && y < 22 && Math.floor((y + 200) / 8) % 3 === 0 },
+  { // jas: panden stof 1, mouwen stof 2, revers + kraag + zakken stof 3 (voorkant open, blouse blijft zichtbaar)
+    region: (x, y) => { const ax = Math.abs(x);
+      if (y >= -96 && y < -88 && ax < 30) return 2;
+      if (y >= -88 && y < -36 && ax >= 20 && ax < 20 + (y + 88) * .28 + 8) return 2;
+      if (y >= 12 && y < 30 && ax >= 28 && ax < 46) return 2;
+      if (y >= -88 && y < 52 && ax >= 20 && ax < 52) return 0;
+      if (y >= -86 && y < 14 && ax >= 52 && ax < 76) return 1;
+      return -1; },
+    trim: (x, y) => (y >= 44 && Math.abs(x) < 52) || (Math.abs(x) >= 52 && y >= 6), knoop: (x, y) => Math.abs(x) >= 20 && Math.abs(x) < 28 && y > -30 && y < 40 && Math.floor((y + 200) / 8) % 3 === 0 }
 ];
 let OUTFIT = [];
 function newGarment(i) {
-  const cells = [];
-  for (let y = -96; y < 150; y += CELL) for (let x = -80; x < 80; x += CELL) if (SHAPES[i](x + CELL / 2, y + CELL / 2)) cells.push({ x, y, s: null });
-  if (i === 1) cells.sort((a, b) => (Math.abs(a.x) >= 40) - (Math.abs(b.x) >= 40) || a.y - b.y || a.x - b.x);
-  if (i === 2) { const part = c => c.y < -60 ? 2 : Math.abs(c.x) >= 50 ? 1 : 0; cells.sort((a, b) => part(a) - part(b) || a.y - b.y || a.x - b.x); }
-  return { cells, acc: 0, i };
+  const D = DESIGNS[i], cells = [], at = new Map();
+  for (let y = -104; y < 150; y += CELL) for (let x = -80; x < 80; x += CELL) {
+    const r = D.region(x + CELL / 2, y + CELL / 2);
+    if (r >= 0) { const c = { x, y, r, trim: D.trim(x + CELL / 2, y + CELL / 2), btn: D.knoop(x + CELL / 2, y + CELL / 2), s: null }; cells.push(c); at.set(x + ',' + y, c); }
+  }
+  // randjes: buitenkant en naden tussen de delen
+  for (const c of cells) c.e = [[0, -CELL], [CELL, 0], [0, CELL], [-CELL, 0]].map(([dx, dy]) => { const n = at.get((c.x + dx) + ',' + (c.y + dy)); return !n ? 2 : n.r !== c.r ? 1 : 0; });
+  const regions = [];
+  for (const c of cells) (regions[c.r] = regions[c.r] || []).push(c);
+  regions.forEach(rg => rg.sort((a, b) => a.y - b.y || a.x - b.x));
+  return { cells, regions, acc: 0, i };
 }
-function paintCells(gm, from, to, fab, q) {
-  const n = gm.cells.length, changed = [];
-  for (let i = Math.floor(from * n); i < Math.min(n, Math.ceil(to * n)); i++) {
-    const c = gm.cells[i];
-    if (q === null) c.s = null;
-    else if (q === 2) c.s = { c: ((c.x / 8 + c.y / 8) & 1) && fab.patroon !== 'vlek' ? fab.accent : fab.kleur, dx: 0, dy: 0 };
-    else if (q === 1) c.s = { c: Phaser.Display.Color.ValueToColor(fab.kleur).darken(18).color, dx: 0, dy: 0 };
-    else c.s = { c: pick(FUNKY), dx: Math.random() * 6 - 3, dy: Math.random() * 6 - 3, knot: Math.random() < .2 };
+// deel k van het kledingstuk invullen van t0 tot t1 (0..1 van die stof), q = 2 perfect, 1 goed, 0 slecht
+function paintRegion(gm, k, t0, t1, fab, q, alle) {
+  const rg = gm.regions[k] || [], n = rg.length, changed = [];
+  for (let i = Math.max(0, Math.floor(t0 * n)); i < Math.min(n, Math.ceil(t1 * n)); i++) {
+    const c = rg[i]; if (c.s && !alle) continue;
+    const fr = 'q' + (((c.x / CELL) & 1) + 2 * ((c.y / CELL) & 1));
+    if (q === 2) c.s = { tex: 'mini_' + fab.naam, fr, tint: 0xffffff, dx: 0, dy: 0 };
+    else if (q === 1) c.s = { tex: 'mini_' + fab.naam, fr, tint: 0xd8cfc8, dx: 0, dy: 0 };
+    else { const all = CONFIG.levels.flatMap(l => l.stoffen); c.s = Math.random() < .6 ? { tex: 'mini_' + pick(all).naam, fr: 'q' + Math.floor(Math.random() * 4), tint: 0xffffff, dx: Math.random() * 4 - 2, dy: Math.random() * 4 - 2, knot: Math.random() < .2 } : { solid: pick(FUNKY), dx: Math.random() * 4 - 2, dy: Math.random() * 4 - 2, knot: Math.random() < .2 }; }
     changed.push(c);
   }
   return changed;
 }
-// één cel van de kleding in een RenderTexture stempelen (met een pixel-randje voor stofgevoel)
 function stampCell(rt, c, cx, cy, s) {
-  const x = cx + (c.x + c.s.dx) * s + CELL * s / 2, y = cy + (c.y + c.s.dy) * s + CELL * s / 2;
-  rt.stamp('px', null, x, y, { tint: c.s.c, scaleX: CELL * s / 2 + .3, scaleY: CELL * s / 2 + .3 });
-  rt.stamp('px', null, x + CELL * s * .25, y + CELL * s * .25, { tint: 0x000000, alpha: .12, scaleX: CELL * s / 4, scaleY: CELL * s / 4 });
-  if (c.s.knot) rt.stamp('knoopje', null, x, y, { scale: s * .9 });
+  const S = c.s, half = CELL * s / 2, x = cx + (c.x + S.dx) * s + half, y = cy + (c.y + S.dy) * s + half;
+  if (S.solid !== undefined) rt.stamp('px', null, x, y, { tint: S.solid, scaleX: half + .3, scaleY: half + .3 });
+  else rt.stamp(S.tex, S.fr, x, y, { tint: S.tint, scale: CELL * s / 8 * 1.05 });
+  if (c.trim) rt.stamp('px', null, x, y, { tint: 0x2a1020, alpha: .22, scaleX: half + .3, scaleY: half + .3 });
+  // randjes
+  const ex = [[0, -half, half, .45], [half, 0, .45, half], [0, half, half, .45], [-half, 0, .45, half]];
+  c.e.forEach((t, i) => { if (!t) return; const [ox, oy, sx, sy] = ex[i]; rt.stamp('px', null, x + ox, y + oy, { tint: t === 2 ? 0x2a1a2a : 0x4a2a3a, alpha: t === 2 ? .85 : .6, scaleX: sx + .3, scaleY: sy * (t === 2 ? 1.4 : 1) }); });
+  if (c.btn && !S.knot) rt.stamp('knoopje', null, x, y, { scale: s * .8, tint: 0xfff3c4 });
+  if (S.knot) rt.stamp('knoopje', null, x, y, { scale: s * .9 });
 }
 // paspop (of model) + kleding in een RenderTexture tekenen
 function drawOutfitRT(rt, cx, cy, s, model, upto = 2, gridFor = -1) {
-  if (model) {
-    rt.stamp('benen', null, cx, cy + 100 * s, { scale: s, originX: .5, originY: 0 });
-    rt.stamp('paspop_lijf', null, cx, cy - 112 * s, { scale: s, originX: .5, originY: 0 });
-    rt.stamp('jopie_hoofd', null, cx, cy - 92 * s, { scale: s, originX: .5, originY: 1 });
-  } else if (rt.scene.textures.exists('paspop_hd')) rt.stamp('paspop_hd', null, cx, cy - 104 * s, { scale: 1.5 * s, originX: .5, originY: 0 });
+  if (rt.scene.textures.exists('paspop_hd')) rt.stamp('paspop_hd', null, cx, cy - 104 * s, { scale: 1.5 * s, originX: .5, originY: 0 });
   else rt.stamp('paspop', null, cx, cy - 112 * s, { scale: s, originX: .5, originY: 0 });
   for (const i of [1, 0, 2]) {
     const gm = OUTFIT[i]; if (!gm || i > upto) continue;
@@ -341,7 +384,7 @@ function makeTextures(scene) {
   });
   // stoffen als pixel-tegels (16x16, x4), met weefsel-ruis
   for (const f of CONFIG.levels.flatMap(l => l.stoffen)) {
-    pixTex(scene, 'stof_' + f.naam, 16, 16, 4, (px) => {
+    const drawF = (px) => {
       const k = hx(f.kleur), a = hx(f.accent), kd = shade(f.kleur, -12), ad = shade(f.accent, -18), R = rng(f.naam.length * 97 + 13);
       px(0, 0, k, 16, 16);
       if (f.patroon === 'stip') { [[4, 4], [12, 12]].forEach(([x, y]) => { disc(px, x, y, 2, ad); disc(px, x - .3, y - .3, 2, a); px(x - 1, y - 1, '#ffffff'); }); }
@@ -349,8 +392,22 @@ function makeTextures(scene) {
       else if (f.patroon === 'ruit') { px(0, 0, ad, 16, 4); px(0, 0, ad, 4, 16); px(0, 0, a, 4, 4); px(8, 0, kd, 2, 16); px(0, 8, kd, 16, 2); }
       else { [[2, 3, 4, 3], [9, 9, 5, 3], [11, 2, 3, 2], [3, 11, 3, 3]].forEach(([x, y, w, h]) => { px(x, y, a, w, h); px(x + 1, y + 1, shade(f.kleur, 14), w - 2 > 0 ? w - 2 : 1, h - 2 > 0 ? h - 2 : 1); }); }
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { if ((x + y) % 2 === 0 && R() < .35) px(x, y, 'rgba(0,0,0,.07)'); else if (R() < .08) px(x, y, 'rgba(255,255,255,.08)'); }
-    });
+    };
+    pixTex(scene, 'stof_' + f.naam, 16, 16, 4, drawF);
+    if (!scene.textures.exists('mini_' + f.naam)) { pixTex(scene, 'mini_' + f.naam, 16, 16, 1, drawF); const t = scene.textures.get('mini_' + f.naam); [0, 1, 2, 3].forEach(q => t.add('q' + q, 0, (q & 1) * 8, (q >> 1) * 8, 8, 8)); t.setFilter(Phaser.Textures.FilterMode.NEAREST); }
   }
+  // mijter (bonus): rood met goud
+  pixTex(scene, 'mijter', 18, 22, 3, px => {
+    const r = '#c8102e', rd = '#8a0a1e', rl = '#ee4058', g = '#e8b730', gd = '#a87a10', gl = '#fff2a8';
+    for (let y = 2; y < 18; y++) { const hw = Math.round(Math.min(7, 1 + (y - 2) * .62)); px(10 - hw, y + 1, 'rgba(0,0,0,.25)', hw * 2, 1); }
+    for (let y = 1; y < 17; y++) { const hw = Math.round(Math.min(7, 1 + (y - 1) * .62)); px(9 - hw, y, r, hw * 2, 1); px(9 - hw, y, rd, 1, 1); px(9 + hw - 1, y, rd, 1, 1); if (y > 3) px(9 - hw + 1, y, rl, 1, 1); }
+    px(8, 1, g, 2, 16); px(8, 1, gl, 1, 3);
+    px(3, 14, g, 12, 3); px(3, 14, gl, 12, 1); px(3, 16, gd, 12, 1);
+    px(6, 7, g, 6, 2); px(8, 5, g, 2, 6); px(8, 5, gl, 1, 1);
+    px(5, 17, r, 2, 4); px(11, 17, r, 2, 4); px(5, 20, g, 2, 1); px(11, 20, g, 2, 1);
+  });
+  // sierstiksel tussen twee stoffen
+  pixTex(scene, 'naadje', 8, 4, 2, px => { px(0, 1, '#f4ecd8', 5, 2); px(0, 1, '#ffffff', 2, 1); });
   // personages + kamer (reserve)
   pixTex(scene, 'jopie_naai', 29, 33, 3, px => drawJopie(px, 0, 0, false));
   pixTex(scene, 'jopie_knipper', 29, 33, 3, px => drawJopie(px, 0, 0, true));
@@ -395,27 +452,55 @@ function panel(scene, x, y, w, h, depth = 20, alpha = .86) {
 }
 const TXT = (scene, x, y, s, size = 18, col = '#f4ecd8', font = FONT) => scene.add.text(x, y, s, { fontFamily: font, fontSize: size, color: col, stroke: '#0d1530', strokeThickness: Math.max(3, size / 5) });
 
-// ---------- Oma's tekstvak ----------
+// ---------- Oma's tekstvak (Ada). *tussen sterretjes* = schuin ----------
 class Oma {
-  constructor(scene, x, y, w = 250) {
-    this.s = scene; this.t0 = 0; this.w = w;
+  constructor(scene, x, y, w = 250, size = 16) {
+    this.s = scene; this.t0 = 0; this.w = w; this.size = size;
     this.box = scene.add.container(x, y).setDepth(60).setAlpha(0);
     this.bg = scene.add.image(-w / 2, -18, '__DEFAULT').setOrigin(0);
     this.name = scene.add.text(-w / 2 + 14, -14, 'Oma Vera', { fontFamily: FONT_T, fontSize: 14, fontStyle: 'bold', color: '#d9b45a' });
-    this.tx = scene.add.text(-w / 2 + 14, 6, '', { fontFamily: FONT, fontSize: 16, color: '#f4ecd8', wordWrap: { width: w - 28 } });
-    this.box.add([this.bg, this.name, this.tx]);
+    this.words = scene.add.container(-w / 2 + 14, 6);
+    this.box.add([this.bg, this.name, this.words]);
     this.onSay = null;
   }
-  say(lines, prio = 0, mood = 'juich') {
+  layout(str) {
+    this.words.removeAll(true);
+    const maxW = this.w - 28, lh = Math.round(this.size * 1.3); let x = 0, y = 0;
+    str.split('*').forEach((part, i) => {
+      const it = i % 2 === 1;
+      part.split(/(\s+)/).forEach(tok => {
+        if (!tok) return;
+        if (/^\s+$/.test(tok)) { x += this.size * .34; return; }
+        const t = this.s.add.text(0, 0, tok, { fontFamily: FONT, fontSize: this.size, color: it ? '#ffd75e' : '#f4ecd8', fontStyle: it ? 'italic' : 'normal' });
+        if (x + t.width > maxW && x > 0) { x = 0; y += lh; }
+        t.setPosition(x, y); x += t.width; this.words.add(t);
+      });
+    });
+    return y + lh;
+  }
+  say(lines, prio = 0, mood = 'juich', hold = 2700) {
     const t = this.s.time.now; if (prio < 2 && t - this.t0 < (prio ? 1500 : 4000)) return; this.t0 = t;
-    this.tx.setText(typeof lines === 'string' ? lines : pick(lines));
-    const w = this.w, h = this.tx.height + 34;
-    this.bg.setTexture(panelTex(this.s, w, Math.ceil(h / 8) * 8 + 13, .92, true));
+    const h = this.layout(typeof lines === 'string' ? lines : pick(lines)) + 34;
+    this.bg.setTexture(panelTex(this.s, this.w, Math.ceil(h / 8) * 8 + 13, .92, true));
     this.s.tweens.killTweensOf(this.box);
     this.box.setAlpha(1).setScale(.85); this.s.tweens.add({ targets: this.box, scale: 1, duration: 160, ease: 'Back.easeOut' });
-    this.s.tweens.add({ targets: this.box, alpha: 0, delay: 2700, duration: 400 });
+    this.s.tweens.add({ targets: this.box, alpha: 0, delay: hold, duration: 400 });
     if (this.onSay) this.onSay(mood);
   }
+}
+// ---------- JOOP: Jopie's eigen label, altijd in hoofdletters, eigen letter + glinstering ----------
+const FONT_J = '"Abril Fatface", Didot, "Bodoni MT", Georgia, serif';
+function joop(scene, x, y, size = 40, depth = 30) {
+  const t = scene.add.text(x, y, 'JOOP', { fontFamily: FONT_J, fontSize: size, color: '#ffd75e', stroke: '#3a1d08', strokeThickness: Math.max(2, Math.round(size / 12)), padding: { x: 6, y: 4 } }).setOrigin(.5).setDepth(depth);
+  if (t.setLetterSpacing) t.setLetterSpacing(Math.round(size * .08));
+  try { const g = t.context.createLinearGradient(0, 0, 0, t.height); g.addColorStop(0, '#fff6d0'); g.addColorStop(.5, '#f0bd3a'); g.addColorStop(1, '#a06a14'); t.setFill(g); } catch (e) {}
+  scene.tweens.add({ targets: t, scale: { from: 1, to: 1.045 }, yoyo: true, repeat: -1, duration: 1300, ease: 'Sine.easeInOut' });
+  scene.time.addEvent({ delay: 1500, loop: true, callback: () => {
+    if (!t.active || !t.visible) return;
+    const sp = scene.add.image(t.x + (Math.random() - .5) * t.width * .8, t.y + (Math.random() - .6) * t.height * .5, 'vonk').setBlendMode(Phaser.BlendModes.ADD).setDepth(t.depth + 1).setScale(.3).setAlpha(t.alpha);
+    scene.tweens.add({ targets: sp, scale: 1.7, alpha: 0, angle: 90, duration: 520, onComplete: () => sp.destroy() });
+  } });
+  return t;
 }
 function bokehLayer(scene, n, area, depth = 1) {
   const arr = [];
@@ -522,8 +607,10 @@ class Boot extends Phaser.Scene {
       // testmodus: ?demo=show of ?demo=result springt direct naar het einde
       const m = location.search.match(/demo=(\w+)/);
       if (m) {
-        OUTFIT = [0, 1, 2].map(i => { const g = newGarment(i), st = CONFIG.levels[i].stoffen; st.forEach((f, j) => paintCells(g, j / st.length, (j + 1) / st.length, f, j === 1 ? 1 : 2)); return Object.assign(g, { acc: .82, score: 3200, fails: 0, stats: { p: 150, g: 60, b: 20, hop: 6, au: 2, bling: 8 } }); });
-        this.scene.start(m[1] === 'show' ? 'Show' : 'Result', { level: 2 }); return;
+        OUTFIT = [0, 1, 2].map(i => { const g = newGarment(i), st = CONFIG.levels[i].stoffen; st.forEach((f, j) => paintRegion(g, j, 0, 1, f, 2)); paintRegion(g, 0, .3, .36, st[0], 0, true); return Object.assign(g, { acc: .82, score: 3200, fails: 0, stats: { p: 150, g: 60, b: 20, hop: 6, au: 2, bling: 8 } }); });
+        if (m[1] === 'sew') { this.scene.start('Sew', { level: +(location.search.match(/lvl=(\d)/) || [0, 0])[1] }); return; }
+        if (m[1] === 'kamer') { OUTFIT = []; this.scene.start('Sew', { level: 0, fromIntro: true }); return; }
+        this.scene.start(m[1] === 'show' ? 'Show' : 'Result', { level: +(location.search.match(/lvl=(\d)/) || [0, 2])[1] }); return;
       }
       this.scene.start('Intro');
     };
@@ -542,19 +629,18 @@ class Boot extends Phaser.Scene {
       };
       img.onerror = next; img.src = a.src;
     });
-    const f = document.fonts ? Promise.race([Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('bold 16px "Cinzel"')]), new Promise(r => setTimeout(r, 1800))]) : Promise.resolve();
+    const f = document.fonts ? Promise.race([Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('bold 16px "Cinzel"'), document.fonts.load('16px "Abril Fatface"')]), new Promise(r => setTimeout(r, 1800))]) : Promise.resolve();
     f.then(next, next);
   }
 }
 
-// ---------- Intro: van de Sint naar het naaiatelier ----------
+// ---------- Intro: hoofdstuktitel, daarna rollen de stoffen het beeld in en sta je in de woonkamer ----------
 class Intro extends Phaser.Scene {
   constructor() { super('Intro'); }
   create() {
     makeTextures(this); audioInit(); OUTFIT = [];
     this.cameras.main.setBackgroundColor('#07091a');
-    hd2d(this, { tilt: .6, bloom: true });
-    // 1. sterren/bokeh in het donker, hoofdstuk-titel in Octopath-stijl
+    hd2d(this, { tilt: .6 });
     bokehLayer(this, 26, { x: 0, y: 0, w: W, h: H }, 1);
     const line1 = this.add.rectangle(W / 2, H / 2 - 52, 520, 2, 0xd9b45a).setDepth(12).setScale(0, 1);
     const line2 = this.add.rectangle(W / 2, H / 2 + 62, 520, 2, 0xd9b45a).setDepth(12).setScale(0, 1);
@@ -566,33 +652,16 @@ class Intro extends Phaser.Scene {
     this.tweens.add({ targets: title, alpha: 1, duration: 700, delay: 800 });
     this.tweens.add({ targets: sub, alpha: 1, duration: 600, delay: 1400 });
     if (AU.ctx) [[523, 0], [659, .18], [784, .36], [1046, .6]].forEach(([f, d]) => tone(f, .5, 'triangle', .09, now() + .5 + d));
-    // 2. stofbanen rollen over het beeld
-    const strips = [];
-    this.time.delayedCall(2700, () => {
+    this.time.delayedCall(3000, () => {
       this.tweens.add({ targets: [line1, line2, kap, title, sub], alpha: 0, duration: 300 });
+      const all = CONFIG.levels.flatMap(l => l.stoffen);
       for (let i = 0; i < 8; i++) {
-        const f = CONFIG.levels.flatMap(l => l.stoffen)[i % 6];
-        const s = this.add.tileSprite(i * (W / 8) + W / 16, -H / 2, W / 8 + 2, H, 'stof_' + f.naam).setDepth(10);
-        strips.push(s); this.tweens.add({ targets: s, y: H / 2, delay: i * 60, duration: 420, ease: 'Cubic.easeOut' });
+        const s = this.add.tileSprite(i * (W / 8) + W / 16, -H / 2, W / 8 + 2, H, 'stof_' + all[i % all.length].naam).setDepth(10);
+        this.tweens.add({ targets: s, y: H / 2, delay: i * 60, duration: 420, ease: 'Cubic.easeOut' });
       }
       if (AU.ctx) for (let i = 0; i < 8; i++) noise(.15, .05, now() + i * .06, 2500);
     });
-    // 3. de kamer aan de Bakboordstraat: Jopie aan tafel, Oma ernaast
-    const corner = buildCorner(this, 0, 0, W);
-    corner.c.setDepth(2).setAlpha(0);
-    this.oma = new Oma(this, 640, 90, 300); this.oma.onSay = corner.setMood;
-    this.time.delayedCall(3500, () => {
-      corner.c.setAlpha(1);
-      strips.forEach((s, i) => this.tweens.add({ targets: s, y: -H, delay: i * 45, duration: 420, ease: 'Cubic.easeIn' }));
-    });
-    this.time.delayedCall(4200, () => { this.oma.say(CONFIG.oma.start, 2); if (AU.ctx) motor(140); });
-    this.time.delayedCall(6700, () => {
-      motor(0);
-      this.cameras.main.pan(corner.focus.x, corner.focus.y, 900, 'Cubic.easeIn');
-      this.cameras.main.zoomTo(7, 900, 'Cubic.easeIn');
-      this.cameras.main.fadeOut(900, 255, 240, 220);
-    });
-    this.time.delayedCall(7650, () => this.scene.start('Sew', { level: 0, fromIntro: true }));
+    this.time.delayedCall(4000, () => this.scene.start('Sew', { level: 0, fromIntro: true }));
     this.input.keyboard.once('keydown-ENTER', () => this.scene.start('Sew', { level: 0 }));
   }
 }
@@ -604,87 +673,102 @@ class Sew extends Phaser.Scene {
   init(d) { this.li = d.level; this.LV = CONFIG.levels[this.li]; this.fromIntro = d.fromIntro; }
   create() {
     makeTextures(this); audioInit();
-    if (this.fromIntro) this.cameras.main.fadeIn(500, 255, 255, 255);
     this.cameras.main.setBackgroundColor('#2a1a12');
-    this.segs = SEG_LEN[this.li]; this.totalLen = this.segs.reduce((a, b) => a + b, 0);
+    const LV = this.LV, nS = LV.stoffen.length;
+    this.ctl = LV.sneller || 1;
     OUTFIT[this.li] = newGarment(this.li); this.gm = OUTFIT[this.li];
-    Object.assign(this, { score: 0, fails: 0, done: false, tut: {}, zoneT: 0, lastZone: 2 });
+    Object.assign(this, { score: 0, fails: 0, done: false, tut: {}, zoneT: 0, lastZone: 2, popup: false, jumpT: 0, liftPrev: false });
     this.stats = { p: 0, g: 0, b: 0, hop: 0, au: 0, bling: 0 };
+    const obsFrom = this.li === 0 ? CONFIG.level1ObstakelsVanaf : 0;
+    const sm = makeSeam(1000 + this.li * 100, LV.lengte, this.li, nS, obsFrom);
+    Object.assign(this, { pts: sm.pts, obs: sm.obs, bounds: sm.bounds, px: 0, py: 0, th: 0, om: 0, md: 0, drift: 0, driftPts: 0, zoom: 1, v: VSTART, cur: 0, err: 0, rafel: 0, travel: 0, lifted: false, failT: 0, si: 0 });
+    this.fabDef = LV.stoffen[0];
+    this.uitlegIdx = this.li === 0 && this.obs.length ? Math.max(20, this.obs[0].idx - 110) : -1;
     // stof-wereld (draait rond de naald)
     this.fab = this.add.container(0, 0).setDepth(0);
-    // lamplicht van de machine + naald, voet, handen (vast op het scherm)
+    this.buildFabric();
+    // lamplicht, naald, voet, handen (de armen komen van de onderkant van het scherm)
     this.add.image(NX, NY - 20, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(2.2).setAlpha(.22).setDepth(4);
     this.ring = this.add.image(NX, NY, 'ring').setDepth(5);
     this.voet = this.add.image(NX, NY, 'voet').setAlpha(.9).setDepth(6);
     this.needle = this.add.rectangle(NX, NY - 10, 4, 22, 0x8a8d9c).setDepth(6);
     this.dot = this.add.circle(NX, NY, 4, 0xffffff).setDepth(6);
-    if (this.textures.exists('handen')) this.add.image(NX, NY + 92, 'handen').setScale(1.15).setDepth(6);
-    else { this.add.image(NX - 120, NY + 80, 'hand').setDepth(6); this.add.image(NX + 120, NY + 80, 'hand').setFlipX(true).setDepth(6); }
-    { if (!this.textures.exists('arm')) { const arm = this.make.graphics({ add: false }); arm.fillStyle(0xefe6d2, .32); arm.fillRoundedRect(1, 1, 260, 58, 10);
-      arm.fillStyle(0xb03a5b, .35); arm.fillRect(1, 21, 260, 8); arm.lineStyle(2, 0xffffff, .35); arm.strokeRoundedRect(1, 1, 260, 58, 10); arm.generateTexture('arm', 262, 60); arm.destroy(); }
-      this.add.image(NX + 44, NY - 48, 'arm').setOrigin(0).setDepth(5); }
-    // paneel rechts: de kamer aan de Bakboordstraat (Jopie aan tafel, Oma ernaast) + paspop
-    this.add.rectangle(PANEL, 0, W - PANEL, H, 0x1a1020).setOrigin(0).setDepth(9);
-    this.corner = buildCorner(this, PANEL, 0, W - PANEL); this.corner.c.setDepth(10); const RH = Math.round(this.corner.h);
-    { const g = this.make.graphics({ add: false }); for (let y = 0; y < H; y += 14) { g.fillStyle(y % 28 < 14 ? 0x33201a : 0x2e1d16); g.fillRect(0, y, W - PANEL, 14); }
-      if (!this.textures.exists('vloer')) g.generateTexture('vloer', W - PANEL, H); g.destroy();
-      this.add.image(PANEL, RH, 'vloer').setOrigin(0).setDepth(10);
-      this.add.rectangle(PANEL, RH, W - PANEL, 3, 0xd9b45a).setOrigin(0).setDepth(12); }
-    this.add.image(PANEL + 160, 360, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.5).setAlpha(.3).setDepth(10);
-    this.garmRT = this.add.renderTexture(PANEL, RH, W - PANEL, H - RH).setOrigin(0).setDepth(11); this.gcy = Math.round((H - RH) * .44);
+    if (this.textures.exists('handen')) this.add.image(NX, H + 6, 'handen').setOrigin(.5, 1).setScale(1.55).setDepth(6);
+    else { this.add.image(NX - 150, H - 40, 'hand').setScale(1.4).setDepth(6); this.add.image(NX + 150, H - 40, 'hand').setScale(1.4).setFlipX(true).setDepth(6); }
+    // paneel links: de woonkamer (Jopie aan tafel, Oma ernaast) + paspop
+    this.add.rectangle(0, 0, PW, H, 0x1a1020).setOrigin(0).setDepth(9);
+    this.corner = buildCorner(this, 0, 0, PW); this.corner.c.setDepth(10); const RH = Math.round(this.corner.h);
+    { if (!this.textures.exists('vloer')) { const g = this.make.graphics({ add: false }); for (let y = 0; y < H; y += 14) { g.fillStyle(y % 28 < 14 ? 0x33201a : 0x2e1d16); g.fillRect(0, y, PW, 14); } g.generateTexture('vloer', PW, H); g.destroy(); }
+      this.add.image(0, RH, 'vloer').setOrigin(0).setDepth(10); this.add.rectangle(0, RH, PW, 3, 0xd9b45a).setOrigin(0).setDepth(12); }
+    this.add.image(PW / 2, 360, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.5).setAlpha(.3).setDepth(10);
+    this.garmRT = this.add.renderTexture(0, RH, PW, H - RH).setOrigin(0).setDepth(11); this.gcy = Math.round((H - RH) * .46);
     this.redrawGarm();
-    panel(this, PANEL, 0, W - PANEL, H, 12, 0).setDepth(12);
-    this.oma = new Oma(this, PANEL + 150, 30, 280); this.oma.onSay = this.corner.setMood;
+    panel(this, 0, 0, PW, H, 12, 0);
+    this.oma = new Oma(this, PW / 2 - 6, 30, 290); this.oma.onSay = m => this.corner.setMood(m);
     // HUD in Octopath-stijl
     const T = (x, y, s, size = 18, col = '#f4ecd8') => TXT(this, x, y, s, size, col).setDepth(22);
-    panel(this, 8, 6, 180, 54, 20);
-    this.tScore = T(20, 12, 'Score 0', 20, '#f4ecd8'); this.lastScore = 0;
-    this.add.rectangle(20, 42, 156, 8, 0x000000, .6).setOrigin(0).setDepth(21);
-    this.speedBar = this.add.rectangle(20, 42, 156, 8, 0x3ddc97).setOrigin(0).setDepth(22);
-    panel(this, 14, 262, 52, 272, 20);
-    T(40, 270, 'rafel', 13, '#d9b45a').setOrigin(.5, 0);
-    this.add.rectangle(26, 292, 28, 230, 0x000000, .6).setOrigin(0).setDepth(21);
-    this.rafelBar = this.add.rectangle(26, 522, 28, 230, 0xffcc33).setOrigin(0, 1).setDepth(22);
-    panel(this, 196, 6, 392, 26, 20);
-    this.add.rectangle(204, 14, 376, 10, 0x000000, .6).setOrigin(0).setDepth(21);
-    this.progBar = this.add.rectangle(204, 14, 376, 10, 0xd9b45a).setOrigin(0).setDepth(22);
-    for (let i = 1; i < this.segs.length; i++) this.add.rectangle(204 + 376 * this.segs.slice(0, i).reduce((a, b) => a + b, 0) / this.totalLen, 10, 3, 18, 0xf4ecd8).setOrigin(.5, 0).setDepth(23);
-    panel(this, PANEL + 20, 500, W - PANEL - 40, 32, 20);
-    this.tFab = T(PANEL + 160, 507, '', 14).setOrigin(.5, 0);
+    const X0 = PW + 8;
+    panel(this, X0, 6, 180, 54, 20);
+    this.tScore = T(X0 + 12, 12, 'Score 0', 20); this.lastScore = 0;
+    this.add.rectangle(X0 + 12, 42, 156, 8, 0x000000, .6).setOrigin(0).setDepth(21);
+    this.speedBar = this.add.rectangle(X0 + 12, 42, 156, 8, 0x3ddc97).setOrigin(0).setDepth(22);
+    panel(this, W - 66, 230, 52, 272, 20);
+    T(W - 40, 238, 'rafel', 13, '#d9b45a').setOrigin(.5, 0);
+    this.add.rectangle(W - 54, 260, 28, 230, 0x000000, .6).setOrigin(0).setDepth(21);
+    this.rafelBar = this.add.rectangle(W - 54, 490, 28, 230, 0xffcc33).setOrigin(0, 1).setDepth(22);
+    const PB = X0 + 190, PBW = W - PB - 14;
+    panel(this, PB - 8, 6, PBW + 16, 26, 20);
+    this.add.rectangle(PB, 14, PBW, 10, 0x000000, .6).setOrigin(0).setDepth(21);
+    this.progBar = this.add.rectangle(PB, 14, PBW, 10, 0xd9b45a).setOrigin(0).setDepth(22); this.PBW = PBW;
+    this.bounds.forEach(b => this.add.rectangle(PB + PBW * b / this.pts.length, 10, 3, 18, 0xf4ecd8).setOrigin(.5, 0).setDepth(23));
+    panel(this, 20, 500, PW - 40, 32, 20);
+    this.tFab = T(PW / 2, 507, '', 14).setOrigin(.5, 0);
     this.tMsg = TXT(this, NX, 120, '', 30, '#fff').setOrigin(.5).setAlpha(0).setDepth(40).setAlign('center');
     this.tHint = TXT(this, NX, NY - 120, '', 18, '#ffe14d').setOrigin(.5).setAlign('center').setDepth(40);
-    this.tDrift = TXT(this, NX, NY + 100, '', 20, '#ff9df5').setOrigin(.5).setVisible(false).setDepth(40);
-    this.warnBox = panel(this, NX - 80, NY + 36, 160, 32, 30, .95).setVisible(false);
-    this.tWarn = TXT(this, NX, NY + 52, 'VOET OMHOOG!', 15, '#ff6b7f').setOrigin(.5).setVisible(false).setDepth(31);
+    this.tDrift = TXT(this, NX, NY + 70, '', 20, '#ff9df5').setOrigin(.5).setVisible(false).setDepth(40);
+    this.warnBox = panel(this, NX - 70, NY + 36, 140, 32, 30, .95).setVisible(false);
+    this.tWarn = TXT(this, NX, NY + 52, 'SPRING!', 16, '#ff6b7f').setOrigin(.5).setVisible(false).setDepth(31);
     hd2d(this, { vig: .95 });
     this.input.addPointer(2);
     this.K = this.input.keyboard.addKeys('SPACE,LEFT,RIGHT,A,D');
     this.sparks = this.add.particles(0, 0, 'vonk', { speed: { min: 60, max: 180 }, lifespan: 500, scale: { start: .8, end: 0 }, tint: [0xffe14d, 0xffffff, 0xff9df5], emitting: false }).setDepth(30);
-    this.startSeg(0);
-    if (this.li === 0) this.time.delayedCall(700, () => this.say('Telefoon: ◀ ▶ = stof draaien\nVOET-knop = optillen', '#ffffff', 2600));
+    this.setFabLabel();
+    // begin van het level
+    if (this.li === 0 && this.fromIntro) this.openingInKamer();
+    else { this.pause = 2.2; this.say(`Level ${this.li + 1}: ${LV.kledingstuk}\n${nS} stoffen`, '#ffd75e', 1500); this.cameras.main.fadeIn(400, 7, 9, 26); }
   }
-  // ----- per stof -----
-  startSeg(si) {
-    this.si = si; this.fabDef = this.LV.stoffen[si];
-    const { pts, obs } = makeSeam(1000 + this.li * 100 + si * 7, this.segs[si], this.li);
-    Object.assign(this, { pts, obs, px: 0, py: 0, th: 0, om: 0, md: 0, drift: 0, driftPts: 0, zoom: 1, v: VSTART, cur: 0, err: 0, rafel: 0, travel: 0, lifted: false, failT: 0, segScore0: this.score, pause: 1.2 });
-    this.segFrom = this.segs.slice(0, si).reduce((a, b) => a + b, 0) / this.totalLen;
-    this.segTo = this.segFrom + this.segs[si] / this.totalLen;
-    paintCells(this.gm, this.segFrom, this.segTo, null, null); this.redrawGarm();
-    this.buildFabric();
-    this.tFab.setText(`${this.LV.kledingstuk} · stof ${si + 1}/${this.LV.stoffen.length}: ${this.fabDef.naam}`);
-    this.say(si === 0 ? `${this.LV.kledingstuk}` : `Volgende stof:\n${this.fabDef.naam}!`, '#ffc23d', 1200);
-    if (si > 0) this.oma.say(CONFIG.oma.stof, 1);
+  // de woonkamer vult eerst het hele scherm, Ada zegt iets, dan schuift het beeld naar de linkerhoek
+  openingInKamer() {
+    this.pause = 99;
+    const c = this.corner.c, big = W / PW;
+    c.setScale(big).setDepth(70);
+    const cover = this.add.rectangle(0, 0, W, H, 0x07091a).setOrigin(0).setDepth(69);
+    const all = CONFIG.levels.flatMap(l => l.stoffen), strips = [];
+    for (let i = 0; i < 8; i++) strips.push(this.add.tileSprite(i * (W / 8) + W / 16, H / 2, W / 8 + 2, H, 'stof_' + all[i % all.length].naam).setDepth(80));
+    strips.forEach((s, i) => this.tweens.add({ targets: s, y: -H, delay: 200 + i * 45, duration: 420, ease: 'Cubic.easeIn', onComplete: () => s.destroy() }));
+    const big0 = new Oma(this, 640, 96, 330, 19); big0.box.setDepth(90); big0.onSay = m => this.corner.setMood(m);
+    this.time.delayedCall(1000, () => big0.say(CONFIG.oma.start, 2, 'idle', 3600));
+    this.time.delayedCall(5300, () => {
+      this.tweens.add({ targets: c, scale: 1, duration: 1000, ease: 'Cubic.easeInOut', onComplete: () => c.setDepth(10) });
+      this.tweens.add({ targets: cover, alpha: 0, duration: 900, delay: 250, onComplete: () => cover.destroy() });
+    });
+    this.time.delayedCall(6500, () => { this.pause = 1.2; this.say('Stuur de stof langs de lijn!', '#ffffff', 1200); this.tHint.setText('Telefoon: ◀ ▶ = stof draaien'); this.time.delayedCall(4500, () => { if (!this.tut.stuur) this.tHint.setText(''); }); });
+    // even later dommelt Ada toch in
+    this.time.delayedCall(30000, () => { if (!this.done) this.oma.say(CONFIG.oma.slaap, 1, 'schrik'); });
   }
+  setFabLabel() { this.tFab.setText(this.LV.stoffen.length > 1 ? `${this.LV.kledingstuk} · stof ${this.si + 1}/${this.LV.stoffen.length}: ${this.fabDef.naam}` : `${this.LV.kledingstuk} · ${this.fabDef.naam}`); }
+  // stof k loopt van naadpunt b[k-1] tot b[k]
+  stofRange(k) { const b = [0, ...this.bounds, this.pts.length]; return [b[k], b[k + 1]]; }
   buildFabric() {
     this.fab.removeAll(true); this.chunks = new Map();
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (const p of this.pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
-    x0 -= 420; y0 -= 420; x1 += 420; y1 += 520;
-    // patroon: één TileSprite (één quad, supergoedkoop)
-    this.fab.add(this.add.tileSprite(x0, y0, x1 - x0, y1 - y0, 'stof_' + this.fabDef.naam).setOrigin(0));
+    x0 -= 520; y0 -= 520; x1 += 520; y1 += 620;
+    // elke stof is een baan van de lap (de naad loopt altijd omhoog), met een sierstiksel ertussen
+    const S = this.LV.stoffen, ys = [y1, ...this.bounds.map(b => this.pts[b].y), y0];
+    for (let k = 0; k < S.length; k++) this.fab.add(this.add.tileSprite(x0, ys[k + 1], x1 - x0, ys[k] - ys[k + 1], 'stof_' + S[k].naam).setOrigin(0));
+    for (let k = 1; k < S.length; k++) { this.fab.add(this.add.rectangle(x0, ys[k], x1 - x0, 10, 0x2a1a2a, .35).setOrigin(0, .5)); this.fab.add(this.add.tileSprite(x0, ys[k], x1 - x0, 8, 'naadje').setOrigin(0, .5)); }
     const edge = this.add.graphics(); edge.lineStyle(8, 0x000000, .25); edge.strokeRect(x0, y0, x1 - x0, y1 - y0); this.fab.add(edge);
-    this.bounds = { x0, y0, x1, y1 };
     // perfect- en goed-zone als banen langs de naad, één keer in de tegels gebakken
     { const g = this.make.graphics({ add: false }), P2 = this.pts;
       g.lineStyle(ZG * 2, 0xffe14d, .32); g.strokePoints(P2, false, false);
@@ -692,24 +776,20 @@ class Sew extends Phaser.Scene {
       const keys = new Set(); for (let i = 0; i < P2.length; i += 8) for (const ox of [-40, 40]) for (const oy of [-40, 40]) keys.add(Math.floor((P2[i].x + ox) / CH) + ',' + Math.floor((P2[i].y + oy) / CH));
       for (const k of keys) { const [cx, cy] = k.split(',').map(Number); this.chunk(cx, cy).draw(g, -cx * CH, -cy * CH); }
       g.destroy(); }
-    // krijtlijn één keer in RenderTexture-tegels stempelen
     const P = this.pts;
     for (let i = 0; i + 3 < P.length; i += 6) { const a = P[i]; this.stamp('dash', a.x, a.y, a.h - Math.PI / 2, 0xffffff, .9); }
     const e = P[P.length - 1];
     for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) this.stamp('px', e.x - 30 + i * 10 + 5, e.y - 4 + j * 8, 0, (i + j) & 1 ? 0xffffff : 0x000000, 1, 5, 4);
-    // obstakels als losse sprites
-    this.obSpr = [];
     for (const o of this.obs) {
       const p = P[o.idx];
       const spr = this.add.image(p.x, p.y, o.type).setRotation(o.type === 'speld' ? p.h : 0);
-      if (o.type === 'speld') spr.setOrigin(.5, .5);
-      if (o.type === 'lover') this.tweens.add({ targets: spr, scale: 1.2, yoyo: true, repeat: -1, duration: 400 });
+      if (o.type === 'mijter') { spr.setRotation(0); this.tweens.add({ targets: spr, scale: 1.15, yoyo: true, repeat: -1, duration: 420 }); }
       o.spr = spr; this.fab.add(spr);
     }
   }
   chunk(cx, cy) {
     const k = cx + ',' + cy; let rt = this.chunks.get(k);
-    if (!rt) { rt = this.add.renderTexture(cx * CH, cy * CH, CH, CH).setOrigin(0); this.fab.addAt(rt, 2); this.chunks.set(k, rt); }
+    if (!rt) { rt = this.add.renderTexture(cx * CH, cy * CH, CH, CH).setOrigin(0); this.fab.addAt(rt, this.LV.stoffen.length * 3); this.chunks.set(k, rt); }
     return rt;
   }
   stamp(key, x, y, rot, tint, alpha = 1, sx = 1, sy = 1) {
@@ -718,23 +798,48 @@ class Sew extends Phaser.Scene {
       for (const cy of new Set([Math.floor((y - m) / CH), Math.floor((y + m) / CH)]))
         this.chunk(cx, cy).stamp(key, null, x - cx * CH, y - cy * CH, { rotation: rot, tint, alpha, scaleX: sx, scaleY: sy, originX: .5, originY: .5 });
   }
-  redrawGarm() { this.garmRT.clear(); drawOutfitRT(this.garmRT, 160, this.gcy, GS, false, this.li, this.li); }
-  paintGarm(cells) { for (const c of cells) if (c.s) stampCell(this.garmRT, c, 160, this.gcy, GS); }
+  redrawGarm() { this.garmRT.clear(); drawOutfitRT(this.garmRT, PW / 2, this.gcy, GS, false, this.li, this.li); }
+  paintGarm(cells) { for (const c of cells) if (c.s) stampCell(this.garmRT, c, PW / 2, this.gcy, GS); }
   say(s, col = '#fff', hold = 500) {
     this.tMsg.setText(s).setColor(col).setAlpha(1).setScale(1.15);
     this.tweens.killTweensOf(this.tMsg);
     this.tweens.add({ targets: this.tMsg, alpha: 0, scale: 1, delay: hold, duration: 450 });
+  }
+  // uitleg-pop-up in level 1, vlak voor de eerste obstakels
+  showUitleg() {
+    this.popup = true; motor(0);
+    const g = this.add.container(NX, H / 2).setDepth(95);
+    const bg = this.add.image(0, 0, panelTex(this, 420, 290, .95)).setOrigin(.5);
+    const kop = this.add.text(0, -118, CONFIG.uitleg.kop, { fontFamily: FONT_T, fontSize: 30, fontStyle: 'bold', color: '#ffd75e', stroke: '#0d1530', strokeThickness: 5 }).setOrigin(.5);
+    const icons = [this.add.image(-120, -62, 'speld').setScale(.7), this.add.image(-30, -62, 'knoop'), this.add.image(70, -62, 'mijter').setScale(1.1)];
+    const ok = [this.add.text(-120, -36, 'springen', { fontFamily: FONT, fontSize: 13, color: '#ff9aa8' }).setOrigin(.5, 0), this.add.text(-30, -36, 'springen', { fontFamily: FONT, fontSize: 13, color: '#ff9aa8' }).setOrigin(.5, 0), this.add.text(70, -36, 'pakken!', { fontFamily: FONT, fontSize: 13, color: '#9cf0c4' }).setOrigin(.5, 0)];
+    const tx = this.add.text(0, 30, CONFIG.uitleg.tekst, { fontFamily: FONT, fontSize: 16, color: '#f4ecd8', align: 'center', lineSpacing: 2 }).setOrigin(.5);
+    const go = this.add.text(0, 118, 'Druk op SPRING om verder te gaan', { fontFamily: FONT, fontSize: 15, color: '#d9b45a' }).setOrigin(.5);
+    g.add([bg, kop, ...icons, ...ok, tx, go]); g.setScale(.6).setAlpha(0);
+    this.tweens.add({ targets: g, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: go, alpha: .35, yoyo: true, repeat: -1, duration: 500 });
+    tone(784, .12, 'triangle', .15); tone(1046, .2, 'triangle', .12, now() + .1); tril(120);
+    this.oma.say(CONFIG.oma.speld, 2, 'schrik');
+    const t0 = this.time.now;
+    this.closeUitleg = () => { if (!this.popup || this.time.now - t0 < 1200) return; this.popup = false; this.liftPrev = true; this.tweens.add({ targets: g, alpha: 0, scale: .8, duration: 200, onComplete: () => g.destroy() }); this.pause = .6; };
+    this.time.delayedCall(12000, () => this.closeUitleg && this.closeUitleg());
   }
   update(time, dms) {
     const dt = Math.min(dms / 1000, .05), K = this.K;
     if (this.done) return;
     let steer = ((K.RIGHT.isDown || K.D.isDown) ? 1 : 0) - ((K.LEFT.isDown || K.A.isDown) ? 1 : 0) + Ctrl.steer;
     let lift = K.SPACE.isDown || Ctrl.lift;
-    for (const p of this.input.manager.pointers) { if (!p.isDown) continue; if (p.x > PANEL) lift = true; else steer += p.x < NX ? -1 : 1; }
+    for (const p of this.input.manager.pointers) { if (!p.isDown) continue; if (p.x < PW) lift = true; else steer += p.x < NX ? -1 : 1; }
     steer = Phaser.Math.Clamp(steer, -1, 1);
+    if (steer) this.tut.stuur = 1;
+    const press = lift && !this.liftPrev; this.liftPrev = lift;
+    if (this.popup) { if (press) this.closeUitleg(); motor(0); this.render(time); return; }
     if (this.failT > 0) { this.failT -= dt; motor(0); if (this.failT <= 0) { this.rafel = 0; this.say('Ingeregen, verder!', '#3ddc97'); } this.render(time); return; }
     if (this.pause > 0) { this.pause -= dt; motor(0); this.steerPhys(steer, dt, 0); this.md = this.th; this.render(time); return; }
-    this.lifted = lift;
+    // springen: één tik = even de voet omhoog (vasthouden mag ook)
+    if (press) { this.jumpT = SPRONG; tone(520, .08, 'triangle', .08, 0, 760); }
+    this.jumpT = Math.max(0, this.jumpT - dt);
+    this.lifted = this.jumpT > 0 || lift;
     this.steerPhys(steer, dt, this.v);
     const mv = this.v * dt;
     this.px += Math.sin(this.md) * mv; this.py -= Math.cos(this.md) * mv;
@@ -742,6 +847,12 @@ class Sew extends Phaser.Scene {
     for (let i = Math.max(0, this.cur - 8); i < Math.min(this.pts.length, this.cur + 90); i++) { const p = this.pts[i], d = (p.x - this.px) ** 2 + (p.y - this.py) ** 2; if (d < bd) { bd = d; best = i; } }
     this.cur = Math.max(this.cur, best); this.err = Math.sqrt(bd);
     const zone = this.err < ZP ? 2 : this.err < ZG ? 1 : 0;
+    // naar de volgende stof (zelfde level, gewoon doorlopen)
+    if (this.si < this.bounds.length && this.cur >= this.bounds[this.si]) {
+      this.si++; this.fabDef = this.LV.stoffen[this.si]; this.setFabLabel();
+      this.say(`Nieuwe stof:\n${this.fabDef.naam}!`, '#ffd75e', 1100); this.oma.say(CONFIG.oma.stof, 1); tone(660, .1, 'triangle', .12); tone(990, .16, 'triangle', .1, now() + .1);
+    }
+    if (this.cur >= this.uitlegIdx && this.uitlegIdx >= 0) { this.uitlegIdx = -1; this.showUitleg(); this.render(time); return; }
     // drift: hoek tussen waar de stof heen wijst en waar hij heen glijdt
     const dang = Math.abs(angDiff(this.th, this.md));
     if (dang > .14 && !this.lifted && zone > 0 && this.v > 200) {
@@ -749,18 +860,17 @@ class Sew extends Phaser.Scene {
       if (Math.random() < dt * 40) this.sparks.emitParticleAt(NX + (Math.random() - .5) * 20, NY + 6, 1);
       this.tDrift.setVisible(true).setText('DRIFT +' + Math.floor(this.driftPts));
     } else if (this.driftPts > 0) {
-      if (zone > 0) { const b = Math.floor(this.driftPts); this.score += b; if (b > 30) { this.say('STRAKKE DRIFT +' + b, '#ff9df5'); tone(880, .12, 'triangle', .15, 0, 1320); } if (b > 120) this.oma.say(['Wat een bocht!', 'Jopie, rustig aan! ...maar wel mooi!', 'Vroem vroem!'], 1); }
+      if (zone > 0) { const b = Math.floor(this.driftPts); this.score += b; if (b > 30) { this.say('STRAKKE DRIFT +' + b, '#ff9df5'); tone(880, .12, 'triangle', .15, 0, 1320); } if (b > 120) this.oma.say(['Wat een bocht!', 'Joop, rustig aan! ...maar wel mooi!', 'Vroem vroem!'], 1); }
       this.driftPts = 0; this.tDrift.setVisible(false);
     }
-    if (this.lifted) this.rafel += dt * .07;
-    else if (zone === 2) { this.v = Math.min(VMAX, this.v + 45 * dt); this.rafel = Math.max(0, this.rafel - .45 * dt); }
+    if (this.lifted) this.rafel += dt * .05;
+    else if (zone === 2) { this.v = Math.min(VMAX * this.ctl, this.v + 45 * dt); this.rafel = Math.max(0, this.rafel - .45 * dt); }
     else if (zone === 1) { this.v = Math.max(VMIN, this.v + 6 * dt); this.rafel = Math.max(0, this.rafel - .15 * dt); }
     else { this.v = Math.max(VMIN, this.v - 110 * dt); this.rafel += dt * (.2 + Math.min(.25, (this.err - ZG) / 200)); }
-    // Oma reageert
     if (zone !== this.lastZone) { this.zoneT = 0; this.lastZone = zone; } else this.zoneT += dt;
     if (!this.lifted && zone === 2 && this.zoneT > 6) { this.oma.say(CONFIG.oma.netjes); this.zoneT = 0; }
     if (!this.lifted && zone === 0 && this.zoneT > 1) { this.oma.say(CONFIG.oma.ernaast, 1, 'schrik'); this.zoneT = -3; }
-    // steken stempelen
+    // steken stempelen + kledingstuk vullen
     this.travel += mv;
     let painted = [];
     while (this.travel >= STITCH) {
@@ -768,29 +878,25 @@ class Sew extends Phaser.Scene {
       const q = zone, dx = Math.sin(this.md), dy = -Math.cos(this.md);
       this.stamp('steek', this.px - dx * 4, this.py - dy * 4, this.md - Math.PI / 2, [0xff1a1a, 0xd18b00, 0x0b5e33][q], 1, q === 2 ? 1.1 : .9, q === 2 ? 1.2 : .9);
       if (q === 2) { this.stats.p++; this.score += Math.round(10 * this.v / 100); } else if (q === 1) { this.stats.g++; this.score += 4; } else this.stats.b++;
-      const f = this.segFrom + (this.segTo - this.segFrom) * (this.cur / this.pts.length);
-      painted = painted.concat(paintCells(this.gm, f, f + .004, this.fabDef, q));
+      const [a, b] = this.stofRange(this.si), t = (this.cur - a) / (b - a);
+      painted = painted.concat(paintRegion(this.gm, this.si, t - .004, t + .012, this.fabDef, q));
     }
     if (painted.length) this.paintGarm(painted);
     // obstakels
     let warn = false;
     for (const o of this.obs) {
       if (o.done) continue;
-      const ahead = (o.idx - this.cur) * STEP;
-      const look = Math.max(170, this.v * .75);
+      const ahead = (o.idx - this.cur) * STEP, look = Math.max(170, this.v * .75);
       if (ahead < look && ahead > 0) {
-        if (o.type !== 'lover' && !this.lifted && ahead < look * .65) warn = true;
-        if (o.type !== 'lover' && ahead < look * .9 && !o.warned) { o.warned = true; this.oma.say(CONFIG.oma.speld, 1, 'schrik'); }
-        const tk = o.type === 'lover' ? 'lover' : 'speld';
-        if (this.li === 0 && !this.tut[tk]) this.tHint.setText(o.type === 'lover' ? 'Lovertje: gewoon eroverheen naaien!' : (o.type === 'speld' ? 'Speld!' : 'Knoop!') + ' Houd de VOET-knop vast');
+        if (o.type !== 'mijter' && !this.lifted && ahead < look * .65) warn = true;
+        if (o.type !== 'mijter' && ahead < look * .9 && !o.warned) { o.warned = true; this.oma.say(CONFIG.oma.speld, 1, 'schrik'); }
       }
       if (this.cur >= o.idx) {
-        o.done = true; this.tHint.setText(''); this.tut[o.type === 'lover' ? 'lover' : 'speld'] = 1;
-        const p = this.pts[o.idx];
+        o.done = true;
         if (this.err > 34) { o.res = 'mis'; continue; }
-        if (o.type === 'lover') {
-          if (!this.lifted) { o.res = 'bling'; this.score += 60; this.stats.bling++; this.say('✨ BLING! ✨', '#ffe14d'); this.oma.say(CONFIG.oma.bling, 1); tone(1320, .12, 'triangle', .2); tone(1760, .2, 'triangle', .15, now() + .07); this.sparks.explode(14, NX, NY); this.tweens.killTweensOf(o.spr); this.tweens.add({ targets: o.spr, scale: .3, alpha: .7, duration: 250 }); }
-          else { o.res = 'mis'; o.spr.setTint(0x999999); }
+        if (o.type === 'mijter') {
+          if (!this.lifted) { o.res = 'bling'; this.score += 80; this.stats.bling++; this.say('MIJTER! +80', '#ffd75e'); this.oma.say(CONFIG.oma.mijter, 1); tone(1320, .12, 'triangle', .2); tone(1760, .2, 'triangle', .15, now() + .07); this.sparks.explode(16, NX, NY); this.tweens.killTweensOf(o.spr); this.tweens.add({ targets: o.spr, scale: 2, alpha: 0, y: o.spr.y - 20, duration: 350 }); }
+          else { o.res = 'mis'; o.spr.setTint(0x888888); }
         } else if (this.lifted) {
           o.res = 'hop'; this.score += 50; this.stats.hop++; this.say('HOP!', '#3ddc97'); this.oma.say(CONFIG.oma.hop, 1); tone(660, .1, 'square', .15, 0, 990);
           this.tweens.add({ targets: o.spr, alpha: 0, y: o.spr.y - 30, duration: 400 });
@@ -808,26 +914,28 @@ class Sew extends Phaser.Scene {
       { const p = this.pts[Math.min(this.cur + 6, this.pts.length - 1)]; this.px = p.x; this.py = p.y; this.th = this.md = p.h; this.om = 0; this.v = VMIN; }
       this.say('RAFEL! Draad opnieuw inrijgen...', '#ff2d55', 900); this.oma.say(CONFIG.oma.rafel, 2, 'schrik'); this.cameras.main.shake(350, .012); tone(200, .5, 'sawtooth', .25, 0, 50);
     }
-    if (this.cur >= this.pts.length - 4) this.segDone();
+    if (this.cur >= this.pts.length - 4) this.levelDone();
     motor(this.failT > 0 ? 0 : this.lifted ? this.v * .3 : this.v);
     this.render(time);
   }
-  segDone() {
-    tone(660, .12); tone(880, .25, 'square', .15, now() + .12);
-    if (this.si + 1 < this.LV.stoffen.length) { this.startSeg(this.si + 1); return; }
-    this.done = true; motor(0);
+  levelDone() {
+    this.done = true; motor(0); this.warn = false; this.render(this.time.now);
+    // eventuele gaatjes in het kledingstuk dichtmaken (netjes, je hebt het af)
+    this.LV.stoffen.forEach((f, k) => { const rg = this.gm.regions[k] || []; rg.forEach(c => { if (!c.s) paintRegion({ regions: [[c]] }, 0, 0, 1, f, 1); }); });
+    this.redrawGarm();
     const s = this.stats, tot = s.p + s.g + s.b;
     Object.assign(this.gm, { acc: tot ? (s.p + .6 * s.g) / tot : 0, score: this.score, stats: { ...s }, fails: this.fails });
-    this.say('KLAAR!', '#ffc23d'); this.oma.say(CONFIG.oma.klaar, 2);
-    this.time.delayedCall(1300, () => this.scene.start('Result', { level: this.li }));
+    tone(660, .12); tone(880, .25, 'square', .15, now() + .12);
+    this.say('KLAAR!', '#ffc23d', 900); this.oma.say(CONFIG.oma.klaar, 2);
+    this.time.delayedCall(1300, () => this.cameras.main.fadeOut(350, 7, 9, 26));
+    this.time.delayedCall(1700, () => this.scene.start('Result', { level: this.li }));
   }
   steerPhys(steer, dt, v) {
-    const k = v / VMAX;
-    this.om += steer * TACC * dt;
+    const k = v / VMAX, C = this.ctl || 1;
+    this.om += steer * TACC * C * dt;
     this.om *= Math.exp(-TDAMP * dt);
-    const omax = 2.6 + k * 1.2; this.om = Phaser.Math.Clamp(this.om, -omax, omax);
+    const omax = (2.6 + k * 1.2) * C; this.om = Phaser.Math.Clamp(this.om, -omax, omax);
     this.th += this.om * dt;
-    // grip: hoe sneller, hoe meer de stof doorglijdt
     const grip = GRIP_LO + (GRIP_HI - GRIP_LO) * Math.min(1, k * 1.1);
     this.md += angDiff(this.th, this.md) * Math.min(1, grip * dt);
     this.zoom += ((1 - k * .22) - this.zoom) * Math.min(1, 2 * dt);
@@ -835,67 +943,67 @@ class Sew extends Phaser.Scene {
   render(time) {
     const c = Math.cos(this.th), s = Math.sin(this.th), z = this.zoom || 1;
     this.fab.setScale(z);
-    // tegels buiten beeld niet tekenen
     if ((this.cullT = (this.cullT || 0) + 1) % 6 === 0) for (const rt of this.chunks.values()) { const dx = rt.x + CH / 2 - this.px, dy = rt.y + CH / 2 - this.py; rt.setVisible(dx * dx + dy * dy < 1250 * 1250); }
     this.fab.rotation = -this.th;
     this.fab.x = NX - z * (this.px * c + this.py * s);
     this.fab.y = NY - z * (-this.px * s + this.py * c);
     const zone = this.err < ZP ? 2 : this.err < ZG ? 1 : 0;
     this.ring.setTint([0xff2d55, 0xffd23d, 0x3ddc97][zone]);
-    const running = this.pause <= 0 && this.failT <= 0 && !this.done;
-    const up = this.lifted ? 12 : 0, vib = running && !this.lifted ? Math.sin(time / 22) * 2 : 0;
-    this.voet.y = NY - up; this.needle.y = NY - 12 - up + vib; this.dot.setFillStyle(this.lifted ? 0xaaaaaa : 0xffffff);
+    const running = this.pause <= 0 && this.failT <= 0 && !this.done && !this.popup;
+    const up = this.lifted ? 14 : 0, vib = running && !this.lifted ? Math.sin(time / 22) * 2 : 0;
+    this.voet.y = NY - up; this.voet.setScale(this.lifted ? 1.12 : 1); this.needle.y = NY - 12 - up + vib; this.dot.setFillStyle(this.lifted ? 0xaaaaaa : 0xffffff);
     this.corner.sewing(running && !this.lifted);
     this.rafelBar.height = 230 * this.rafel; this.rafelBar.fillColor = Phaser.Display.Color.GetColor(255, Math.floor(220 * (1 - this.rafel)), 40);
-    this.speedBar.width = 160 * (this.v - VMIN) / (VMAX - VMIN);
-    this.progBar.width = 380 * (this.segFrom + (this.segTo - this.segFrom) * (this.cur / this.pts.length));
+    this.speedBar.width = 156 * Math.min(1, (this.v - VMIN) / (VMAX - VMIN));
+    this.progBar.width = this.PBW * (this.cur / this.pts.length);
     const blink = this.warn && Math.floor(time / 140) % 2 === 0;
     this.warnBox.setVisible(blink); this.tWarn.setVisible(blink);
     if (this.score !== this.lastScore) { this.lastScore = this.score; this.tScore.setText('Score ' + this.score); }
   }
 }
 
-// ---------- Resultaat per level ----------
+
+// ---------- Na elk level: korte cutscene met applaus, het kledingstuk en Oma's oordeel ----------
 class Result extends Phaser.Scene {
   constructor() { super('Result'); }
   init(d) { this.li = d.level; this.gone = false; this.armed = false; }
   create() {
-    const gm = OUTFIT[this.li], LV = CONFIG.levels[this.li], last = this.li === CONFIG.levels.length - 1, s = gm.stats;
+    const gm = OUTFIT[this.li], LV = CONFIG.levels[this.li], last = this.li === CONFIG.levels.length - 1;
     const stars = gm.acc > .85 && gm.fails === 0 ? 3 : gm.acc > .65 ? 2 : 1; gm.stars = stars;
-    this.cameras.main.setBackgroundColor('#07091a').fadeIn(400, 255, 240, 220);
+    this.cameras.main.setBackgroundColor('#07091a').fadeIn(400, 7, 9, 26);
     const bk = this.textures.exists('kamer_hd') ? 'kamer_hd' : 'kamer';
-    this.add.image(0, 0, bk).setOrigin(0).setTint(0x8a7a90).setScale(W / this.textures.get(bk).source[0].width);
+    this.add.image(0, 0, bk).setOrigin(0).setTint(0x6a5a70).setScale(W / this.textures.get(bk).source[0].width);
     bokehLayer(this, 16, { x: 0, y: 0, w: W, h: H }, 2);
-    hd2d(this, { tilt: .35, bloom: true });
-    panel(this, 40, 36, 500, 456, 10);
-    TXT(this, 290, 64, LV.kledingstuk, 40, '#f4ecd8', FONT_T).setOrigin(.5, 0).setDepth(11);
-    TXT(this, 290, 114, 'is af!', 20, '#d9b45a', FONT_T).setOrigin(.5, 0).setDepth(11);
-    this.add.rectangle(290, 146, 380, 2, 0xd9b45a).setDepth(11);
-    const st = TXT(this, 290, 152, '★'.repeat(stars) + '☆'.repeat(3 - stars), 60, '#ffd75e', 'Georgia, serif').setOrigin(.5, 0).setDepth(11);
-    this.tweens.add({ targets: st, scale: 1.06, yoyo: true, repeat: -1, duration: 600 });
-    const rows = [['Score', gm.score], ['Nauwkeurig', Math.round(gm.acc * 100) + '%'], ['Perfect / goed / slecht', `${s.p} / ${s.g} / ${s.b}`], ['Gesprongen', s.hop], ['AU!', s.au], ['Bling', s.bling], ['Draad geknapt', gm.fails]];
-    rows.forEach(([k, v], i) => { TXT(this, 90, 244 + i * 30, k, 19, '#f4ecd8').setDepth(11); TXT(this, 490, 244 + i * 30, String(v), 19, '#ffd75e').setOrigin(1, 0).setDepth(11); });
-    this.add.image(720, 260, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.8).setAlpha(.5).setDepth(3);
-    outfitRT(this, 300, 460, 150, 200, 1.15, false, this.li).setOrigin(0).setPosition(570, 30).setDepth(4);
+    hd2d(this, { tilt: .35 });
+    // spotlicht + kledingstuk komt omhoog
+    this.add.image(W / 2, 300, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(2.4).setAlpha(.6).setDepth(3);
+    const gs = 1.55, rt = outfitRT(this, 340, 520, 170, 250, gs, false, this.li).setOrigin(.5, .5).setPosition(W / 2, 640).setDepth(4);
+    this.tweens.add({ targets: rt, y: 318, duration: 900, ease: 'Back.easeOut', delay: 200 });
+    // titel: JOOP + kledingstuk
+    const lg = joop(this, W / 2 - 4, 46, 46, 20).setAlpha(0);
+    const nm = TXT(this, W / 2, 86, LV.kledingstuk, 26, '#f4ecd8', FONT_T).setOrigin(.5, 0).setDepth(20).setAlpha(0);
+    this.tweens.add({ targets: [lg, nm], alpha: 1, duration: 500, delay: 700 });
+    const st = TXT(this, W / 2, 150, '★'.repeat(stars) + '☆'.repeat(3 - stars), 40, '#ffd75e', 'Georgia, serif').setOrigin(.5).setDepth(20).setScale(0);
+    this.tweens.add({ targets: st, scale: 1, duration: 400, delay: 1200, ease: 'Back.easeOut' });
+    panel(this, W / 2 - 170, 500, 340, 30, 19);
+    TXT(this, W / 2, 506, `Score ${gm.score}  ·  ${Math.round(gm.acc * 100)}% netjes  ·  ${gm.stats.bling} mijters`, 14).setOrigin(.5, 0).setDepth(20);
+    // Oma juicht en zegt er iets over
     if (this.textures.exists('vera_juich_hd')) {
       if (!this.anims.exists('hd_juich_loop')) this.anims.create({ key: 'hd_juich_loop', frames: this.anims.generateFrameNumbers('vera_juich_hd'), frameRate: 9, repeat: -1, yoyo: true });
-      this.add.sprite(880, 540, 'vera_juich_hd').setOrigin(.5, 1).setScale(1.8).setDepth(5).play('hd_juich_loop');
-    } else {
-      const vera = this.add.image(880, 520, 'vera_juich').setOrigin(.5, 1).setScale(2.2).setDepth(5);
-      this.tweens.add({ targets: vera, y: 510, yoyo: true, repeat: -1, duration: 260 });
-    }
-    const oma = new Oma(this, 800, 300, 240); oma.say(CONFIG.oma.klaar, 2);
-    const t = TXT(this, 290, 512, last ? 'Op naar de MODESHOW ▸' : 'Volgend kledingstuk ▸', 24, '#f4ecd8', FONT_T).setOrigin(.5).setDepth(12);
-    this.tweens.add({ targets: t, alpha: .45, yoyo: true, repeat: -1, duration: 600 });
-    if (AU.ctx) [0, 4, 7, 12].forEach((n, i) => tone(mtof(72 + n), .2, 'triangle', .12, now() + i * .1));
-    // geen knop nodig op de telefoon: na een paar tellen vanzelf door (of eerder met voet-knop)
+      this.add.sprite(860, 545, 'vera_juich_hd').setOrigin(.5, 1).setScale(1.9).setDepth(5).play('hd_juich_loop');
+    } else this.add.image(860, 520, 'vera_juich').setOrigin(.5, 1).setScale(2.2).setDepth(5);
+    const oma = new Oma(this, 790, 280, 250);
+    this.time.delayedCall(1100, () => oma.say(LV.oma || CONFIG.oma.klaar, 2, 'juich', 4200));
+    // applaus
+    if (AU.ctx) { [0, 4, 7, 12].forEach((n, i) => tone(mtof(72 + n), .2, 'triangle', .12, now() + .3 + i * .1)); for (let i = 0; i < 70; i++) noise(.05, .05 + Math.random() * .05, now() + .5 + Math.random() * 2.6, 1500 + Math.random() * 2500); }
     const go = () => { if (this.gone) return; this.gone = true; this.cameras.main.fadeOut(350, 7, 9, 26); this.time.delayedCall(360, () => last ? this.scene.start('Show') : this.scene.start('Sew', { level: this.li + 1 })); };
     this.go = go;
     this.time.delayedCall(6500, go);
-    this.time.delayedCall(1500, () => { this.input.keyboard.once('keydown-SPACE', go); this.input.once('pointerdown', go); this.armed = true; });
+    this.time.delayedCall(2200, () => { this.input.keyboard.once('keydown-SPACE', go); this.input.once('pointerdown', go); this.armed = true; });
   }
   update() { if (this.armed && Ctrl.lift) { this.armed = false; this.go(); } }
 }
+
 
 // ---------- Modeshow ----------
 class Show extends Phaser.Scene {
@@ -919,8 +1027,9 @@ class Show extends Phaser.Scene {
       const spots = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD).setDepth(6);
       this.spotsG = spots;
     }
-    TXT(this, W / 2, 44, CONFIG.showTitel, 40, '#f4ecd8', FONT_T).setOrigin(.5).setDepth(20);
-    this.add.rectangle(W / 2, 74, 420, 2, 0xd9b45a).setDepth(20);
+    joop(this, W / 2 - 100, 44, 46, 20);
+    TXT(this, W / 2 + 92, 46, CONFIG.showTitel, 36, '#f4ecd8', FONT_T).setOrigin(.5).setDepth(20);
+    this.add.rectangle(W / 2, 78, 420, 2, 0xd9b45a).setDepth(20);
     bokehLayer(this, 22, { x: 0, y: 0, w: W, h: 150 }, 2);
     // publiek: silhouetten met flitsende camera's
     this.crowd = [];
