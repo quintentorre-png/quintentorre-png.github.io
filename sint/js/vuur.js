@@ -75,20 +75,24 @@
   // ---- geknisper (WebAudio)
   function crackle(actx, out) {
     const nodes = [];
-    // zacht geruis van vlammen
-    const n = actx.createBuffer(1, actx.sampleRate * 3, actx.sampleRate), d = n.getChannelData(0);
-    let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .03 * (Math.random() * 2 - 1)) / 1.03; d[i] = last * 4; }
+    // zacht, vlak geruis van vlammen: 12 s ruis, naadloos rond (begin en eind in elkaar overgevloeid)
+    const SR = actx.sampleRate, L = SR * 12, X = SR * 1, n = actx.createBuffer(1, L, SR), d = n.getChannelData(0);
+    const raw = new Float32Array(L + X); let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < raw.length; i++) { const w = Math.random() * 2 - 1; b0 = .99765 * b0 + w * .099; b1 = .963 * b1 + w * .2965; b2 = .57 * b2 + w * 1.0526; raw[i] = (b0 + b1 + b2 + w * .1848) * .12; }
+    for (let i = 0; i < L; i++) { const adem = .8;   // vlak: geen aanzwellen (Q hoorde iets als een zucht)
+      d[i] = raw[i] * adem; if (i < X) { const k = i / X; d[i] = (raw[i] * k + raw[L + i] * (1 - k)) * adem; } }
     const src = actx.createBufferSource(); src.buffer = n; src.loop = true;
-    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const gn = actx.createGain(); gn.gain.value = .35;
-    src.connect(lp); lp.connect(gn); gn.connect(out); src.start(); nodes.push(src);
+    const hp0 = actx.createBiquadFilter(); hp0.type = 'highpass'; hp0.frequency.value = 120;
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; const gn = actx.createGain(); gn.gain.value = .3;
+    src.connect(hp0); hp0.connect(lp); lp.connect(gn); gn.connect(out); src.start(); nodes.push(src);
     // knappen
     let alive = true;
     (function pop() {
       if (!alive) return;
-      const t = actx.currentTime, b = actx.createBuffer(1, actx.sampleRate * .03, actx.sampleRate), bd = b.getChannelData(0);
-      for (let i = 0; i < bd.length; i++) bd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bd.length * (.05 + Math.random() * .2)));
-      const s = actx.createBufferSource(); s.buffer = b; const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 800 + Math.random() * 2500;
-      const g = actx.createGain(); g.gain.value = .1 + Math.random() * .5; s.connect(hp); hp.connect(g); g.connect(out); s.start(t);
+      const t = actx.currentTime, b = actx.createBuffer(1, actx.sampleRate * .02, actx.sampleRate), bd = b.getChannelData(0);
+      for (let i = 0; i < bd.length; i++) bd[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bd.length * (.03 + Math.random() * .1)));
+      const s = actx.createBufferSource(); s.buffer = b; const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1500 + Math.random() * 3500;
+      const g = actx.createGain(); g.gain.value = .06 + Math.random() * Math.random() * .4; s.connect(hp); hp.connect(g); g.connect(out); s.start(t);
       setTimeout(pop, Math.random() < .2 ? 30 + Math.random() * 60 : 120 + Math.random() * 700);
     })();
     return { stop() { alive = false; nodes.forEach(x => { try { x.stop(); } catch (e) {} }); } };
