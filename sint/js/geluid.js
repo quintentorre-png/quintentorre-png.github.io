@@ -63,6 +63,15 @@
     const o = ctx.createOscillator(), g2 = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(900, t + .05); o.frequency.exponentialRampToValueAtTime(1900, t + .35);
     g2.gain.setValueAtTime(0, t + .05); g2.gain.linearRampToValueAtTime(.12, t + .1); g2.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g2); g2.connect(out); o.start(t + .05); o.stop(t + .55);
   };
+  // tik tegen de lens: doffe 'tok' met een plastic klikje
+  S.tik = function () {
+    if (!ctx || S.muted) return; const t = ctx.currentTime, o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(70, t + .09);
+    gn.gain.setValueAtTime(.5, t); gn.gain.exponentialRampToValueAtTime(.001, t + .12); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + .14);
+    const n = ctx.createBuffer(1, ctx.sampleRate * .03, ctx.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const sb = ctx.createBufferSource(); sb.buffer = n; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500; const g2 = ctx.createGain(); g2.gain.value = .25;
+    sb.connect(hp); hp.connect(g2); g2.connect(master); sb.start(t);
+  };
   S.woef = function () {
     if (!ctx || S.muted) return; const t = ctx.currentTime, o = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(180, t + .16); lp.type = 'lowpass'; lp.frequency.value = 1200;

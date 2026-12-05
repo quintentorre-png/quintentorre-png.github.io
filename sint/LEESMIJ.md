@@ -11,7 +11,7 @@
 
 **Wat Jopie doet:**
 1. Ze vindt het kaartje onder de surprise en scant de QR-code met haar telefoon.
-2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend (op Android volledig scherm, op iPhone zo goed als het gaat). Op de tv hapert het haardvuur, en dan: **BOE!** Coco Sintel en Haute Pieture springen groot in beeld (jumpscare), lachen erom, en Coco duwt het haardvuur opzij: "Pardon, schat, dit kanaal is gekaapt. Door mode."
+2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend. Op de tv hapert het haardvuur, en dan staan Coco Sintel en Haute Pieture héél groot voor de camera en tikken onhandig op de lens ("Is ie aan? Pieture, is dit ding aan?"). Rood lampje gaat op REC, en hun eigen filmpje begint.
 3. De show begint: filmpje (± 3 min, Coco op Ozosnel met Pieture achterop). Jopie tikt met **Verder ▶** op haar telefoon door de zinnen (de tekst staat ook op haar scherm); doet ze niks, dan gaat het vanzelf verder.
 4. Puzzel: **geen timer**. Coco en Pieture zeggen dat het gedicht **onder Jopie's stoel** ligt: leg het geprinte gedicht daar vóór de avond! Op de tv staat alleen een smalle invoerbalk; Coco en Pieture doen intussen grapjes op de achtergrond. Na 6, 11 en 16 minuten geven ze een hint. Datum intypen op de telefoon.
 5. Keuze → naaigame (sturen met de telefoon) → slot: het cadeau ligt op de Bakboord in de voorraadkast.
@@ -41,3 +41,8 @@ Testen per stuk: `index.html?fase=puzzel`, `?fase=game`, `?fase=slot`.
 - `art/film` achtergronden, `art/cast` figuren (Pixellab, stijl A), `art/naaigame` art van de naaigame
 - `geluid/` muziek (Sinterklaas kapoentje: speeldoos, 8-bit, rustige puzzel-loop), Ozosnel, effecten. Zelf gemaakt met `geluid/synth.py`.
 - `naaigame.html` de naaigame, `jopie-link.js` + `lib/` de telefoonkoppeling (telefoonpagina: /sint-controller/)
+
+## Vluchtshots en woonkamer (ronde 5 dec ochtend)
+- Vluchtshots zijn echte foto's omgezet naar pixel-nacht met sneeuw: art/film/foto_watertoren.png (nachtfoto watertoren + baken), foto_studios.png (STUDIO'S-letters), foto_kerk.png (kerk Sint Jan Kudelstaart). Opnieuw maken: `python3 tools/foto2nacht.py foto.png uit.png --crop x0,y0,x1,y1 [--al-nacht] [--licht 1.5] [--geenlucht x0,y0,x1,y1]` (bronfoto's in foto/referentie/09_vluchtshots/, niet in de publieke repo).
+- Woonkamer achter het raam is getekend naar de foto van de echte woonkamer (haard in witte bank, groene schouw, tv op houtblok, schapenvacht); familie zit in fauteuil en bank en beweegt een beetje.
+- Tekstvak Coco = rood, Pieture = paars.

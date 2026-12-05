@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zet mij aan!</title>
-<script>window.BUILD = '20261205024951';</script>
+<script>window.BUILD = '20261205100900';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@700&family=EB+Garamond:wght@500;600&display=swap">
-<link rel="stylesheet" href="js/show.css?v=20261205024951">
+<link rel="stylesheet" href="js/show.css?v=20261205100900">
 </head>
 <body>
 <div id="wrap"><div id="tv">
@@ -41,6 +41,7 @@
   <canvas id="vuur" class="layer hidden"></canvas>
   <div id="yt" class="layer hidden"><div id="ytp"></div></div>
   <div id="flits"></div>
+  <div id="camui" class="hidden"><i class="hk lb"></i><i class="hk rb"></i><i class="hk lo"></i><i class="hk ro"></i><div class="rec"><b>●</b> <span id="camStat">STANDBY</span></div><div class="bat">▮▮▮▯</div><div class="tc" id="camTc">00:00:00</div></div>
   <div id="kaap" class="layer hidden"><div id="ruis"></div><div id="kaapCoco"></div><div id="kaapPiet"></div></div>
 
   <div id="code" class="layer hidden">
@@ -113,12 +114,12 @@ const CONFIG = {
 // Joop is hét merk van het moment, Jolanda (Jopie) een topontwerper.
 const NAMEN = { coco: 'Coco Sintel', pieture: 'Haute Pieture' };
 const TXT = {
-  boe: [['pieture', 'BOE! Hihihi! Jolanda, je gezicht!'], ['coco', 'Pieture! Wij zijn iconen, geen spoken. …Al was het wel een beetje grappig.']],
-  kaap: [['coco', 'Pardon, schat, even opzij! Dit kanaal is gekaapt. Door mode.'], ['pieture', 'Een haardvuur? Op pakjesavond? Wie heeft dít gestyled? Ik kan het niet.'], ['coco', 'Jolanda, lieverd, blijf zitten. Dit is voor jou.']],
+  // opening: Coco en Pieture vlak voor de camera, ze snappen het ding niet
+  lens: [['coco', 'Is ie aan? Pieture, is dit ding aan? Ik zie niks.'], ['pieture', 'Coco, u tikt op de lens. Niet tikken. Níét tikken!'], ['coco', 'Er brandt een rood lampje. Is rood goed? Rood staat mij goed.'], ['pieture', 'Hij neemt op! We zijn live, Coco! Doe normaal!'], ['coco', 'Ahem. Lieve Jolanda. Wij hebben een filmpje voor je gemaakt. Een échte productie.'], ['pieture', 'Ik heb hem gemonteerd. Op mijn telefoon. Kijk maar!']],
   s1: [['pieture', 'Coco, schat, met alle liefde, maar deze mantel is uit 1843. Hij ruikt naar stoomboot.'], ['coco', 'Dit heet vintage, Pieture. Vin-tage.'], ['pieture', 'Dit heet stoffig, Coco. Stof-fig.']],
   s2: [['pieture', 'O mijn god, dat licht! Ik voel me een supermodel.'], ['coco', 'Dat zijn Storm en Mark, schat. Die lichten de hele showwereld uit.'], ['pieture', 'Kunnen ze ons bij de intocht niet uitlichten? Ik wil een catwalk, geen kade.'], ['coco', 'Als Mark en Storm het licht doen, ziet niemand mijn rimpels. Iconisch.']],
   s3: [['pieture', 'O kijk, de Binding! Daar zit Nico.'], ['coco', 'Hoi Nico! Love the look, schat!'], ['pieture', '(fluistert) Coco… hij draagt crocs.'], ['coco', 'Ik zéi: love the look.']],
-  s4: [['pieture', 'Gozewijnstraat. Goze-wíjn. Coco, is dit de straat met gratis wijn?'], ['coco', 'Dit, Pieture, is het hoofdkwartier van Joop. Hier woont Jolanda.'], ['pieture', 'DÉ Jolanda? Van Joop? Het merk waar heel Parijs over fluistert?'], ['coco', 'Milaan heeft gisteren nog gebeld. Ze willen haar knoopjes.']],
+  s4: [['coco', 'Pieture, kijk. Dit is het hoofdkwartier van Joop. Hier woont Jolanda.'], ['pieture', 'DÉ Jolanda? Van Joop? Het merk waar heel Parijs over fluistert?'], ['coco', 'Milaan heeft gisteren nog gebeld. Ze willen haar knoopjes.']],
   s5a: [['coco', 'Even kijken in het grote boek… Ada. Nou, die is níét zoet geweest, hoor.'], ['pieture', 'Vertel! Ik wil álle roddels.'], ['coco', 'Wat ik haar over Dilan Yesilgöz heb horen zeggen… nou ja.'], ['pieture', 'Zak?'], ['coco', 'Zak. Maar wel een designerzak, we zijn geen beesten.']],
   s5b: [['coco', 'Ada! Schat! U ziet er beeldig uit! Is dat luipaard? Zó dit seizoen!']],
   s6: [['pieture', 'Kijk, daar zit ze. Het genie. Op haar zolder. Het atelier.'], ['pieture', 'Ze maakte ooit een jas van een oud gordijn. Iedereen dacht dat hij uit Parijs kwam. Parijs wilde hem kopiëren.'], ['coco', 'Dat is Jolanda. Ze maakt niet alleen kleren, ze maakt iedereen om haar heen een beetje vrolijker.'], ['pieture', 'Stop, Coco. Mijn mascara.']],
@@ -145,16 +146,16 @@ const TXT = {
   joop: [['coco', 'O, en deze heb ik maar even geleend. Joop. Iedereen wil hem, ík heb hem. Staat hij mij?'], ['pieture', 'Coco… u bent eindelijk niet meer uit 1843.'], ['coco', 'Zeg maar tegen Jolanda dat ik hem volgend jaar terugbreng. Misschien. Waarschijnlijk niet.']]
 };
 </script>
-<script src="lib/peerjs.min.js?v=20261205024951"></script>
-<script src="lib/mqtt.min.js?v=20261205024951"></script>
-<script src="lib/qrcode.js?v=20261205024951"></script>
-<script src="jopie-link.js?v=20261205024951"></script>
-<script src="art/film/film.js?v=20261205024951" onerror="void 0"></script>
-<script src="js/crops.js?v=20261205024951"></script>
-<script src="js/engine.js?v=20261205024951"></script>
-<script src="js/decor.js?v=20261205024951"></script>
-<script src="js/geluid.js?v=20261205024951"></script>
-<script src="js/vuur.js?v=20261205024951"></script>
-<script src="js/show.js?v=20261205024951"></script>
+<script src="lib/peerjs.min.js?v=20261205100900"></script>
+<script src="lib/mqtt.min.js?v=20261205100900"></script>
+<script src="lib/qrcode.js?v=20261205100900"></script>
+<script src="jopie-link.js?v=20261205100900"></script>
+<script src="art/film/film.js?v=20261205100900" onerror="void 0"></script>
+<script src="js/crops.js?v=20261205100900"></script>
+<script src="js/engine.js?v=20261205100900"></script>
+<script src="js/decor.js?v=20261205100900"></script>
+<script src="js/geluid.js?v=20261205100900"></script>
+<script src="js/vuur.js?v=20261205100900"></script>
+<script src="js/show.js?v=20261205100900"></script>
 </body>
 </html>

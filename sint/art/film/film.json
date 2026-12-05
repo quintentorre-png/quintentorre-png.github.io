@@ -1068,5 +1068,110 @@
    128,
    186
   ]
+ },
+ "film/ozosnel_stap.png": {
+  "beschrijving": "Ozosnel zonder ruiters, stapvoets (benen pendelen, hoofd knikt mee), ter plekke: zelf naar rechts schuiven ~20-30 px/s op 128-schaal",
+  "maat": [
+   768,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 6,
+  "bbox": [
+   1,
+   15,
+   127,
+   125
+  ],
+  "voeten": [
+   64,
+   124
+  ],
+  "fps": 6
+ },
+ "film/ozosnel_staand_idle.png": {
+  "beschrijving": "Ozosnel staat: ademt, zwiept staart, knikt met hoofd, 6 fr loop",
+  "maat": [
+   768,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 6,
+  "bbox": [
+   1,
+   15,
+   127,
+   125
+  ],
+  "voeten": [
+   64,
+   124
+  ],
+  "fps": 4
+ },
+ "film/ozosnel_rijden_stap.png": {
+  "beschrijving": "Coco+Pieture op Ozosnel, rustig draven/landen (benen pendelen, ruiters wippen), 6 fr 256x192",
+  "maat": [
+   1536,
+   192
+  ],
+  "frameW": 256,
+  "frameH": 192,
+  "frames": 6,
+  "bbox": [
+   50,
+   8,
+   230,
+   188
+  ],
+  "voeten": [
+   128,
+   185
+  ],
+  "fps": 6
+ },
+ "cast/coco_tik.png": {
+  "beschrijving": "close-up Coco (hoofd+bovenlijf, 2x ingezoomd van 64px): friemelt aan bril/tikt richting camera \"hoe zet je dit aan?\", 8 fr; geef camera-schok op fr 3 en 5",
+  "maat": [
+   1024,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 8,
+  "bbox": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "voeten": [
+   64,
+   128
+  ],
+  "fps": 6
+ },
+ "cast/pieture_tik.png": {
+  "beschrijving": "close-up Pieture: houdt telefoon op, wijst met vinger naar camera, peace-teken, 8 fr",
+  "maat": [
+   1024,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 8,
+  "bbox": [
+   0,
+   0,
+   128,
+   128
+  ],
+  "voeten": [
+   64,
+   128
+  ],
+  "fps": 6
  }
 }

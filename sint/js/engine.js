@@ -22,7 +22,7 @@
   const ASSETS = {
     coco: [F('coco'), C('coco_staand'), C('coco_praat'), C('coco_voor'), 'art/sint_staand.png'],
     coco_anim: [C('coco_praat_anim')], coco_zwaai_anim: [C('coco_zwaai_anim')], pieture_anim: [C('pieture_praat_anim')],
-    coco_idle: [C('coco_idle')], pieture_idle: [C('pieture_idle')], coco_lopen: [C('coco_lopen')], pieture_lopen: [C('pieture_lopen')],
+    coco_drama: [C('coco_idle')], pieture_idle: [C('pieture_idle')], coco_tik: [C('coco_tik')], pieture_tik: [C('pieture_tik')], coco_lopen: [C('coco_lopen')], pieture_lopen: [C('pieture_lopen')],
     pieture_blij_idle: [C('pieture_juich_anim')], pieture_blij_anim: [C('pieture_juich_anim')],
     coco_zwaai: [F('coco_zwaai'), C('coco_zwaai'), F('coco'), C('coco_voor'), 'art/sint_staand.png'],
     coco_boek: [F('coco_boek'), C('coco_voor'), 'art/sint_staand.png'],
@@ -42,16 +42,16 @@
     vera_boos: [F('vera_boos'), C('vera_boos'), C('vera_voor'), 'art/vera.png'], vera_plaag: [C('vera_plaag')],
     macho: [F('macho'), C('macho_voor'), 'art/macho.png'], macho_ren: [F('macho_ren'), C('macho_ren')],
     // Ozosnel: liefst met ruiters erop (ozosnel_rijden), anders het paard los (uit de oude slee geknipt)
-    rijden: [F('ozosnel_rijden')],
+    rijden: [F('ozosnel_rijden')], rijden_stap: [F('ozosnel_rijden_stap')], rijden_stil: [F('ozosnel_rijden_stil'), F('ozosnel_rijden')],
     paard: [F('ozosnel_galop'), F('ozosnel'), OUD + 'slee_ozosnel_galop.png'],
-    paard_staand: [F('ozosnel_staand'), OUD + 'slee_ozosnel.png'],
-    bg_lucht: [F('lucht_watertoren')], bg_studios: [F('studios')], bg_dorp: [F('dorp_daken')],
+    paard_staand: [F('ozosnel_staand'), OUD + 'slee_ozosnel.png'], paard_staand_idle: [F('ozosnel_staand_idle')], paard_stap: [F('ozosnel_stap')],
+    bg_lucht: [F('foto_watertoren'), F('lucht_watertoren')], bg_studios: [F('foto_studios'), F('studios')], bg_dorp: [F('foto_kerk'), F('dorp_daken')],
     bg_huis: [F('huis42'), 'huisvoorstellen/huis42_1_frontaal.png'], bg_zolder: [F('zolder_binnen'), F('zolder')], bg_bakboord: [F('bakboord_voorraadkast'), F('bakboord')]
   };
   // Info over strips: frames/fps/kijkrichting. Strips in art/cast met breedte = n x hoogte worden vanzelf herkend.
-  const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { fps: 7 }, coco_zwaai_anim: { fps: 7 }, pieture_anim: { fps: 8 },
-    coco_idle: { fps: 5 }, pieture_idle: { fps: 6 }, coco_lopen: { fps: 9 }, pieture_lopen: { fps: 10 }, pieture_blij_idle: { fps: 8 }, pieture_blij_anim: { fps: 9 },
-    vera_idle: { fps: 4 }, bobby_idle: { fps: 4 }, mark_idle: { fps: 4 }, storm_idle: { fps: 4 }, macho_idle: { fps: 5 }, jopie_idle: { fps: 4 }, jopie_naai_idle: { fps: 5 }, vera_plaag: { fps: 5 },
+  const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { fps: 8, eenmalig: true }, coco_zwaai_anim: { fps: 7, eenmalig: true }, pieture_anim: { fps: 5 }, paard_staand_idle: { fps: 4, loop: true },
+    pieture_idle: { fps: 4 }, coco_lopen: { fps: 9 }, pieture_lopen: { fps: 10 }, pieture_blij_idle: { fps: 8 }, pieture_blij_anim: { fps: 9 },
+    vera_idle: { fps: 3 }, bobby_idle: { fps: 3 }, mark_idle: { fps: 3 }, storm_idle: { fps: 3 }, macho_idle: { fps: 4 }, jopie_idle: { fps: 3 }, jopie_naai_idle: { fps: 4 }, vera_plaag: { fps: 5 },
     rijden: { fps: 10 }, paard: { fps: 10 } };
   const BUILD = window.BUILD || '';
   function loadOne(src) { return new Promise(res => { const i = new Image(); i.onload = () => { i._src = src; res(i); }; i.onerror = () => res(null); i.src = src + (BUILD ? '?v=' + BUILD : ''); }); }
@@ -180,19 +180,28 @@
     g.globalAlpha = L.alpha ?? 1; g.drawImage(im, L.x || 0, L.y || 0, w, h); g.globalAlpha = 1;
   }
   // kies welk plaatje een figuur nu laat zien: lopen > praten > eigen strip > idle-strip > stilstaand
-  function pick(a) {
+  // kies welk plaatje een figuur nu laat zien: lopen > praten > eigen strip > af en toe een idle-gebaar > stilstaand.
+  // Idle-strips spelen NIET continu (dat werd druk), maar één keer, om de 6-14 s, tenzij info.loop.
+  function pick(a, now) {
     const has = n => !!E.img[n];
     if (a.walking && has(a.img + '_lopen')) return a.img + '_lopen';
     if (a.walking && a.img.startsWith('coco') && has('coco_lopen')) return 'coco_lopen';
     if (a.walking && a.img.startsWith('pieture') && has('pieture_lopen')) return 'pieture_lopen';
     if (a.talk > 0 && has(a.img + '_anim')) return a.img + '_anim';
     if (E.info(a.img).frames > 1) return a.img;
-    if (a.idle !== false && has(a.img + '_idle')) return a.img + '_idle';
+    const ik = a.img + '_idle';
+    if (a.idle !== false && has(ik)) {
+      const inf = E.info(ik); if (inf.loop || a.idleLoop) return ik;
+      const dur = (inf.frames || 1) / (inf.fps || 4) * 1000;
+      if (a._nextIdle === undefined) a._nextIdle = now + 2500 + Math.random() * 7000;
+      if (now >= a._nextIdle) { a._idleStart = now; a._nextIdle = now + dur + 6000 + Math.random() * 8000; }
+      if (a._idleStart !== undefined && now - a._idleStart < dur) return ik;
+    }
     return a.img;
   }
   function drawActor(a, now) {
     if (a.alpha <= 0) return;
-    const key = pick(a), src = E.img[key], inf = E.info(key), sfr = inf.frames || 1;
+    const key = pick(a, now), src = E.img[key], inf = E.info(key), sfr = inf.frames || 1;
     const cr = inf.cropF || (src && src._crop);
     const frameW = src ? src.width / sfr : 32;
     const fw = cr ? cr[2] : frameW, fh = cr ? cr[3] : src ? src.height : 48;
@@ -211,7 +220,7 @@
     if (src) {
       const fps = a.fps || inf.fps || 7;
       if (a._key !== key) { a._key = key; a._t0 = now; }
-      const f = !animated ? 0 : a.frame !== undefined ? (a.frame | 0) % sfr : inf.eenmalig ? Math.min(sfr - 1, Math.floor((now - a._t0) / 1000 * fps)) : Math.floor(now / 1000 * fps + (a.ph || 0) * 3) % sfr;
+      const f = !animated ? 0 : a.frame !== undefined ? (a.frame | 0) % sfr : (inf.eenmalig || (key.endsWith('_idle') && !inf.loop && !a.idleLoop)) ? Math.min(sfr - 1, Math.floor((now - a._t0) / 1000 * fps)) : Math.floor(now / 1000 * fps + (a.ph || 0) * 3) % sfr;
       if (cr) g.drawImage(src, f * frameW + cr[0], cr[1], cr[2], cr[3], -w / 2, -h, w, h);
       else g.drawImage(src, f * frameW, 0, fw, fh, -w / 2, -h, w, h);
     } else if (a.placeholder) a.placeholder(g, w, h, now / 1000);

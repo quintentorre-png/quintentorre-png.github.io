@@ -100,7 +100,14 @@
 
   // ------------------------------------------------------------ helpers voor scènes
   // een kant-en-klare achtergrond (480x270) iets groter en ver weg, zodat de camera kan bewegen
-  const bgImg = (img, p = .2) => ({ img, p, x: -60, y: -34, w: 600, h: 338 });
+  const bgImg = (img, p = .2) => ({ img, p, x: -60, y: -34, w: 600, h: 338, blur: 1 }); // foto-platen bijna scherp: de plek moet herkenbaar zijn
+  // lichtjes op een foto-plaat: punten in plaatjes-coördinaten (480x270) → wereld (zelfde schaal als bgImg)
+  const fotoPt = (px, py) => [-60 + px * 1.25, -34 + py * 1.25];
+  function fotoLichten(img, lijst) {
+    const im = E.img[img]; if (!im || !/foto_/.test(im._src || im.src || '')) return false;
+    lijst.forEach(([px, py, r, c]) => { const [x, y] = fotoPt(px, py); D.lights.push({ x, y, r, c, layer: 'foto' }); });
+    return true;
+  }
   function cnvOf(c) { return c.getContext('2d'); }
   function glowFrom(map) {
     return (gg, t, view) => {
@@ -118,11 +125,13 @@
       gg.globalCompositeOperation = 'source-over';
     };
   }
+  // Maten bij het huis: groot, zodat ze niet verdwijnen tegen de gevel.
+  const SZ = { coco: 118, pieture: 98, paard: 128, rijden: 176 };
   // Ozosnel (het paard van de Sint) met Coco erop en Pieture achterop. Geen slee: dit is geen kerstman.
   function paardActors(x, y, h = 92) {
     const rijden = E.has('rijden');
     const sl = E.actor('paard', { img: rijden ? 'rijden' : 'paard', x, y, h, p: 1, z: 10, shadow: false, bob: 1.2, bobSpeed: 2.6, hideMissing: true });
-    const co = E.actor('coco', { h: 80, p: 1, z: 11, alpha: 0 }), pi = E.actor('pieture', { h: 66, p: 1, z: 11, alpha: 0 });
+    const co = E.actor('coco', { h: SZ.coco, p: 1, z: 11, alpha: 0 }), pi = E.actor('pieture', { h: SZ.pieture, p: 1, z: 11, alpha: 0 });
     co.inSlee = pi.inSlee = true;
     if (!rijden) { // reserve: los paard, figuren erop gezet (bovenlijf boven de rug)
       Object.assign(co, { alpha: 1, idle: false, z: 9, h: h * .9, seat: [-.15, -.25, .6], shadow: false });
@@ -143,21 +152,20 @@
       if (camFollow.on) E.cam.x += (sl.x + camFollow.dx - E.cam.x) * .06, E.cam.y += (sl.y - 40 + camFollow.dy - E.cam.y) * .04;
     };
   }
-  // van het paard af: rijdend paard wordt een staand paard, Coco en Pieture springen eraf
+  // van het paard af: rijdend paard wordt een staand paard (ademt, zwiept met zijn staart), Coco en Pieture springen eraf
   function afstijgen(sl, co, pi) {
-    sl.img = E.has('paard_staand') ? 'paard_staand' : sl.img; sl.h = 74; sl.bob = 0; sl.fps = undefined;
+    sl.img = E.has('paard_staand') ? 'paard_staand' : sl.img; sl.h = SZ.paard; sl.bob = 0; sl.fps = undefined; sl.idleLoop = true;
     [co, pi].forEach(a => Object.assign(a, { inSlee: false, clip: null, seat: null, shadow: true, idle: undefined, alpha: 1, z: 11, flip: false }));
-    co.h = 80; pi.h = 66; co.x = sl.x + 18; co.y = sl.y; pi.x = sl.x - 8; pi.y = sl.y + 1;
-    co.sq = .14; pi.sq = .18; E.tween(co, { sq: 0 }, 420, 'back'); E.tween(pi, { sq: 0 }, 420, 'back');
-    E.flash = .18; E.tween(E, { flash: 0 }, 500); SND.ting(1760);
+    co.h = SZ.coco; pi.h = SZ.pieture; co.x = sl.x + 40; co.y = sl.y + 2; pi.x = sl.x + 10; pi.y = sl.y + 4;
+    co.sq = .1; pi.sq = .14; E.tween(co, { sq: 0 }, 420, 'back'); E.tween(pi, { sq: 0 }, 420, 'back');
+    SND.fx('ozosnel_snuiven', .5);
   }
-  // opstijgen: duo loopt naar het paard en verdwijnt erop
+  // opstijgen: duo loopt naar het paard en zit erop; paard stapt aan en galoppeert weg
   async function opstijgen(sl, co, pi) {
-    walkTo(co, [sl.x + 14, sl.y], 1500); await walkTo(pi, [sl.x - 6, sl.y + 1], 1600);
-    if (E.has('rijden')) { co.alpha = pi.alpha = 0; sl.img = 'rijden'; sl.h = 112; }
+    walkTo(co, [sl.x + 30, sl.y + 2], 1500); await walkTo(pi, [sl.x + 8, sl.y + 3], 1600);
+    if (E.has('rijden')) { co.alpha = pi.alpha = 0; sl.img = E.has('rijden_stil') ? 'rijden_stil' : 'rijden'; sl.h = SZ.rijden; sl.idleLoop = false; }
     else { co.seat = [-.15, -.25, .6]; pi.seat = [-.36, -.22, .55]; co.h = sl.h * .9; pi.h = sl.h * .75; sl.img = 'paard'; }
-    co.inSlee = pi.inSlee = true; co.shadow = pi.shadow = false;
-    E.flash = .18; E.tween(E, { flash: 0 }, 500); SND.ting(1568);
+    co.inSlee = pi.inSlee = true; co.shadow = pi.shadow = false; SND.fx('ozosnel_snuiven', .5);
   }
   // lopen met loop-animatie (als die er is)
   async function walkTo(a, [x, y], ms) {
@@ -177,7 +185,8 @@
       const wat = D.water(1100, 270, 216); fx.drawImage(wat, 0, 0);
       layers.push({ canvas: far, p: .25, x: -150, y: 10 });
     }
-    return { layers, glow: glowFrom([['far', .25, -150, 10, .5]]) };
+    fotoLichten('bg_lucht', [[323, 150, 18, '255,190,120'], [12, 186, 10, '255,90,70']]);
+    return { layers, glow: glowFrom([['far', .25, -150, 10, .5], ['foto', .2, 0, 0, .5]]) };
   }
   function sceneStudios() {
     D.lights = [];
@@ -188,20 +197,23 @@
       layers.push({ canvas: D.town(1200, 270, 230, { seed: 4, min: 6, var: 10, lit: .2, layer: 'far', col: '#10152e' }), p: .2, x: -200, y: 8 });
       layers.push({ canvas: D.studios(1100, 270, 236), p: .45, x: -150, y: 10 });
     }
-    // lichtbundels
-    const beams = [[-40, 0], [120, 1.3], [330, 2.1], [520, 3.7], [700, 4.4], [880, 5.3]];
+    const foto = fotoLichten('bg_studios', [[235, 197, 34, '220,235,255'], [295, 128, 16, '255,230,190'], [165, 140, 22, '255,200,140'], [120, 160, 10, '255,200,140'], [420, 150, 12, '255,210,160']]);
+    // lichtbundels (Storm en Mark aan het werk): bij de foto vanaf de daken van de studio's
+    const beams = foto ? [[fotoPt(110, 40)[0], 0], [fotoPt(200, 50)[0], 1.3], [fotoPt(300, 115)[0], 2.1], [fotoPt(360, 125)[0], 3.7], [fotoPt(430, 140)[0], 4.4]]
+                       : [[-40, 0], [120, 1.3], [330, 2.1], [520, 3.7], [700, 4.4], [880, 5.3]];
+    const beamY = foto ? [fotoPt(0, 40)[1], fotoPt(0, 50)[1], fotoPt(0, 115)[1], fotoPt(0, 125)[1], fotoPt(0, 140)[1]] : null;
     const beamCol = ['255,240,200', '160,220,255', '255,150,230', '255,240,200', '150,255,220', '255,200,150'];
     const over = (g, t, view) => {
-      view(.45); g.globalCompositeOperation = 'lighter';
+      view(foto ? .2 : .45); g.globalCompositeOperation = 'lighter';
       beams.forEach(([bx, ph], i) => {
-        const ang = Math.sin(t * .5 + ph) * .45, x0 = bx + 40, y0 = 230, len = 380;
+        const ang = Math.sin(t * .5 + ph) * .45, x0 = foto ? bx : bx + 40, y0 = foto ? beamY[i] : 230, len = 380;
         const x1 = x0 + Math.sin(ang) * len, y1 = y0 - Math.cos(ang) * len, wdt = 34;
         const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, `rgba(${beamCol[i]},.38)`); gr.addColorStop(1, `rgba(${beamCol[i]},0)`);
         g.fillStyle = gr; g.beginPath(); g.moveTo(x0 - 2, y0); g.lineTo(x1 - wdt * Math.cos(ang), y1 - wdt * Math.sin(ang)); g.lineTo(x1 + wdt * Math.cos(ang), y1 + wdt * Math.sin(ang)); g.lineTo(x0 + 2, y0); g.fill();
       });
       g.globalCompositeOperation = 'source-over';
     };
-    return { layers, over: E.img.bg_studios ? null : over, glow: glowFrom([['mid', .45, -150, 10, .8], ['far', .2, -200, 8, .4]]) };
+    return { layers, over: (!E.img.bg_studios || foto) ? over : null, glow: glowFrom([['mid', .45, -150, 10, .8], ['far', .2, -200, 8, .4], ['foto', .2, 0, 0, .7]]) };
   }
   function sceneDorp() {
     D.lights = [];
@@ -216,7 +228,8 @@
       layers.push({ canvas: mid, p: .55, x: -150, y: 0 });
       layers.push({ canvas: D.roofsNear(1400, 300, 290, 41), p: 1.5, x: -300, y: 0 });
     }
-    return { layers, glow: glowFrom([['far', .25, -200, 0, .45], ['mid', .55, -150, 0, .6], ['binding', .55, -150, 0, .9], ['near', 1.5, -300, 0, .7]]) };
+    fotoLichten('bg_dorp', [[387, 137, 16, '255,215,150'], [282, 110, 10, '255,200,120'], [235, 212, 9, '255,190,110'], [265, 205, 9, '255,190,110'], [300, 237, 12, '255,180,100'], [120, 250, 8, '255,200,140']]);
+    return { layers, glow: glowFrom([['far', .25, -200, 0, .45], ['mid', .55, -150, 0, .6], ['binding', .55, -150, 0, .9], ['near', 1.5, -300, 0, .7], ['foto', .2, 0, 0, .75]]) };
   }
   // huis 42: achtergrond-afbeelding (344x192 of eigen art) over de hele wereld
   const HUIS = { x: -24, y: -14, w: 528, h: 297 };
@@ -226,7 +239,7 @@
   }
   // posities in het huis (plaatjes-coördinaten van huis42_1_frontaal.png; art/film/film.js mag ze overschrijven)
   const OUDHUIS = { raamBeneden: [134, 104, 56, 36], zolderRaam: [152, 26, 40, 11], deur: [208, 108, 18, 42], stoep: 168, lamp: [77, 58] };
-  const NIEUWHUIS = { raamBeneden: [238, 113, 54, 63], zolderRaam: [222, 16, 25, 36], deur: [182, 128, 20, 60], stoep: 222, lamp: [117, 80] };
+  const NIEUWHUIS = { raamBeneden: [222, 100, 94, 80], zolderRaam: [222, 16, 25, 36], deur: [182, 128, 20, 60], stoep: 222, lamp: [117, 80] };
   let HP = NIEUWHUIS;
   function kiesHP() { const im = E.img.bg_huis; HP = Object.assign({}, im && im.width === 344 ? OUDHUIS : NIEUWHUIS, (window.FILM_ART && window.FILM_ART.huis) || {}); }
   function sceneHuis() {
@@ -238,40 +251,105 @@
     ];
     D.lights.push({ x: r[0] + r[2] / 2, y: r[1] + r[3] / 2, r: 55, c: '255,180,90', layer: 'huis' }, { x: z[0] + z[2] / 2, y: z[1] + z[3] / 2, r: 26, c: '255,200,120', layer: 'huis' });
     const lp = huisRect(HP.lamp[0], HP.lamp[1], 1, 1); D.lights.push({ x: lp[0], y: lp[1], r: 40, c: '255,190,100', layer: 'huis' }); // lantaarn
+    // groot woonkamerraam: binnenkant achter het gezin, bank/stoel + kozijn ervoor
+    const R0 = huisRect(...HP.raamBeneden), rm = maakRaam(HP.raamBeneden[2], HP.raamBeneden[3]);
+    layers.push({ paint: (g, t) => { rm.tick(t); g.imageSmoothingEnabled = false; g.drawImage(rm.binnen, R0[0], R0[1], R0[2], R0[3]); }, p: .9 });
+    layers.push({ canvas: rm.voor, p: .9 + .0055, x: R0[0], y: R0[1], w: R0[2], h: R0[3] });
     const glow = glowFrom([['huis', .9, 0, 0, .55]]);
     return { layers, glow, tick: famTick };
   }
-  // familie achter het raam: niet iedereen tegelijk. Oma (Ada) staat er vast, op de tweede plek wisselen
-  // Bobby, Mark en Storm elkaar af (zakken weg en komen weer omhoog). Jopie naait op zolder, Macho bij de deur.
-  const FAM = { on: true, next: 0, pool: ['bobby', 'mark', 'storm'], i: 0, busy: false };
+  // Het woonkamerraam (in pixels van het huisplaatje, dus pixel-art als het geschaald wordt):
+  // warme kamer met slinger, schilderij en staande lamp; ervoor een fauteuil (oma) en een bank (Mark, Storm, Bobby).
+  function maakRaam(w, h) {
+    // naar de echte woonkamer (foto van Q): saliegroen/grijze muren, wandlampje met licht omhoog en omlaag,
+    // schoorsteen met elektrische haard (blauw-rode vlammen) in een witte bank, tv op een houten blok, grote plant.
+    const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+    const P = (c, x, y, ww, hh, col) => { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.round(ww), Math.round(hh)); };
+    const basis = mk(), c = basis.getContext('2d');
+    const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#7f8a80'); gr.addColorStop(.7, '#a3ad9f'); gr.addColorStop(1, '#8d958a');
+    c.fillStyle = gr; c.fillRect(0, 0, w, h);
+    P(c, 0, h * .78, w, h * .22, '#b9b3a8');                                   // vloer
+    // wandlamp links met lichtbundels
+    const lx = w * .2, ly = h * .3;
+    c.fillStyle = 'rgba(255,225,170,.35)'; c.beginPath(); c.moveTo(lx - 1, ly); c.lineTo(lx + 2, ly); c.lineTo(lx + 6, ly - 14); c.lineTo(lx - 5, ly - 14); c.fill();
+    c.beginPath(); c.moveTo(lx - 1, ly + 3); c.lineTo(lx + 2, ly + 3); c.lineTo(lx + 6, ly + 16); c.lineTo(lx - 5, ly + 16); c.fill();
+    P(c, lx - 1, ly - 1, 3, 4, '#6d675f'); P(c, lx, ly + 3, 1, 1, '#fff2c8');
+    // schoorsteen: groene platen met naden
+    const sx = w * .38, sw = w * .3;
+    P(c, sx, 0, sw, h * .56, '#8ea58c'); P(c, sx + sw * .5, 0, 1, h * .56, '#7c9379'); P(c, sx + sw * .25, 0, 1, h * .56, '#98ae95'); P(c, sx + sw - 1, 0, 1, h * .56, '#71856e');
+    for (let y = 2; y < h * .55; y += 4) { P(c, sx + 2, y, 1, 1, '#6f826c'); P(c, sx + sw - 3, y, 1, 1, '#6f826c'); }
+    // haard-kast (zwart), witte bank eronder
+    P(c, sx, h * .56, sw, h * .13, '#121418');
+    P(c, sx - 4, h * .69, sw + 8, h * .07, '#eceae4'); P(c, sx - 4, h * .76, sw + 8, 1, '#c9c6bd');
+    P(c, sx + sw - 6, h * .64, 5, 4, '#6fb8ff');                               // klokje
+    // tv op houten blok links
+    P(c, 1, h * .48, w * .2, h * .16, '#0b0b0d'); P(c, 2, h * .49, w * .2 - 2, 1, '#2a2d34');
+    P(c, 3, h * .64, w * .1, h * .14, '#8a5a34'); P(c, 3, h * .64, w * .1, 1, '#a56f44');
+    // grote plant rechts
+    const px = w * .86;
+    P(c, px, h * .7, 6, h * .1, '#d9d6cf');
+    [[-6, -.22, 7, 3], [2, -.32, 8, 3], [-3, -.42, 6, 3], [4, -.12, 9, 3], [-8, -.05, 8, 2], [0, -.5, 5, 3]].forEach(([dx, dy, ww, hh], i) => { P(c, px + dx, h * (.7 + dy), ww, hh, i % 2 ? '#2f5a33' : '#24482a'); P(c, px + 2, h * (.7 + dy), 1, h * -dy, '#2a4a2c'); });
+    // de kamer zelf (met bewegende vlammen), wordt telkens opnieuw getekend
+    const bin = mk(), b = bin.getContext('2d');
+    const fx = Math.round(sx + 2), fy = Math.round(h * .58), fw = Math.round(sw - 4), fh = Math.round(h * .1);
+    let tLast = 0;
+    const tekenVuur = t => {
+      if (t - tLast < .09) return; tLast = t;
+      b.clearRect(0, 0, w, h); b.drawImage(basis, 0, 0);
+      for (let x = 0; x < fw; x++) {
+        const hh = Math.max(1, Math.round(fh * (.35 + .45 * Math.abs(Math.sin(x * .9 + t * 7 + Math.sin(x * 2.3 + t * 3))))));
+        for (let y = 0; y < hh; y++) { const k = y / hh; b.fillStyle = k < .35 ? '#ff4a2a' : k < .6 ? (x % 3 ? '#ff8a3a' : '#5a6bff') : (x % 2 ? '#3d4dff' : '#8a5cff'); b.fillRect(fx + x, fy + fh - 1 - y, 1, 1); }
+      }
+      b.fillStyle = '#5a1e10'; b.fillRect(fx, fy + fh - 1, fw, 1);
+      b.fillStyle = 'rgba(120,120,255,.10)'; b.fillRect(sx - 4, h * .69, sw + 8, 3);
+    };
+    tekenVuur(1);
+    // voorkant: bank (warm grijs) met schapenvacht en kussens, ronde houten bijzettafel, kozijn
+    const voor = mk(), v = voor.getContext('2d');
+    const sofaTop = Math.round(h * .7), stoelTop = Math.round(h * .68);
+    P(v, 2, stoelTop, w * .23, h - stoelTop, '#8a6a4a'); P(v, 3, stoelTop + 1, w * .23 - 2, 2, '#a3805a');      // fauteuil oma (cognac)
+    P(v, 1, stoelTop + 5, 4, h, '#6f5238'); P(v, w * .23 - 1, stoelTop + 5, 4, h, '#6f5238');
+    P(v, w * .63, sofaTop, w * .36, h - sofaTop, '#7d7872'); P(v, w * .63 + 1, sofaTop + 1, w * .36 - 2, 2, '#948f88');   // bank
+    for (let i = 1; i < 3; i++) P(v, w * .63 + w * .36 * i / 3, sofaTop + 3, 1, h, 'rgba(0,0,0,.18)');
+    P(v, w * .61, sofaTop + 4, 4, h, '#66615b'); P(v, w * .96, sofaTop + 4, 4, h, '#66615b');
+    for (let i = 0; i < 26; i++) P(v, w * .64 + (i * 7 % 9), sofaTop - 2 + (i * 5 % 6), 2, 2, i % 3 ? '#c9bfb2' : '#9e9285');   // schapenvacht
+    P(v, w * .77, sofaTop - 3, 5, 4, '#d8c7a8'); P(v, w * .88, sofaTop - 3, 5, 4, '#b9c7b4');                       // kussens
+    P(v, w * .3, h * .84, 10, 2, '#a7774a'); P(v, w * .3 + 5, h * .86, 1, h, '#2a2420'); P(v, w * .3 + 2, h * .82, 3, 2, '#e8c9c4');                          // bijzettafel
+    v.fillStyle = 'rgba(255,255,255,.06)'; for (let i = -h; i < w; i += 23) { v.beginPath(); v.moveTo(i, h); v.lineTo(i + 6, h); v.lineTo(i + 6 + h * .6, 0); v.lineTo(i + h * .6, 0); v.fill(); }
+    P(v, 0, 0, w, 3, '#121212'); P(v, 0, h - 3, w, 3, '#121212'); P(v, 0, 0, 3, h, '#121212'); P(v, w - 3, 0, 3, h, '#121212');
+    P(v, 0, h * .17, w, 2, '#121212'); P(v, w / 3, 0, 2, h * .17, '#121212'); P(v, w * 2 / 3, 0, 2, h * .17, '#121212');
+    P(v, 3, 3, w - 6, 1, '#2c2c2c'); P(v, -1, h - 3, w + 2, 2, '#e9eef8'); P(v, 0, h - 1, w, 1, '#c4cde0');
+    return { binnen: bin, voor, tick: tekenVuur };
+  }
+  // het gezin in de woonkamer: zitten, af en toe een klein gebaar, naar elkaar kijken, verschuiven
+  const FAM = { on: true, next: 0 };
   function familieInRaam() {
     const r = huisRect(...HP.raamBeneden), z = huisRect(...HP.zolderRaam);
-    const base = r[1] + r[3] + 6, tint = 'rgba(255,170,80,.12)';
-    FAM.r = r; FAM.base = base; FAM.on = true; FAM.next = E.t + 5; FAM.busy = false;
-    E.actor('vera', { x: r[0] + r[2] * .3, y: base, h: r[3] * 1.05, p: .9, z: 1, clip: r, tint, ph: 0 });
-    E.actor('raam2', { img: 'bobby', x: r[0] + r[2] * .72, y: base, h: r[3] * 1.08, p: .9, z: 2, clip: r, tint, ph: 2 });
-    E.actor('jopie', { img: 'jopie_naai', x: z[0] + z[2] * .5, y: z[1] + z[3] * 1.5, h: z[3] * 1.35, p: .9, z: 6, clip: z, tint: 'rgba(255,190,110,.12)', bob: .4, bobSpeed: 5 });
+    const tint = 'rgba(255,170,80,.10)';
+    FAM.r = r; FAM.on = true; FAM.next = E.t + 3;
+    const zit = (n, fx, hs, zz, o = {}) => E.actor(n, Object.assign({ x: r[0] + r[2] * fx, y: r[1] + r[3] * (.36 + hs), h: r[3] * hs, p: .9, z: zz, clip: r, tint, ph: zz }, o));
+    zit('vera', .13, .56, 1, { flip: true });
+    zit('mark', .71, .56, 2, { flip: true });
+    zit('storm', .83, .58, 3);
+    zit('bobby', .94, .5, 4, { flip: true });
+    E.actor('jopie', { img: 'jopie_naai', x: z[0] + z[2] * .5, y: z[1] + z[3] * 1.5, h: z[3] * 1.35, p: .9, z: 7, clip: z, tint: 'rgba(255,190,110,.12)', bob: .4, bobSpeed: 5 });
     const d = huisRect(...HP.deur);
-    E.actor('macho', { x: d[0] + d[2] * .5 + 16, y: d[1] + d[3] + 4, h: 24, p: .9, z: 7 });
-  }
-  async function famWissel(naar) {
-    const a = E.get('raam2'); if (!a || FAM.busy) return; FAM.busy = true;
-    const hs = { bobby: 1.08, mark: 1.18, storm: 1.22 };
-    await E.tween(a, { y: FAM.base + FAM.r[3] * .9 }, 450, 'in');
-    a.img = naar; a.h = FAM.r[3] * (hs[naar] || 1.1); a.flip = Math.random() < .5;
-    await E.tween(a, { y: FAM.base + 4 }, 380, 'out'); await E.tween(a, { y: FAM.base }, 250, 'io');
-    FAM.busy = false;
+    E.actor('macho', { x: d[0] + d[2] * .5 + 16, y: d[1] + d[3] + 4, h: 24, p: .9, z: 8 });
   }
   function famTick(t) {
-    if (!FAM.on || !E.get('raam2') || t < FAM.next) return;
-    FAM.next = t + 6 + Math.random() * 5;
-    FAM.i = (FAM.i + 1) % FAM.pool.length; famWissel(FAM.pool[FAM.i]);
+    if (!FAM.on || t < FAM.next) return;
+    FAM.next = t + 2.5 + Math.random() * 3.5;
+    const wie = ['vera', 'mark', 'storm', 'bobby'][Math.random() * 4 | 0], a = E.get(wie); if (!a || a._bezig) return;
+    const keus = Math.random();
+    if (keus < .45) a.flip = !a.flip;                                   // draait zich naar een ander
+    else if (keus < .8) { a._bezig = true; const x0 = a.x; E.tween(a, { x: x0 + (Math.random() < .5 ? -1.5 : 1.5) }, 900).then(() => E.tween(a, { x: x0 }, 1400)).then(() => { a._bezig = false; }); } // leunt even
+    else { a._bezig = true; E.tween(a, { sq: .035 }, 500).then(() => E.tween(a, { sq: 0 }, 700)).then(() => { a._bezig = false; }); } // zakt even onderuit
   }
   // Coco en Pieture op de stoep, rechts van de deur. Groot genoeg naast het huis (deur ≈ 75 px).
-  const STAAN = () => { const y = huisRect(0, HP.stoep, 1, 1)[1] + 26; return { co: [338, y], pi: [418, y + 2] }; };
+  const STAAN = () => { const y = huisRect(0, HP.stoep, 1, 1)[1] + 30; return { co: [352, y], pi: [438, y + 2] }; };
   // camera op Coco + Pieture: voeten op ~74% van het beeld, zodat ze boven het tekstvak staan
   const camDuo = (z = 2) => {
-    const st = STAAN(); z = Math.min(z, 1.7); const vh = 270 / z;
+    const st = STAAN(); z = Math.min(z, 1.25); const vh = 270 / z;
     let x = (st.co[0] + st.pi[0]) / 2; const half = 240 / z; x = Math.min(x, 500 - half);
     return { x, y: st.co[1] - .17 * vh, z, focus: 1 };
   };
@@ -288,7 +366,7 @@
     sc.tick = followSlee(sl, co, pi, cf); E.setScene(sc);
     E.camSet({ x: 160, y: 120, z: 1, focus: 1 });
     fadeTo(0, 2500); titel('Coco Sintel & Haute Pieture'); SND.fx('ozosnel_hoeven_dak', .35);
-    E.tween(sl, { x: 330 }, 9000, 'out');
+    E.tween(sl, { x: E.img.bg_lucht && /foto_/.test(E.img.bg_lucht._src) ? 170 : 330 }, 9000, 'out');
     await ws(3500);
     E.camTo({ z: 1.6 }, 2500);
     await lines(TXT.s1);
@@ -296,69 +374,69 @@
     SND.fx('fx_overgang_whoosh', .5); await ws(1800); await fadeTo(1, 700);
 
     // 2. Langs de studio's
-    E.clear(); sc = sceneStudios(); ({ sl, co, pi } = paardActors(-70, E.img.bg_studios ? 150 : 190, 88)); cf.on = true; cf.dx = 30;
+    E.clear(); sc = sceneStudios(); ({ sl, co, pi } = paardActors(-70, E.img.bg_studios ? 100 : 190, 88)); cf.on = true; cf.dx = 70; cf.dy = 30;
     sc.tick = followSlee(sl, co, pi, cf); E.setScene(sc); E.camSet({ x: 100, y: 110, z: 1.25, focus: 1 });
-    E.tween(sl, { x: 360 }, 8000, 'out'); fadeTo(0, 900);
+    E.tween(sl, { x: 105 }, 8000, 'out'); fadeTo(0, 900);
     await ws(1600);
     E.flash = .3; E.tween(E, { flash: 0 }, 900); SND.ting(2093);
-    E.camTo({ z: 1.65 }, 2000);
+    E.camTo({ z: 1.4 }, 2000);
     await say(...TXT.s2[0]); await say(...TXT.s2[1]);
     E.flash = .22; E.tween(E, { flash: 0 }, 700);
     await say(...TXT.s2[2]); await say(...TXT.s2[3]);
     E.tween(sl, { x: 900 }, 3500, 'in'); SND.fx('fx_overgang_whoosh', .5); await ws(1600); await fadeTo(1, 700);
 
     // 3. Over het dorp
-    E.clear(); sc = sceneDorp(); ({ sl, co, pi } = paardActors(-70, 135, 88)); cf.dx = 30; cf.dy = 10;
+    E.clear(); sc = sceneDorp(); ({ sl, co, pi } = paardActors(-70, 112, 88)); cf.dx = 60; cf.dy = 45;
     sc.tick = followSlee(sl, co, pi, cf); E.setScene(sc); E.camSet({ x: 120, y: 120, z: 1.2, focus: 1 });
-    E.tween(sl, { x: 420 }, 9000, 'out'); fadeTo(0, 900);
+    E.tween(sl, { x: 175 }, 9000, 'out'); fadeTo(0, 900);
     await ws(2500);
     await say(...TXT.s3[0]);
     SND.ting(1760); sl.sq = .06; E.tween(sl, { sq: 0 }, 400); await say(...TXT.s3[1]);
     for (const l of TXT.s3.slice(2)) await say(...l);
     E.tween(sl, { x: 1000, y: 180 }, 3500, 'in'); SND.fx('fx_overgang_whoosh', .5); await ws(1700); await fadeTo(1, 700);
 
-    // 4. De Gozewijnstraat: Ozosnel landt, het duo springt eraf en loopt naar de stoep
-    E.clear(); sc = sceneHuis(); familieInRaam(); FAM.next = E.t + 9;
-    ({ sl, co, pi } = paardActors(-110, 40, 112)); cf.on = false;
+    // 4. De Gozewijnstraat: Ozosnel daalt, landt, draaft uit, staat stil; het duo stapt af en loopt naar de stoep
+    E.clear(); sc = sceneHuis(); familieInRaam();
+    ({ sl, co, pi } = paardActors(-140, 20, SZ.rijden)); cf.on = false;
     sc.tick = combi(followSlee(sl, co, pi, cf), famTick); E.setScene(sc); E.camSet({ x: 240, y: 135, z: 1, focus: .95 });
     fadeTo(0, 1200);
     const st = STAAN(), stoepY = st.co[1];
     SND.fx('ozosnel_hoeven_dak', .55);
-    await wn(E.tween(sl, { x: 78, y: stoepY + 1 }, 3600, 'out'));
-    sl.x = 78; sl.y = stoepY + 1;
-    SND.fx('ozosnel_hoeven_straat', .6); E.shake(250); SND.fx('ozosnel_snuiven', .6);
-    afstijgen(sl, co, pi);
+    await wn(E.tween(sl, { x: 30, y: stoepY + 2 }, 3200, 'out'));
+    sl.y = stoepY + 2; E.shake(200); SND.fx('ozosnel_hoeven_straat', .6);
+    if (E.has('rijden_stap')) { sl.img = 'rijden_stap'; sl.bob = 0; await wn(E.tween(sl, { x: 82 }, 1800, 'out')); sl.x = 82; }
+    sl.img = E.has('rijden_stil') ? 'rijden_stil' : sl.img; sl.bob = 0;
     await ws(500);
-    walkTo(co, st.co, 2300); await ws(250); walkTo(pi, st.pi, 2500);
-    E.camTo(camDuo(1.8), 2600);
-    await ws(2600); co.flip = false; pi.flip = true;
-    await say(...TXT.s4[0]); pi.flip = false;
-    await say(...TXT.s4[1]); const uk = pose(pi, 'pieture_klap'); await say(...TXT.s4[2]); uk(); await say(...TXT.s4[3]);
+    afstijgen(sl, co, pi); sl.x = 70;
+    await ws(400);
+    walkTo(co, st.co, 2400); await ws(300); walkTo(pi, st.pi, 2600);
+    E.camTo(camDuo(1.2), 2600);
+    await ws(2700); co.flip = false; pi.flip = false;
+    await say(...TXT.s4[0]); const uk = pose(pi, 'pieture_klap'); await say(...TXT.s4[1]); uk(); await say(...TXT.s4[2]);
 
     // 5. Oma
     co.img = 'coco_boek'; SND.fx('fx_klop_klop', 0); await say(...TXT.s5a[0]);
-    for (const l of TXT.s5a.slice(1)) await say(...l);
     co.img = 'coco';
-    // oma achter het raam, armen over elkaar
+    for (const l of TXT.s5a.slice(1)) await say(...l);
+    // oma in haar stoel, armen over elkaar
     FAM.on = false;
     const rb = huisRect(...HP.raamBeneden);
-    const vera = E.get('vera'), r2 = E.get('raam2'); vera.img = 'vera_boos'; E.tween(vera, { x: rb[0] + rb[2] * .5, h: rb[3] * 1.4 }, 400);
-    if (r2) E.tween(r2, { alpha: 0 }, 300);
-    E.camTo({ x: rb[0] + rb[2] / 2, y: rb[1] + rb[3] / 2, z: 3.4, focus: .9 }, 900, 'out'); SND.fx('fx_code_fout', .35);
-    await ws(2600);
-    E.camTo(camDuo(2), 500, 'out'); E.shake(200); co.flip = true;
-    await say(...TXT.s5b[0]); co.flip = false; const us = pose(co, 'coco_schrik');
+    const vera = E.get('vera'); vera.img = 'vera_boos'; vera.flip = false;
+    E.camTo({ x: vera.x + 8, y: rb[1] + rb[3] * .45, z: 3.6, focus: .9 }, 900, 'out'); SND.fx('fx_code_fout', .35);
+    await ws(2400);
+    E.camTo(camDuo(1.2), 500, 'out'); co.flip = true;
+    await say(...TXT.s5b[0]); co.flip = false;
     vera.img = E.has('vera_plaag') ? 'vera_plaag' : 'vera';
-    E.camTo({ x: rb[0] + rb[2] / 2, y: rb[1] + rb[3] / 2, z: 3.4, focus: .9 }, 500, 'out'); await ws(1800);
-    us(); E.tween(vera, { x: rb[0] + rb[2] * .3, h: rb[3] * 1.05 }, 600); vera.img = 'vera'; if (r2) E.tween(r2, { alpha: 1 }, 600);
-    FAM.on = true; FAM.next = E.t + 3;
+    E.camTo({ x: vera.x + 8, y: rb[1] + rb[3] * .45, z: 3.6, focus: .9 }, 500, 'out'); await ws(1900);
+    const us = pose(co, 'coco_schrik'); E.camTo(camDuo(1.2), 600); await ws(900); us();
+    vera.img = 'vera'; FAM.on = true; FAM.next = E.t + 2;
 
     // 6. Jopie
     const zr = huisRect(...HP.zolderRaam);
     SND.musicVolume(.35, 2000);
     await wn(E.camTo({ x: zr[0] + zr[2] / 2, y: zr[1] + zr[3] / 2 + 4, z: 3.2, focus: .9 }, 5000));
     await say(...TXT.s6[0]); await say(...TXT.s6[1]);
-    await wn(E.camTo({ x: 300, y: 165, z: 1.5, focus: .9 }, 2600));
+    await wn(E.camTo(camDuo(1.2), 2600));
     await say(...TXT.s6[2]);
     pi.img = 'pieture_blij'; await say(...TXT.s6[3]); pi.img = 'pieture';
     const macho = E.get('macho'); E.camTo({ x: macho.x, y: macho.y - 12, z: 3, focus: .9 }, 700, 'out'); await ws(800);
@@ -377,8 +455,8 @@
   function decorPuzzel() {
     E.clear(); const sc = sceneHuis(); familieInRaam(); E.setScene(sc);
     const st = STAAN();
-    E.actor('paard', { img: E.has('paard_staand') ? 'paard_staand' : 'paard', x: 78, y: st.co[1] + 1, h: 74, p: 1, z: 10, shadow: false, hideMissing: true });
-    E.actor('coco', { x: st.co[0], y: st.co[1], h: 80, z: 11 }); E.actor('pieture', { x: st.pi[0], y: st.pi[1], h: 66, z: 11 });
+    E.actor('paard', { img: E.has('paard_staand') ? 'paard_staand' : 'paard', x: 70, y: st.co[1] + 2, h: SZ.paard, p: 1, z: 10, shadow: false, hideMissing: true, idleLoop: true });
+    E.actor('coco', { x: st.co[0], y: st.co[1], h: SZ.coco, z: 11 }); E.actor('pieture', { x: st.pi[0], y: st.pi[1], h: SZ.pieture, z: 11 });
     E.camSet({ x: 240, y: 135, z: 1, focus: 1 }); E.letterbox = 1; E.fade = 0;
   }
 
@@ -402,7 +480,7 @@
   // en Coco en Pieture doen op de achtergrond hun ding: kletsen, poseren, Macho achterna.
   async function puzzel() {
     phase = 'code';
-    E.letterbox = 0; E.camTo({ x: 300, y: 160, z: 1.32, focus: 1 }, 2200);
+    E.letterbox = 0; E.camTo(Object.assign(camDuo(1.12), { x: 280 }), 2200);
     SND.music('muziek_C_puzzel_loop', .4, 3000);
     show('#code'); const inp = $('#inp'); inp.value = '';
     phone('code', { hint: 'DD MM JJJJ', lengte: 8 });
@@ -560,7 +638,8 @@
     await opstijgen(sl, co, pi);
     E.scene.tick = t => { followSlee(sl, co, pi, { on: false })(); famTick(t); };
     SND.fx('ozosnel_snuiven', .6); await sleep(500); SND.fx('ozosnel_hoeven_straat', .6);
-    sl.bob = 1.2; await E.tween(sl, { x: 640, y: -80 }, 4200, 'in');
+    if (E.has('rijden_stap')) { sl.img = 'rijden_stap'; await E.tween(sl, { x: sl.x + 60 }, 1600, 'in'); }
+    sl.img = 'rijden'; sl.bob = 1.2; SND.fx('ozosnel_hoeven_dak', .5); await E.tween(sl, { x: 680, y: -90 }, 3600, 'in');
     if (E.img.bg_bakboord) { // de voorraadkast op de Bakboord
       await E.tween(E, { fade: 1 }, 700);
       E.clear(); D.lights = [{ x: 245, y: 125, r: 60, c: '255,200,120', layer: 'b' }, { x: 460, y: 120, r: 80, c: '255,180,90', layer: 'b' }];
@@ -598,7 +677,7 @@
     try { await slot(); } catch (e) { if (e !== 'SKIP') console.error(e); }
   }
   function decorPuzzelIfNeeded() {
-    if (!E.get('coco') || E.get('coco').inSlee || !E.get('raam2')) decorPuzzel();
+    if (!E.get('coco') || E.get('coco').inSlee || !E.get('storm')) decorPuzzel();
     const co = E.get('coco'); if (co) { co.img = 'coco'; co.flip = false; co.alpha = 1; } const pi = E.get('pieture'); if (pi) { pi.img = 'pieture'; pi.alpha = 1; }
     E.fade = 0;
   }
@@ -648,40 +727,45 @@
   // de grap: het haardvuur hapert, BOE! Coco en Pieture springen in beeld, en Coco duwt het vuur opzij
   const srcV = im => im ? im._src + (window.BUILD ? '?v=' + BUILD : '') : '';
   // een (strip-)plaatje als groot sprite-element op de kaap-laag; speelt de frames af
-  function sprite(el, key) {
+  function sprite(el, key, onFrame) {
     clearInterval(el._t); const im = E.img[key]; if (!im) { el.style.backgroundImage = 'none'; return; }
     const n = E.info(key).frames || 1, fw = im.width / n, fps = E.info(key).fps || 8;
     el.style.backgroundImage = `url("${srcV(im)}")`; el.style.backgroundSize = `${n * 100}% 100%`; el.style.aspectRatio = `${fw} / ${im.height}`;
     let f = 0; const set = () => { el.style.backgroundPosition = n > 1 ? `${(f % n) / (n - 1) * 100}% 0` : '0 0'; };
-    set(); if (n > 1) el._t = setInterval(() => { f++; if (E.info(key).eenmalig && f >= n) { f = n - 1; clearInterval(el._t); } set(); }, 1000 / fps);
+    set(); if (n > 1) el._t = setInterval(() => { f++; if (E.info(key).eenmalig && f >= n) { f = n - 1; clearInterval(el._t); } set(); if (onFrame) onFrame(f % n); }, 1000 / fps);
   }
+  // Opening: het haardvuur hapert, en dan staan Coco en Pieture vlak voor de camera. Ze snappen het ding niet,
+  // Coco tikt op de lens, het REC-lampje gaat aan, en dan begint "hun filmpje".
   async function kaap() {
     const yt = $('#yt'), vu = $('#vuur'); const bron = !yt.classList.contains('hidden') ? yt : vu;
-    const kc = $('#kaapCoco'), kp = $('#kaapPiet');
-    sprite(kc, E.has('coco_duw') ? 'coco_duw' : 'coco'); sprite(kp, E.has('pieture_vogue') ? 'pieture_vogue' : 'pieture_blij');
-    show('#kaap'); bron.classList.add('glitch'); $('#ruis').classList.add('aan'); SND.ruis(.9);
-    try { ytPlayer && ytPlayer.setVolume(25); } catch (e) {}
-    await sleep(900);
-    // BOE!
+    const kc = $('#kaapCoco'), kp = $('#kaapPiet'), ui = $('#camui');
+    bron.classList.add('glitch'); $('#ruis').classList.add('aan'); show('#kaap'); $('#kaap').classList.add('doorzicht'); SND.ruis(1.1);
+    try { ytPlayer && ytPlayer.setVolume(20); } catch (e) {}
+    await sleep(1100);
     try { ytPlayer && ytPlayer.pauseVideo(); } catch (e) {}
-    $('#ruis').classList.remove('aan'); bron.classList.remove('glitch');
-    kc.className = 'scare'; $('#flits').classList.remove('aan'); void $('#flits').offsetWidth; $('#flits').classList.add('aan');
-    $('#tv').classList.remove('schok'); void $('#tv').offsetWidth; $('#tv').classList.add('schok'); SND.boe(); tril(400);
-    await sleep(650);
-    kp.className = 'scare'; SND.boe(.6); $('#tv').classList.remove('schok'); void $('#tv').offsetWidth; $('#tv').classList.add('schok');
+    bron.classList.remove('glitch'); $('#ruis').classList.remove('aan'); $('#kaap').classList.remove('doorzicht'); $('#kaap').classList.add('lens');
+    show('#camui'); ui.classList.remove('rec'); $('#camStat').textContent = 'STANDBY';
+    const tik = () => { $('#tv').classList.remove('tik'); void $('#tv').offsetWidth; $('#tv').classList.add('tik'); SND.tik(); };
+    const coKey = E.has('coco_tik') ? 'coco_tik' : 'coco';
+    kc.className = 'close'; sprite(kc, coKey, f => { if (f === 3 || f === 5) tik(); });
+    $('#flits').classList.remove('aan'); void $('#flits').offsetWidth; $('#flits').classList.add('aan'); tik(); tril(200);
     await sleep(900);
-    sprite(kc, E.has('coco_lach') ? 'coco_lach' : 'coco'); sprite(kp, E.has('pieture_juich_anim') ? 'pieture_blij_anim' : 'pieture_blij');
-    try { await say(...TXT.boe[0]); } catch (e) {}
-    // terug naar normaal formaat: Coco duwt het haardvuur opzij
-    kc.style.transition = 'none'; kc.className = ''; kp.className = ''; sprite(kc, E.has('coco_duw') ? 'coco_duw' : 'coco');
-    void kc.offsetWidth; kc.style.transition = ''; kc.classList.add('in');
-    bron.style.transition = 'transform 1.3s cubic-bezier(.5,0,.3,1)'; bron.style.transform = 'translateX(-34%) rotate(-2deg)';
-    try { await say(...TXT.boe[1]); } catch (e) {}
-    try { await say(...TXT.kaap[0]); sprite(kp, E.has('pieture_oogrol') ? 'pieture_oogrol' : 'pieture_blij'); kp.classList.add('in'); SND.ting(2093); await say(...TXT.kaap[1]); await say(...TXT.kaap[2]); } catch (e) {}
-    bron.style.transform = 'translateX(-115%) rotate(-7deg)'; kc.classList.add('weg'); kp.classList.add('weg');
-    try { ytPlayer && ytPlayer.setVolume(0); } catch (e) {} VUUR.fadeOut(800);
-    await sleep(1400);
-    hide('#yt'); hide('#vuur'); hide('#kaap'); try { ytPlayer && ytPlayer.destroy(); } catch (e) {} ytPlayer = null;
+    try {
+      await say(...TXT.lens[0]);
+      kp.className = 'close'; sprite(kp, E.has('pieture_tik') ? 'pieture_tik' : 'pieture'); void kp.offsetWidth; kp.classList.add('in'); SND.fx('fx_overgang_whoosh', .35);
+      await say(...TXT.lens[1]);
+      await say(...TXT.lens[2]);
+      ui.classList.add('rec'); $('#camStat').textContent = 'REC'; { const t0 = Date.now(); clearInterval(ui._t); ui._t = setInterval(() => { const sc = (Date.now() - t0) / 1000 | 0; $('#camTc').textContent = `00:${String(sc / 60 | 0).padStart(2, '0')}:${String(sc % 60).padStart(2, '0')}`; }, 250); } SND.ting(2093);
+      await say(...TXT.lens[3]);
+      await say(...TXT.lens[4]);
+      await say(...TXT.lens[5]);
+    } catch (e) {}
+    // en... actie: klap naar het filmpje
+    SND.fx('fx_overgang_whoosh', .6); $('#flits').classList.remove('aan'); void $('#flits').offsetWidth; $('#flits').classList.add('aan');
+    clearInterval(kc._t); clearInterval(kp._t);
+    try { ytPlayer && ytPlayer.setVolume(0); } catch (e) {} VUUR.fadeOut(300);
+    hide('#yt'); hide('#vuur'); hide('#kaap'); hide('#camui'); clearInterval(ui._t); $('#kaap').classList.remove('lens'); kc.className = ''; kp.className = '';
+    try { ytPlayer && ytPlayer.destroy(); } catch (e) {} ytPlayer = null;
   }
   async function begin() {
     if (begun) return; begun = true; beganAt = Date.now(); SND.init(); keepAwake();
@@ -689,7 +773,7 @@
     if (!wasVuur) fullscreen();
     phone('tekst', { tekst: 'Kijk naar de tv! 📺' });
     E.fade = 1; E.letterbox = 1;
-    if (wasVuur) await kaap();
+    await kaap();
     document.body.style.cursor = 'none';
     run();
   }

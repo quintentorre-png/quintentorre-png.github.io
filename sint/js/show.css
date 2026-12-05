@@ -24,6 +24,8 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 #dlg .name{position:absolute;top:-2.55em;left:-1.2em;height:2.2em;display:flex;align-items:center;padding:0 1.1em 0 2.2em;
   border-style:solid;border-width:0 .7em 0 1.3em;border-image:url(../art/ui/naamplaatje.png) 0 12 0 22 fill / 0 .7em 0 1.3em / 0 stretch;image-rendering:pixelated;
   font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:.74em;letter-spacing:.09em;color:#ffe9a8;text-shadow:0 .1em 0 #3a0508,0 0 .6em rgba(255,190,90,.5);white-space:nowrap}
+#dlg.coco{border-image-source:url(../art/ui/dlg_rand_rood.png)}
+#dlg.pieture{border-image-source:url(../art/ui/dlg_rand_paars.png)}
 #dlg.pieture .name{filter:hue-rotate(255deg) saturate(.9)}
 #dlg.pieture .name .nm{filter:hue-rotate(-255deg)}
 #dlg .txt{min-height:2.64em}
@@ -146,3 +148,25 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 @keyframes flits{from{opacity:.9}}
 
 #kaapCoco,#kaapPiet{background-repeat:no-repeat;image-rendering:pixelated;aspect-ratio:1}
+
+/* opening: vlak voor de camera */
+#kaap.doorzicht{background:transparent}
+#kaap.lens{background:radial-gradient(circle at 20% 30%,rgba(255,190,110,.35) 0 3%,transparent 9%),radial-gradient(circle at 78% 22%,rgba(255,210,140,.3) 0 4%,transparent 10%),radial-gradient(circle at 60% 70%,rgba(160,120,255,.22) 0 5%,transparent 12%),radial-gradient(ellipse at 50% 45%,#3a2440,#0a0710 75%)}
+#kaap.lens::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.65) 100%);pointer-events:none}
+#kaapCoco.close{right:auto;left:4%;bottom:-6%;height:122%;transform:none;transition:none;filter:none}
+#kaapPiet.close{left:auto;right:-70%;bottom:-4%;height:96%;transition:right .7s cubic-bezier(.3,1.3,.5,1)}
+#kaapPiet.close.in{right:-4%}
+#tv.tik{animation:tik .16s ease-out}
+@keyframes tik{30%{transform:scale(1.025) translate(.4%,.3%)}}
+#camui{position:absolute;inset:0;z-index:34;pointer-events:none;font:700 1.1em/1 ui-monospace,Menlo,Consolas,monospace;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
+#camui .hk{position:absolute;width:6%;height:9%;border:.22em solid rgba(255,255,255,.85)}
+#camui .lb{left:3%;top:4%;border-right:0;border-bottom:0}#camui .rb{right:3%;top:4%;border-left:0;border-bottom:0}
+#camui .lo{left:3%;bottom:4%;border-right:0;border-top:0}#camui .ro{right:3%;bottom:4%;border-left:0;border-top:0}
+#camui .rec{position:absolute;left:5.5%;top:7%;color:#ddd}
+#camui .rec b{color:#777}
+#camui.rec .rec b{color:#ff2b2b;animation:blink 1s steps(1) infinite}
+#camui.rec .rec{color:#fff}
+#camui .bat{position:absolute;right:5.5%;top:7%;letter-spacing:-.1em}
+#camui .tc{position:absolute;right:5.5%;bottom:7%;opacity:.9}
+#camui ~ #dlg{}
+@keyframes blink{50%{opacity:0}}
