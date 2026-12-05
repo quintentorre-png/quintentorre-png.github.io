@@ -100,9 +100,11 @@ function ctrlMsg(m) {
   Ctrl.connected = true;
 }
 // Shift+C (of 'naaigame-skip' van de show): automatisch winnen, alle drie kledingstukken af met 3 sterren, dan de modeshow
+let KLAAR_GELADEN = false, SKIP_WACHT = false, GEWONNEN = false;
 function autoWin() {
-  const g = window.__game; if (!g) return done();
+  const g = window.__game; if (!g || !KLAAR_GELADEN) { SKIP_WACHT = true; return; }   // nog aan het laden: zodra het kan
   if (g.scene.isActive('Show')) return done();
+  GEWONNEN = true;
   OUTFIT = [0, 1, 2].map(i => Object.assign(newGarment(i), { acc: .96, score: 4200 + i * 900, fails: 0, stars: 3, stats: { p: 300, g: 20, b: 0, hop: 8, au: 0, bling: 10 } }));
   g.scene.getScenes(true).forEach(sc => sc.scene.stop());
   motor(0); g.scene.start('Show');
@@ -672,7 +674,8 @@ class Boot extends Phaser.Scene {
     let left = keys.length + 1;
     const next = () => {
       if (--left > 0) return;
-      makeTextures(this);
+      makeTextures(this); KLAAR_GELADEN = true;
+      if (SKIP_WACHT) { audioInit(); SKIP_WACHT = false; autoWin(); return; }
       // testmodus: ?demo=show of ?demo=result springt direct naar het einde
       const m = location.search.match(/demo=(\w+)/);
       if (m) {
@@ -707,6 +710,7 @@ class Boot extends Phaser.Scene {
 class Intro extends Phaser.Scene {
   constructor() { super('Intro'); }
   create() {
+    if (GEWONNEN) { this.scene.stop(); return; }   // Shift+C: alleen nog de modeshow
     makeTextures(this); audioInit(); OUTFIT = []; muziek(.8);
     this.cameras.main.setBackgroundColor('#07091a');
     hd2d(this, { tilt: .6 });
@@ -741,6 +745,7 @@ class Sew extends Phaser.Scene {
   constructor() { super('Sew'); }
   init(d) { this.li = d.level; this.LV = CONFIG.levels[this.li]; this.fromIntro = d.fromIntro; }
   create() {
+    if (GEWONNEN) { this.scene.stop(); return; }   // Shift+C: alleen nog de modeshow
     makeTextures(this); audioInit(); muziek(1);
     this.cameras.main.setBackgroundColor('#2a1a12');
     const LV = this.LV, nS = LV.stoffen.length;
@@ -1104,6 +1109,7 @@ class Result extends Phaser.Scene {
   constructor() { super('Result'); }
   init(d) { motor(0); this.li = d.level; this.gone = false; this.armed = false; }
   create() {
+    if (GEWONNEN) { this.scene.stop(); return; }   // Shift+C: alleen nog de modeshow
     const gm = OUTFIT[this.li], LV = CONFIG.levels[this.li], last = this.li === CONFIG.levels.length - 1;
     const stars = gm.acc > .85 && gm.fails === 0 ? 3 : gm.acc > .65 ? 2 : 1; gm.stars = stars;
     muziek(.7);

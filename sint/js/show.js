@@ -668,8 +668,9 @@
       await E.camTo({ x: 292, y: 158, z: 2.6 }, 3200, 'io');
       await E.tween(E, { fade: 1 }, 500); E.snowAmt = 1; E.bokehAmt = 1;
     }
-    if (skipNu) { puzzelExtra = null; E.fade = 0; return; }
     const f = document.createElement('iframe'); f.src = 'naaigame.html'; f.allow = 'autoplay'; $('#gameWrap').innerHTML = ''; $('#gameWrap').appendChild(f); show('#gameWrap');
+    // Shift+C al tijdens de overgang? Dan wint de game zichzelf zodra hij geladen is, en zie je toch de modeshow
+    if (skipNu) f.addEventListener('load', () => { try { f.contentWindow.postMessage({ type: 'naaigame-skip' }, '*'); } catch (e) {} });
     phone('naai', { fase: 'wacht', tekst: 'Kijk naar het scherm 📺' });   // kantelscherm pas als de game 'speel' doorgeeft
     await new Promise(res => {
       const on = e => {
