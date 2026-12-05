@@ -179,7 +179,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 // één tik = volledig scherm + (als het grote scherm op 'Start' wacht) meteen de show starten
 let wantStart = 0;
 function startTap() {
-  $('#start').style.display = 'none'; keepAwake(); buzz(30);
+  $('#start').style.display = 'none'; keepAwake(); buzz(30); vraagBeweging();
   try { const d = document.documentElement, fs = d.requestFullscreen || d.webkitRequestFullscreen; if (fs) { const r = fs.call(d); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
   if (curMode === 'keuze' && keuzeN === 1) send('knop', { i: 0 }); else wantStart = Date.now();
 }
@@ -193,6 +193,7 @@ function setMode(mode, d) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.body.className = mode;
   $('#tiltbox').style.display = mode === 'naai' ? 'flex' : 'none';
+  if (mode === 'naai' && curMode !== 'naai' && !tiltUit) setTilt(true);   // standaard: sturen door te kantelen
   if (mode !== 'naai' && curMode === 'naai') { setSteer(0, true); setVoet(false, true); }
   curMode = mode;
   if (mode === 'code') { code = ''; codeLen = d.lengte || 8; $('#hint').textContent = d.hint || 'Typ de code'; drawCode(); }
@@ -242,7 +243,10 @@ const voetIds = new Set();
 bindHold($('#voet'), id => { voetIds.add(id); setVoet(true); }, id => { voetIds.delete(id); if (!voetIds.size) setVoet(false); });
 
 // ---------- naaien: kantelen (zwaartekracht in schermrichting) ----------
-let tilt = false, cal = 0, rawTilt = 0;
+let tilt = false, cal = 0, rawTilt = 0, smTilt = 0, tiltUit = false;
+let bewegingOK = !(window.DeviceMotionEvent && DeviceMotionEvent.requestPermission);
+// iPhone: toestemming voor de bewegingssensor mag alleen binnen een tik gevraagd worden
+async function vraagBeweging() { if (bewegingOK) return true; try { bewegingOK = (await DeviceMotionEvent.requestPermission()) === 'granted'; } catch (e) {} return bewegingOK; }
 function onMotion(e) {
   const a = e.accelerationIncludingGravity; if (!a || a.x === null) return;
   const s = a.z >= 0 ? -1 : 1;                       // Android en iOS hebben tegengestelde tekens
@@ -250,25 +254,29 @@ function onMotion(e) {
   const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
   let sx = ang === 90 ? -dy : ang === 270 || ang === -90 ? dy : ang === 180 ? -dx : dx;
   rawTilt = Math.asin(Math.max(-1, Math.min(1, sx / 9.81))) * 180 / Math.PI;   // graden
+  smTilt += (rawTilt - smTilt) * .3;                  // rustiger: kleine trillingen eruit
   if (!tilt) return;
-  let d = rawTilt - cal; d = Math.abs(d) < 3 ? 0 : d - Math.sign(d) * 3;
-  steerTilt = Math.max(-1, Math.min(1, d / 22));
+  let d = smTilt - cal; d = Math.abs(d) < 4 ? 0 : d - Math.sign(d) * 4;
+  const x = Math.max(-1, Math.min(1, d / 26));
+  steerTilt = Math.sign(x) * Math.pow(Math.abs(x), 1.25);   // fijn rond het midden, vol bij flink kantelen
   $('#mi').style.left = `calc(${50 + steerTilt * 48}% - 3px)`;
   setSteer(steerTilt);
 }
-$('#tiltBtn').onclick = async () => {
-  if (!tilt && window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) {
-    try { if (await DeviceMotionEvent.requestPermission() !== 'granted') { toast('Geen toestemming voor kantelen'); return; } } catch (e) { toast('Kantelen werkt hier niet'); return; }
-  }
-  tilt = !tilt;
-  if (tilt) setTimeout(() => cal = rawTilt, 300);
+function setTilt(on) {
+  if (on && !bewegingOK) { $('#tiltBtn').textContent = 'Kantelen: tik hier'; return; }
+  tilt = on;
+  if (tilt) setTimeout(() => cal = smTilt, 350);
   else { setSteer(0); }
   $('#tiltBtn').textContent = 'Kantelen: ' + (tilt ? 'aan' : 'uit');
   $('#calBtn').style.display = tilt ? 'block' : 'none';
   $('#v-naai').classList.toggle('kantel', tilt);
   $('#voet').querySelector('small').textContent = tilt ? 'kantel om te sturen' : 'over spelden & knopen';
+}
+$('#tiltBtn').onclick = async () => {
+  if (!tilt && !(await vraagBeweging())) { toast('Kantelen werkt hier niet, gebruik de pijltjes'); setTilt(false); return; }
+  tiltUit = tilt; setTilt(!tilt);
 };
-$('#calBtn').onclick = () => { cal = rawTilt; toast('Zo is recht!'); };
+$('#calBtn').onclick = () => { cal = smTilt; toast('Zo is recht!'); };
 window.addEventListener('devicemotion', onMotion);
 }
 </script>

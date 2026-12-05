@@ -57,7 +57,7 @@ const CONFIG = {
   level1ObstakelsVanaf: .5,
   uitleg: { kop: 'Pas op!', tekst: 'Spring over spelden en knopen\n(middelste knop: SPRING)\n\nPak mijters voor bonuspunten:\ndaar naai je gewoon overheen!' },
   // reaction corner in de kamer aan de Bakboordstraat 10
-  hoek: { jopie: { x: 210, y: 96 }, vera: { x: 420, y: 262, schaal: 1 } },  // jopie = linksboven van de naaihoek (150x176)  // posities in de kamer-art (480x270)
+  hoek: { jopie: { x: 92, y: 98 }, vera: { x: 290, y: 238, schaal: .8 } },  // jopie = linksboven van het gebakken stuk tafel (124x108)  // posities in de kamer-art (480x270)
   // Oma Vera (Ada). *woorden tussen sterretjes* worden schuin gedrukt
   oma: {
     start: 'Nou, start jij maar, Joop. Ik wacht wel en val *heus niet* in slaap hoor.',
@@ -77,7 +77,7 @@ const CONFIG = {
 
 const W = 960, H = 540, PW = 320, NX = 640, NY = 300;   // paneel links (PW breed), naald in het midden van het naaivlak
 const STEP = 4, STITCH = 12, CH = 512;
-const VMIN = 120, VSTART = 170, VMAX = 430, ZP = 11, ZG = 28;
+const VMIN = 120, VSTART = 170, VMAX = 430, ZP = 13, ZG = 34;
 // race/drift-besturing: draaien bouwt vaart op, de stof glijdt door in de bocht
 const TACC = 8.5, TDAMP = 3.2, GRIP_LO = 10, GRIP_HI = 4, SPRONG = .6;
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
@@ -596,10 +596,10 @@ function buildCorner(scene, x, y, width) {
   if (HD) {
     const C = CONFIG.hoek, s = width / 480;
     const bg = scene.add.image(0, 0, 'kamer_hd').setOrigin(0).setScale(s);
-    const NH = scene.textures.exists('jopie_naaihoek_hd'), JK = NH ? 'jopie_naaihoek_hd' : 'jopie_naai_hd';
+    const NH = scene.textures.exists('jopie_atelier_hd'), JK = NH ? 'jopie_atelier_hd' : 'jopie_naai_hd';
     const jop = scene.add.sprite(C.jopie.x * s, C.jopie.y * s, JK, 0).setOrigin(0).setScale(s);
     // warm lampje boven de machine
-    const gl = scene.add.image((C.jopie.x + 38) * s, (C.jopie.y + 62) * s, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(.7 * s).setAlpha(.45);
+    const gl = scene.add.image((C.jopie.x + 46) * s, (C.jopie.y + 66) * s, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(.5 * s).setAlpha(.22);
     const vera = scene.add.sprite(C.vera.x * s, C.vera.y * s, 'vera_idle_hd').setOrigin(62 / 128, 123 / 128).setScale(s * C.vera.schaal);
     c.add([bg, jop, gl, vera]);
     if (!scene.anims.exists('hd_naai')) {
@@ -615,7 +615,7 @@ function buildCorner(scene, x, y, width) {
       if (mood === 'juich' || mood === 'schrik') vera.play('hd_' + mood); else { vera.stop(); vera.setTexture('vera_idle_hd'); }
       back = scene.time.delayedCall(mood === 'schrik' ? 1500 : 1700, () => { vera.stop(); vera.setTexture('vera_idle_hd'); });
     };
-    return { c, jop, vera, setMood, h: 270 * s, mond: { x: x + (C.vera.x - 2) * s, y: y + (C.vera.y - 92) * s }, focus: { x: x + (C.jopie.x + 76) * s, y: y + (C.jopie.y + 96) * s },
+    return { c, jop, vera, setMood, h: 270 * s, mond: { x: x + (C.vera.x - 2 * C.vera.schaal) * s, y: y + (C.vera.y - 92 * C.vera.schaal) * s }, focus: { x: x + (C.jopie.x + 44) * s, y: y + (C.jopie.y + 75) * s },
       sewing(on) { const a = jop.anims; if (on) { if (a.isPaused) a.resume(); else if (!a.isPlaying) jop.play('hd_naai'); } else if (a.isPlaying) a.pause(); } };
   }
   // reserve-pixelart
@@ -797,7 +797,7 @@ class Sew extends Phaser.Scene {
       this.tweens.add({ targets: c, scale: 1, duration: 1000, ease: 'Cubic.easeInOut', onComplete: () => c.setDepth(10) });
       this.tweens.add({ targets: cover, alpha: 0, duration: 900, delay: 250, onComplete: () => cover.destroy() });
     });
-    this.time.delayedCall(6500, () => { this.pause = 1.2; this.say('Stuur de stof langs de lijn!', '#ffffff', 1200); this.tHint.setText('Telefoon: ◀ ▶ = stof draaien'); this.time.delayedCall(4500, () => { if (!this.tut.stuur) this.tHint.setText(''); }); });
+    this.time.delayedCall(6500, () => this.showStuurUitleg());
     // even later dommelt Ada toch in
     this.time.delayedCall(30000, () => { if (!this.done) this.oma.say(CONFIG.oma.slaap, 1, 'schrik'); });
   }
@@ -848,6 +848,41 @@ class Sew extends Phaser.Scene {
     this.tweens.killTweensOf(this.tMsg);
     this.tweens.add({ targets: this.tMsg, alpha: 0, scale: 1, delay: hold, duration: 450 });
   }
+  // uitleg vóór het naaien: kantelen = stof draaien; "Snappie?" -> SPRING = ja, dan pas starten
+  showStuurUitleg() {
+    this.popup = true; this.pause = 0; motor(0);
+    const g = this.add.container(NX, H / 2).setDepth(95);
+    const bg = this.add.image(0, 0, panelTex(this, 440, 330, .96)).setOrigin(.5);
+    const kop = this.add.text(0, -138, 'Zo naai je', { fontFamily: FONT_T, fontSize: 30, fontStyle: 'bold', color: '#ffd75e', stroke: '#0d1530', strokeThickness: 5 }).setOrigin(.5);
+    // telefoontje dat heen en weer kantelt, met de stof die meedraait
+    const tel = this.add.container(-110, -42);
+    const tg = this.add.graphics();
+    tg.fillStyle(0x0d1530).fillRoundedRect(-24, -44, 48, 88, 9); tg.lineStyle(3, 0xd9b45a).strokeRoundedRect(-24, -44, 48, 88, 9);
+    tg.fillStyle(0x223060).fillRoundedRect(-18, -36, 36, 66, 4);
+    tg.fillStyle(0x3ddc97).fillRoundedRect(-14, 6, 28, 16, 4);
+    tel.add([tg, this.add.text(0, 14, 'SPRING', { fontFamily: FONT, fontSize: 8, color: '#0d1530' }).setOrigin(.5)]);
+    const pijlL = this.add.text(-160, -50, '↶', { fontFamily: FONT, fontSize: 30, color: '#9cf0c4' }).setOrigin(.5);
+    const pijlR = this.add.text(-60, -50, '↷', { fontFamily: FONT, fontSize: 30, color: '#9cf0c4' }).setOrigin(.5);
+    const lap = this.add.tileSprite(95, -42, 90, 90, 'stof_' + this.LV.stoffen[0].naam).setTileScale(.5);
+    const lijn = this.add.rectangle(95, -42, 4, 90, 0xffffff, .9);
+    const naald = this.add.image(95, -42, 'voet').setScale(.5);
+    this.tweens.add({ targets: tel, angle: { from: -22, to: 22 }, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
+    this.tweens.add({ targets: [lap, lijn], angle: { from: 22, to: -22 }, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
+    const tx = this.add.text(0, 48, 'Kantel je telefoon naar links of rechts:\nde stof draait mee.\nHoud de naald op de groene lijn,\ndan gaat het steeds sneller!', { fontFamily: FONT, fontSize: 16, color: '#f4ecd8', align: 'center', lineSpacing: 3 }).setOrigin(.5);
+    const snap = this.add.text(0, 118, 'Snappie?', { fontFamily: FONT_T, fontSize: 26, fontStyle: 'bold', color: '#ffd75e', stroke: '#0d1530', strokeThickness: 5 }).setOrigin(.5);
+    const go = this.add.text(0, 148, 'Druk op SPRING = ja, beginnen!', { fontFamily: FONT, fontSize: 14, color: '#9cf0c4' }).setOrigin(.5);
+    g.add([bg, kop, tel, pijlL, pijlR, lap, lijn, naald, tx, snap, go]); g.setScale(.6).setAlpha(0);
+    this.tweens.add({ targets: g, scale: 1, alpha: 1, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: go, alpha: .35, yoyo: true, repeat: -1, duration: 500 });
+    tone(784, .12, 'triangle', .15); tone(1046, .2, 'triangle', .12, now() + .1);
+    const t0 = this.time.now;
+    this.closeUitleg = () => {
+      if (!this.popup || this.time.now - t0 < 1500) return;
+      this.popup = false; this.liftPrev = true; tone(988, .1, 'triangle', .15); tone(1318, .16, 'triangle', .12, now() + .08);
+      this.tweens.add({ targets: g, alpha: 0, scale: .8, duration: 200, onComplete: () => g.destroy() });
+      this.pause = 1; this.say('Daar gaat ie!', '#3ddc97', 700);
+    };
+  }
   // uitleg-pop-up in level 1, vlak voor de eerste obstakels
   showUitleg() {
     this.popup = true; motor(0);
@@ -883,7 +918,7 @@ class Sew extends Phaser.Scene {
     if (press) { this.jumpT = SPRONG; tone(520, .08, 'triangle', .08, 0, 760); }
     this.jumpT = Math.max(0, this.jumpT - dt);
     this.lifted = this.jumpT > 0 || lift;
-    this.steerPhys(steer, dt, this.v);
+    this.steerPhys(this.hulp(steer, dt), dt, this.v);
     const mv = this.v * dt;
     this.px += Math.sin(this.md) * mv; this.py -= Math.cos(this.md) * mv;
     let best = this.cur, bd = 1e9;
@@ -906,10 +941,10 @@ class Sew extends Phaser.Scene {
       if (zone > 0) { const b = Math.floor(this.driftPts); this.score += b; if (b > 30) { this.say('STRAKKE DRIFT +' + b, '#ff9df5'); tone(880, .12, 'triangle', .15, 0, 1320); } if (b > 120) this.oma.say(['Wat een bocht!', 'Joop, rustig aan! ...maar wel mooi!', 'Vroem vroem!'], 1); }
       this.driftPts = 0; this.tDrift.setVisible(false);
     }
-    if (this.lifted) this.rafel += dt * .05;
-    else if (zone === 2) { this.v = Math.min(VMAX * this.ctl, this.v + 45 * dt); this.rafel = Math.max(0, this.rafel - .45 * dt); }
-    else if (zone === 1) { this.v = Math.max(VMIN, this.v + 6 * dt); this.rafel = Math.max(0, this.rafel - .15 * dt); }
-    else { this.v = Math.max(VMIN, this.v - 110 * dt); this.rafel += dt * (.2 + Math.min(.25, (this.err - ZG) / 200)); }
+    if (this.lifted) this.rafel += dt * .03;
+    else if (zone === 2) { this.v = Math.min(VMAX * this.ctl, this.v + 45 * dt); this.rafel = Math.max(0, this.rafel - .6 * dt); }
+    else if (zone === 1) { this.v = Math.max(VMIN, this.v + 6 * dt); this.rafel = Math.max(0, this.rafel - .28 * dt); }
+    else { this.v = Math.max(VMIN, this.v - 110 * dt); this.rafel += dt * (.11 + Math.min(.14, (this.err - ZG) / 300)); }
     if (zone !== this.lastZone) { this.zoneT = 0; this.lastZone = zone; } else this.zoneT += dt;
     if (!this.lifted && zone === 2 && this.zoneT > 6) { this.oma.say(CONFIG.oma.netjes); this.zoneT = 0; }
     if (!this.lifted && zone === 0 && this.zoneT > 1) { this.oma.say(CONFIG.oma.ernaast, 1, 'schrik'); this.zoneT = -3; }
@@ -941,7 +976,7 @@ class Sew extends Phaser.Scene {
           o.res = 'hop'; this.score += 50; this.stats.hop++; this.say('HOP!', '#3ddc97'); this.oma.say(CONFIG.oma.hop, 1); tone(660, .1, 'square', .15, 0, 990);
           this.tweens.add({ targets: o.spr, alpha: 0, y: o.spr.y - 30, duration: 400 });
         } else {
-          o.res = 'au'; this.stats.au++; this.rafel += .2; this.v = Math.max(VMIN, this.v * .6); tril(300);
+          o.res = 'au'; this.stats.au++; this.rafel += .12; this.v = Math.max(VMIN, this.v * .6); tril(300);
           this.say(o.type === 'speld' ? 'AU! Naald op een speld!' : 'KRAK! Dwars door een knoop!', '#ff2d55'); this.oma.say(CONFIG.oma.au, 2, 'schrik');
           this.cameras.main.shake(220, .01); tone(1200, .1, 'square', .2, 0, 200);
           if (o.type === 'speld') o.spr.setTexture('speldkrom'); else o.spr.setTint(0x666666).setAlpha(.6);
@@ -978,11 +1013,22 @@ class Sew extends Phaser.Scene {
     this.time.delayedCall(1300, () => this.cameras.main.fadeOut(350, 7, 9, 26));
     this.time.delayedCall(1700, () => this.scene.start('Result', { level: this.li }));
   }
+  // onopvallende stuurhulp: fijner rond het midden, en een zachte trek naar de naad die wegvalt als je zelf hard stuurt
+  hulp(steer, dt) {
+    const a = Math.abs(steer); steer = Math.sign(steer) * Math.pow(a, 1.35) * .9;
+    const q = this.pts[Math.min(this.pts.length - 1, this.cur + 14)];
+    if (!q) return steer;
+    const want = Math.atan2(q.x - this.px, -(q.y - this.py));
+    const d = angDiff(want, this.th);                       // hoeveel de stof van de naad af wijst
+    const pull = Phaser.Math.Clamp(d * 1.6 - this.om * .35, -.45, .45) * (1 - .7 * a);
+    return Phaser.Math.Clamp(steer + pull, -1, 1);
+  }
   steerPhys(steer, dt, v) {
     const k = v / VMAX, C = this.ctl || 1;
     this.om += steer * TACC * C * dt;
     this.om *= Math.exp(-TDAMP * dt);
-    const omax = (2.6 + k * 1.2) * C; this.om = Phaser.Math.Clamp(this.om, -omax, omax);
+    const omax = (2.1 + k * 1.0) * C; this.om = Phaser.Math.Clamp(this.om, -omax, omax);
+    if (!steer) this.om *= Math.exp(-2.5 * dt);           // loslaten = stof komt snel tot rust
     this.th += this.om * dt;
     const grip = GRIP_LO + (GRIP_HI - GRIP_LO) * Math.min(1, k * 1.1);
     this.md += angDiff(this.th, this.md) * Math.min(1, grip * dt);
