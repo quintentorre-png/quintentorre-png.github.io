@@ -134,11 +134,16 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 #dlg{z-index:40}
 #yt{background:#000;overflow:hidden;z-index:30}
 #yt iframe{position:absolute;left:-8%;top:-8%;width:116%!important;height:116%!important;pointer-events:none;border:0}
-.glitch{animation:glitch .11s steps(2) infinite;filter:contrast(1.7) saturate(2.2) hue-rotate(50deg)}
-@keyframes glitch{0%{transform:translate(0,0)}25%{transform:translate(-2.5%,1%) skewX(5deg)}50%{transform:translate(2%,-1.5%)}75%{transform:translate(-1%,.5%) skewX(-7deg)}}
+.glitch{animation:glitch .09s steps(1) infinite,glitchKleur .41s steps(1) infinite}
+@keyframes glitch{0%{transform:translate(0,0)}15%{transform:translate(-6%,2%) skewX(12deg) scaleY(1.06)}30%{transform:translate(5%,-3%) scaleX(1.08)}45%{transform:translate(-2%,4%) skewX(-16deg)}60%{transform:translate(8%,0) scaleY(.92)}75%{transform:translate(-7%,-2%) skewX(9deg) scaleX(1.12)}90%{transform:translate(3%,3%)}}
+@keyframes glitchKleur{0%{filter:contrast(2.4) saturate(3) hue-rotate(60deg);clip-path:inset(0 0 0 0)}20%{filter:invert(1) contrast(2) hue-rotate(180deg);clip-path:inset(18% 0 46% 0)}40%{filter:contrast(3) saturate(0) brightness(1.6);clip-path:inset(0 0 0 0)}60%{filter:hue-rotate(-90deg) saturate(4) contrast(1.8);clip-path:inset(55% 0 8% 0)}80%{filter:brightness(.25) contrast(4);clip-path:inset(0 0 0 0)}}
 #kaap{z-index:31;pointer-events:none;overflow:hidden}
-#ruis{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 2px,rgba(0,0,0,.25) 2px 4px);transition:opacity .2s}
-#ruis.aan{opacity:1;animation:ruis .07s steps(3) infinite}
+#ruis{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0 2px,rgba(0,0,0,.4) 2px 4px);transition:opacity .15s}
+#ruis.aan{opacity:1;animation:ruis .07s steps(3) infinite,ruisFlits .23s steps(1) infinite}
+#ruis::after{content:'';position:absolute;left:0;right:0;height:14%;background:linear-gradient(180deg,transparent,rgba(255,255,255,.55),rgba(120,255,255,.25),transparent);opacity:0}
+#ruis.aan::after{opacity:1;animation:ruisBand .6s linear infinite}
+@keyframes ruisFlits{0%{background-color:transparent}50%{background-color:rgba(255,255,255,.18)}75%{background-color:rgba(255,0,80,.12)}}
+@keyframes ruisBand{0%{top:-15%}100%{top:105%}}
 @keyframes ruis{0%{background-position:0 0}50%{background-position:0 7px}100%{background-position:0 -5px}}
 #kaapCoco{position:absolute;right:-70%;bottom:-3%;height:95%;image-rendering:pixelated;transition:right 1.1s cubic-bezier(.3,1.25,.5,1);filter:drop-shadow(0 0 30px rgba(0,0,0,.6))}
 #kaapCoco.in{right:0}

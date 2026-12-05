@@ -490,9 +490,7 @@
     FAM.on = false;
     const rb = huisRect(...HP.raamBeneden);
     const vera = E.get('vera'); vera.img = 'vera_boos'; vera.flip = false;
-    E.camTo({ x: vera.x + 8, y: rb[1] + rb[3] * .45, z: 3.6, focus: .9 }, 900, 'out'); SND.fx('fx_code_fout', .35);
-    await ws(2400);
-    E.camTo(camDuo(1.2), 500, 'out'); co.flip = true;
+    co.flip = true;   // (middelste zoom op oma eruit, Q)
     await say(...TXT.s5b[0]); co.flip = false;
     vera.img = 'vera_boos'; vera.sq = .05; E.tween(vera, { sq: 0 }, 400, 'back');
     E.camTo({ x: vera.x + 8, y: rb[1] + rb[3] * .45, z: 3.6, focus: .9 }, 500, 'out'); await ws(450);
@@ -810,7 +808,7 @@
   const ytIdFrom = l => { if (!l) return null; const m = l.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(l) ? l : null); };
   function startYT(ids) {
     return new Promise(res => {
-      if (!window.YT || !YT.Player) return res(false);
+      if (!window.YT || !YT.Player) { const t0 = Date.now(); const wacht = () => { if (window.YT && YT.Player) startYT(ids).then(res); else if (Date.now() - t0 > 15000) res(false); else setTimeout(wacht, 250); }; return wacht(); }   // API nog aan het laden: even wachten i.p.v. meteen het nepvuur
       let i = 0; show('#yt');
       const tryNext = () => {
         if (i >= ids.length) { hide('#yt'); return res(false); }
@@ -842,6 +840,9 @@
     const eigen = ytIdFrom(($('#ytLink').value || '').trim());
     const ok = await startYT(eigen ? [eigen, ...CONFIG.haardvuurVideos] : CONFIG.haardvuurVideos);
     if (!ok && phase === 'vuur') { const v = $('#vuur'); v.classList.remove('hidden'); v.style.opacity = 1; VUUR.start(v, SND.ctx()); }
+    // nepvuur is alleen noodoplossing: elke 30 s opnieuw YouTube proberen, en als dat lukt het nepvuur weg
+    if (!ok) { const opnieuw = async () => { if (phase !== 'vuur') return; const gelukt = await startYT(eigen ? [eigen, ...CONFIG.haardvuurVideos] : CONFIG.haardvuurVideos);
+      if (gelukt && phase === 'vuur') { VUUR.fadeOut && VUUR.fadeOut(600); hide('#vuur'); } else if (gelukt) { try { ytPlayer.destroy(); } catch (e) {} ytPlayer = null; hide('#yt'); } else setTimeout(opnieuw, 30000); }; setTimeout(opnieuw, 30000); }
   }
   // de grap: het haardvuur hapert, BOE! Coco en Pieture springen in beeld, en Coco duwt het vuur opzij
   const srcV = im => im ? im._src + (window.BUILD ? '?v=' + BUILD : '') : '';
@@ -858,9 +859,9 @@
   async function kaap() {
     const yt = $('#yt'), vu = $('#vuur'); const bron = !yt.classList.contains('hidden') ? yt : vu;
     const kc = $('#kaapCoco'), kp = $('#kaapPiet'), ui = $('#camui');
-    bron.classList.add('glitch'); $('#ruis').classList.add('aan'); show('#kaap'); $('#kaap').classList.add('doorzicht'); SND.ruis(1.1);
+    bron.classList.add('glitch'); $('#ruis').classList.add('aan'); show('#kaap'); $('#kaap').classList.add('doorzicht'); SND.ruis(1.6); tril(300);
     try { ytPlayer && ytPlayer.setVolume(20); } catch (e) {}
-    await sleep(1100);
+    await sleep(1600);
     try { ytPlayer && ytPlayer.pauseVideo(); } catch (e) {}
     bron.classList.remove('glitch'); $('#ruis').classList.remove('aan'); $('#kaap').classList.remove('doorzicht'); $('#kaap').classList.add('lens');
     show('#camui'); ui.classList.remove('rec'); $('#camStat').textContent = 'STANDBY';

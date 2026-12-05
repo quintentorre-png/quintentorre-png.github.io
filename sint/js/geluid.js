@@ -92,7 +92,7 @@
     if (!ctx || S.muted) return; const n = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = n.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .002 ? 1 : .5);
     const s = ctx.createBufferSource(); s.buffer = n; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = .5;
-    const gn = ctx.createGain(); const t = ctx.currentTime; gn.gain.setValueAtTime(.35, t); gn.gain.setValueAtTime(.35, t + sec - .1); gn.gain.linearRampToValueAtTime(0, t + sec);
+    const gn = ctx.createGain(); const t = ctx.currentTime; gn.gain.setValueAtTime(.55, t); gn.gain.setValueAtTime(.55, t + sec - .1); gn.gain.linearRampToValueAtTime(0, t + sec);
     s.connect(bp); bp.connect(gn); gn.connect(master); s.start();
   };
   // klein glinster-belletje (sparkles)
@@ -132,10 +132,10 @@
     const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2900; bp.Q.value = 2.2;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500;
     const g = ctx.createGain(); g.gain.value = vol; bp.connect(lp); lp.connect(g); g.connect(master);
-    [0, .13].forEach(dt => { const t = t0 + dt, o = ctx.createOscillator(), e = ctx.createGain();
+    [0, .26].forEach(dt => { const t = t0 + dt, o = ctx.createOscillator(), e = ctx.createGain();   // 2x zo lang als eerst (Q)
       o.type = 'square'; o.frequency.setValueAtTime(2730, t);
-      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + .004); e.gain.setValueAtTime(1, t + .075); e.gain.linearRampToValueAtTime(0, t + .085);
-      o.connect(e); e.connect(bp); o.start(t); o.stop(t + .1); });
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(1, t + .004); e.gain.setValueAtTime(1, t + .15); e.gain.linearRampToValueAtTime(0, t + .17);
+      o.connect(e); e.connect(bp); o.start(t); o.stop(t + .19); });
   };
   // zak: zwiep + doffe plof op de grond
   S.zak = function () {
