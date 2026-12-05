@@ -4,11 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2b1640">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Controller</title>
 <style>
 :root{--bg:#2b1640;--ink:#fff;--a:#ff3d7f;--b:#3ddc97;--c:#ffc23d;--d:#8e5cff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1.3 system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;height:100dvh;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:18px/1.3 system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #bar{position:fixed;top:0;left:0;right:0;height:26px;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;opacity:.8;z-index:5}
 #dot{width:10px;height:10px;border-radius:50%;background:#f44}
@@ -47,7 +50,8 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 @media (orientation:portrait){body.naai #rot{display:flex}}
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#000c;padding:16px 22px;border-radius:14px;font-size:24px;font-weight:800;display:none;z-index:10;text-align:center}
 #start{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:20;text-align:center;padding:24px}
-#start button{background:var(--c);font-size:28px;padding:22px 38px}
+#start button{background:var(--c);font-size:44px;padding:28px 56px;border-radius:24px}
+#start small{font-size:15px;opacity:.75}
 </style>
 </head>
 <body>
@@ -63,7 +67,7 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 <div id="tiltbox" style="display:none"><button id="tiltBtn">Kantelen: uit</button><button id="calBtn" style="display:none">Recht = hier</button></div>
 <div id="rot">Draai je telefoon even een kwartslag (liggend) 📱↻</div>
 <div id="toast"></div>
-<div id="start"><div style="font-size:26px;font-weight:800">Jij bent de controller!</div><button id="go">Tik om te beginnen</button></div>
+<div id="start"><button id="go">Start?</button><small>tik om te beginnen</small></div>
 
 <script src="peerjs.min.js"></script>
 <script src="mqtt.min.js"></script>
@@ -118,10 +122,19 @@ setInterval(() => { send('ping'); if (Date.now() - lastIn > 7000) status(false);
 let wake = null;
 async function keepAwake() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
-$('#go').onclick = () => { $('#start').style.display = 'none'; keepAwake(); try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+// één tik = volledig scherm + (als het grote scherm op 'Start' wacht) meteen de show starten
+let wantStart = 0;
+function startTap() {
+  $('#start').style.display = 'none'; keepAwake(); buzz(30);
+  try { const d = document.documentElement, fs = d.requestFullscreen || d.webkitRequestFullscreen; if (fs) { const r = fs.call(d); if (r && r.catch) r.catch(() => {}); } } catch (e) {}
+  if (curMode === 'keuze' && keuzeN === 1) send('knop', { i: 0 }); else wantStart = Date.now();
+}
+$('#start').onclick = startTap;
+// iOS: geen knijp-zoom (dubbeltik-zoom staat al uit via touch-action)
+document.addEventListener('gesturestart', e => e.preventDefault());
 
 // ---------- weergaven ----------
-let curMode = '';
+let curMode = '', keuzeN = 0;
 function setMode(mode, d) {
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
   document.body.className = mode;
@@ -129,6 +142,7 @@ function setMode(mode, d) {
   if (mode !== 'naai' && curMode === 'naai') { setSteer(0, true); setVoet(false, true); }
   curMode = mode;
   if (mode === 'code') { code = ''; codeLen = d.lengte || 8; $('#hint').textContent = d.hint || 'Typ de code'; drawCode(); }
+  if (mode === 'keuze') { keuzeN = (d.knoppen || []).length; if (keuzeN === 1 && wantStart && Date.now() - wantStart < 30000) { wantStart = 0; setTimeout(() => send('knop', { i: 0 }), 200); } }
   if (mode === 'keuze') { const v = $('#v-keuze'); v.innerHTML = ''; (d.knoppen || []).forEach((k, i) => { const b = document.createElement('button'); b.textContent = k; b.onclick = () => { send('knop', { i }); buzz(); }; v.appendChild(b); }); }
   if (mode === 'tekst') $('#v-tekst').textContent = d.tekst || '';
   $('#v-' + mode) && $('#v-' + mode).classList.add('on');
