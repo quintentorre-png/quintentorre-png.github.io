@@ -40,14 +40,14 @@ const CONFIG = {
   muziek: 'art/naaigame/muziek_mysong12.mp3', muziekVolume: .4,
   // per level één doorlopende naad; de stoffen gaan onderweg in elkaar over
   levels: [
-    { kledingstuk: 'Rok', lengte: 6500, stoffen: [
+    { kledingstuk: 'Rok', lengte: 5200, stoffen: [
       { naam: 'roze stippenstof', kleur: 0xff6fa8, patroon: 'stip', accent: 0xffd1e3 } ],
       oma: 'Wat een rokje! Daar kan ik zo mee naar de bingo.' },
-    { kledingstuk: 'Blouse', lengte: 10000, stoffen: [
+    { kledingstuk: 'Blouse', lengte: 8000, stoffen: [
       { naam: 'mintgroen streepje', kleur: 0x3ddc97, patroon: 'streep', accent: 0xc8ffe6 },
       { naam: 'paarse ruit', kleur: 0x8e5cff, patroon: 'ruit', accent: 0xc9b3ff } ],
       oma: 'Die pofmouwen! Heel chic, kind.' },
-    { kledingstuk: 'Jas', lengte: 13000, sneller: 1.22, stoffen: [
+    { kledingstuk: 'Jas', lengte: 10400, sneller: 1.22, stoffen: [
       { naam: 'mosterdgeel', kleur: 0xffc23d, patroon: 'stip', accent: 0x7a3cff },
       { naam: 'disco-blauw', kleur: 0x2ec5ff, patroon: 'streep', accent: 0xffffff },
       { naam: 'rode luipaard', kleur: 0xff4d4d, patroon: 'vlek', accent: 0x5a1a1a } ],
@@ -780,7 +780,7 @@ class Sew extends Phaser.Scene {
     this.setFabLabel();
     // begin van het level
     if (this.li === 0 && this.fromIntro) this.openingInKamer();
-    else { this.pause = 2.2; this.say(`Level ${this.li + 1}: ${LV.kledingstuk}\n${nS} stoffen`, '#ffd75e', 1500); this.cameras.main.fadeIn(400, 7, 9, 26); }
+    else { this.pause = 2.2; this.say(this.li === CONFIG.levels.length - 1 ? `Level ${this.li + 1}: LAATSTE LEVEL!\n${LV.kledingstuk} · ${nS} stoffen` : `Level ${this.li + 1}: ${LV.kledingstuk}\n${nS} stoffen`, '#ffd75e', 1800); this.cameras.main.fadeIn(400, 7, 9, 26); }
   }
   // de woonkamer vult eerst het hele scherm, Ada zegt iets, dan schuift het beeld naar de linkerhoek
   openingInKamer() {
@@ -1059,6 +1059,18 @@ class Sew extends Phaser.Scene {
 
 
 // ---------- Na elk level: korte cutscene met applaus, het kledingstuk en Oma's oordeel ----------
+// SPRING op de telefoon (of spatie/klik) = verder; fn loopt maar één keer
+function springVerder(scene, fn, na) {
+  let armed = false, prev = true, used = false;
+  const f = () => { if (used || !scene.sys.isActive()) return; used = true; fn(); };
+  scene.time.delayedCall(na, () => {
+    armed = true;
+    const t = scene.add.text(W - 16, H - 12, 'SPRING = verder ▶', { fontFamily: FONT, fontSize: 14, color: '#d9b45a', stroke: '#0d1530', strokeThickness: 4 }).setOrigin(1, 1).setDepth(99);
+    scene.tweens.add({ targets: t, alpha: .35, yoyo: true, repeat: -1, duration: 600 });
+  });
+  scene.events.on('update', () => { const l = Ctrl.lift; if (armed && l && !prev) f(); prev = l; });
+  return f;
+}
 class Result extends Phaser.Scene {
   constructor() { super('Result'); }
   init(d) { this.li = d.level; this.gone = false; this.armed = false; }
@@ -1094,8 +1106,8 @@ class Result extends Phaser.Scene {
     if (AU.ctx) { [0, 4, 7, 12].forEach((n, i) => tone(mtof(72 + n), .2, 'triangle', .12, now() + .3 + i * .1)); for (let i = 0; i < 70; i++) noise(.05, .05 + Math.random() * .05, now() + .5 + Math.random() * 2.6, 1500 + Math.random() * 2500); }
     const go = () => { if (this.gone) return; this.gone = true; this.cameras.main.fadeOut(350, 7, 9, 26); this.time.delayedCall(360, () => last ? this.scene.start('Show') : this.scene.start('Sew', { level: this.li + 1 })); };
     this.go = go;
-    this.time.delayedCall(6500, go);
-    this.time.delayedCall(2200, () => { this.input.keyboard.once('keydown-SPACE', go); this.input.once('pointerdown', go); this.armed = true; });
+    this.time.delayedCall(5500, go); springVerder(this, go, 1800);
+    this.time.delayedCall(1800, () => { this.input.keyboard.once('keydown-SPACE', go); this.input.once('pointerdown', go); this.armed = true; });
   }
   update() { if (this.armed && Ctrl.lift) { this.armed = false; this.go(); } }
 }
@@ -1157,7 +1169,7 @@ class Show extends Phaser.Scene {
       this.jop = this.add.sprite(W / 2, 345, 'jopie_loop_hd').setOrigin(67 / 128, 118 / 128).setScale(.9).setDepth(13).play('hd_loop');
       this.tweens.add({ targets: this.jop, y: 500, scale: 2.1, duration: 4200, ease: 'Sine.easeIn', onComplete: () => { this.jop.stop(); this.jop.setFrame(0); this.pose(total, stars); } });
     } else {
-      this.time.delayedCall(4200, () => this.pose(total, stars));
+      this.time.delayedCall(3600, () => this.pose(total, stars));
     }
     if (AU.ctx) [60, 64, 67, 72, 67, 72, 76].forEach((n, i) => tone(mtof(n), .25, 'square', .12, now() + i * .3));
     this.cheer = 0;
@@ -1174,8 +1186,9 @@ class Show extends Phaser.Scene {
     TXT(this, W / 2, 474, `Totaalscore ${total}  ·  ${stars}/9 ★`, 18, '#f4ecd8').setOrigin(.5, 0).setDepth(31);
     this.oma.say('Bravo! Bravo!', 2);
     this.time.delayedCall(2200, () => { panel(this, W / 2 - 200, 510, 400, 26, 30, .9); TXT(this, W / 2, 523, CONFIG.slotBericht, 15, '#f4ecd8').setOrigin(.5).setDepth(31); });
-    this.time.delayedCall(7000, done);
-    this.time.delayedCall(2500, () => { this.input.keyboard.once('keydown-SPACE', done); this.input.once('pointerdown', done); });
+    const klaar = springVerder(this, done, 2000);
+    this.time.delayedCall(5500, klaar);
+    this.time.delayedCall(2000, () => { this.input.keyboard.once('keydown-SPACE', klaar); this.input.once('pointerdown', klaar); });
   }
   update(time, dms) {
     for (let i = 0; i < this.crowd.length; i++) { const c = this.crowd[i]; c.y = c.baseY + Math.sin(time / (this.cheer ? 70 : 300) + i) * (this.cheer ? 10 : 2); }

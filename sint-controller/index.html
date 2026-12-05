@@ -254,11 +254,11 @@ function onMotion(e) {
   const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
   let sx = ang === 90 ? -dy : ang === 270 || ang === -90 ? dy : ang === 180 ? -dx : dx;
   rawTilt = Math.asin(Math.max(-1, Math.min(1, sx / 9.81))) * 180 / Math.PI;   // graden
-  smTilt += (rawTilt - smTilt) * .3;                  // rustiger: kleine trillingen eruit
+  smTilt += (rawTilt - smTilt) * .2;                  // rustiger: kleine trillingen eruit
   if (!tilt) return;
-  let d = smTilt - cal; d = Math.abs(d) < 4 ? 0 : d - Math.sign(d) * 4;
-  const x = Math.max(-1, Math.min(1, d / 26));
-  steerTilt = Math.sign(x) * Math.pow(Math.abs(x), 1.25);   // fijn rond het midden, vol bij flink kantelen
+  let d = smTilt - cal; d = Math.abs(d) < 6 ? 0 : d - Math.sign(d) * 6;   // rechtop houden = rechtdoor
+  const x = Math.max(-1, Math.min(1, d / 30));
+  steerTilt = Math.sign(x) * Math.pow(Math.abs(x), 1.1);    // kantelstand = hoe schuin de stof staat
   $('#mi').style.left = `calc(${50 + steerTilt * 48}% - 3px)`;
   setSteer(steerTilt);
 }
