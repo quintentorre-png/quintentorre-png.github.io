@@ -234,8 +234,8 @@
    119
   ]
  },
- "cast/coco_voor.png": {
-  "beschrijving": "Coco Sintel met groot boek",
+ "cast/coco_staand.png": {
+  "beschrijving": "Coco Sintel, flamboyante mode-diva, hand op heup",
   "maat": [
    128,
    128
@@ -244,38 +244,38 @@
   "frameH": 128,
   "frames": 1,
   "bbox": [
-   13,
    3,
-   115,
-   118
+   1,
+   122,
+   127
+  ],
+  "voeten": [
+   62,
+   127
+  ]
+ },
+ "cast/coco_voor.png": {
+  "beschrijving": "Coco met lookbook, roddelend over zijn bril",
+  "maat": [
+   128,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 1,
+  "bbox": [
+   5,
+   1,
+   123,
+   127
   ],
   "voeten": [
    64,
-   118
-  ]
- },
- "cast/coco_zwaai.png": {
-  "beschrijving": "Coco zwaait",
-  "maat": [
-   128,
-   128
-  ],
-  "frameW": 128,
-  "frameH": 128,
-  "frames": 1,
-  "bbox": [
-   18,
-   6,
-   119,
-   122
-  ],
-  "voeten": [
-   68,
-   122
+   127
   ]
  },
  "cast/coco_praat.png": {
-  "beschrijving": "Coco praat (stil frame)",
+  "beschrijving": "Coco praat (\"darling...\")",
   "maat": [
    128,
    128
@@ -284,9 +284,29 @@
   "frameH": 128,
   "frames": 1,
   "bbox": [
-   10,
+   3,
+   2,
+   126,
+   127
+  ],
+  "voeten": [
+   64,
+   127
+  ]
+ },
+ "cast/coco_zwaai.png": {
+  "beschrijving": "Coco pageant-zwaai",
+  "maat": [
+   128,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 1,
+  "bbox": [
+   9,
    6,
-   118,
+   119,
    122
   ],
   "voeten": [
@@ -295,7 +315,7 @@
   ]
  },
  "cast/coco_joop_voor.png": {
-  "beschrijving": "Coco in rood-goud Joop-jasje (slotgrap)",
+  "beschrijving": "Coco in rood Joop-jasje met labeltje (slotgrap)",
   "maat": [
    128,
    128
@@ -304,18 +324,38 @@
   "frameH": 128,
   "frames": 1,
   "bbox": [
-   28,
    3,
-   110,
-   122
+   1,
+   118,
+   127
   ],
   "voeten": [
-   69,
-   122
+   60,
+   127
+  ]
+ },
+ "cast/coco_duw.png": {
+  "beschrijving": "grote Coco die vanaf rechts het beeld in leunt en duwt (192x256)",
+  "maat": [
+   192,
+   256
+  ],
+  "frameW": 192,
+  "frameH": 256,
+  "frames": 1,
+  "bbox": [
+   58,
+   13,
+   192,
+   256
+  ],
+  "voeten": [
+   125,
+   256
   ]
  },
  "cast/pieture_voor.png": {
-  "beschrijving": "Haut Pieture met centimeter",
+  "beschrijving": "Haute Pieture, flamboyante mode-assistent met klembord en centimeter-sjaal",
   "maat": [
    128,
    128
@@ -324,18 +364,18 @@
   "frameH": 128,
   "frames": 1,
   "bbox": [
-   31,
-   17,
-   97,
-   120
+   22,
+   11,
+   90,
+   122
   ],
   "voeten": [
-   64,
-   120
+   56,
+   122
   ]
  },
  "cast/pieture_juich.png": {
-  "beschrijving": "Haut Pieture springt enthousiast",
+  "beschrijving": "Pieture gilt van enthousiasme",
   "maat": [
    128,
    128
@@ -344,9 +384,29 @@
   "frameH": 128,
   "frames": 1,
   "bbox": [
-   29,
-   13,
-   101,
+   23,
+   11,
+   95,
+   121
+  ],
+  "voeten": [
+   59,
+   121
+  ]
+ },
+ "cast/coco_achter.png": {
+  "beschrijving": "achterkant (knipvel)",
+  "maat": [
+   128,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 1,
+  "bbox": [
+   14,
+   10,
+   117,
    121
   ],
   "voeten": [
@@ -354,8 +414,28 @@
    121
   ]
  },
+ "cast/pieture_achter.png": {
+  "beschrijving": "achterkant (knipvel)",
+  "maat": [
+   128,
+   128
+  ],
+  "frameW": 128,
+  "frameH": 128,
+  "frames": 1,
+  "bbox": [
+   31,
+   18,
+   102,
+   123
+  ],
+  "voeten": [
+   66,
+   123
+  ]
+ },
  "cast/coco_praat_anim.png": {
-  "beschrijving": "Coco praten, loop",
+  "beschrijving": "Coco praten, 5 frames",
   "maat": [
    640,
    128
@@ -363,20 +443,20 @@
   "frameW": 128,
   "frameH": 128,
   "frames": 5,
-  "fps": 6,
   "bbox": [
-   10,
-   6,
-   118,
-   122
+   3,
+   2,
+   126,
+   127
   ],
   "voeten": [
    64,
-   122
-  ]
+   127
+  ],
+  "fps": 6
  },
  "cast/coco_zwaai_anim.png": {
-  "beschrijving": "Coco zwaaien, loop",
+  "beschrijving": "Coco zwaaien, 5 frames",
   "maat": [
    640,
    128
@@ -384,20 +464,20 @@
   "frameW": 128,
   "frameH": 128,
   "frames": 5,
-  "fps": 6,
   "bbox": [
-   18,
+   9,
    6,
    119,
    122
   ],
   "voeten": [
-   68,
+   64,
    122
-  ]
+  ],
+  "fps": 6
  },
  "cast/pieture_praat_anim.png": {
-  "beschrijving": "Pieture praten, loop",
+  "beschrijving": "Pieture roddelt, 5 frames",
   "maat": [
    640,
    128
@@ -405,16 +485,16 @@
   "frameW": 128,
   "frameH": 128,
   "frames": 5,
-  "fps": 6,
   "bbox": [
-   31,
-   17,
-   97,
-   120
+   22,
+   11,
+   90,
+   122
   ],
   "voeten": [
-   64,
-   120
-  ]
+   56,
+   122
+  ],
+  "fps": 6
  }
 }
