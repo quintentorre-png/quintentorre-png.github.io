@@ -360,6 +360,39 @@
     return { x, y: st.co[1] - .17 * vh, z, focus: 1 };
   };
 
+  // de zak naar Spanje: een jute zak met een zonnig label ploft naast oma neer, olé-gitaar, oma kijkt verontwaardigd
+  // jute zak in pixel-art (20x26, met donkere rand), één keer voorgetekend zodat hij bij de rest van de art past
+  const ZAK = (() => {
+    const c = document.createElement('canvas'); c.width = 20; c.height = 26; const x = c.getContext('2d');
+    const rij = [ // per rij: [begin, eind] van de zak
+      [8, 11], [7, 12], [7, 12], [6, 13], [7, 12], [5, 14], [4, 15], [3, 16], [2, 17], [2, 17], [1, 18], [1, 18], [1, 18], [1, 18],
+      [1, 18], [1, 18], [1, 18], [1, 18], [2, 17], [2, 17], [2, 17], [3, 16], [3, 16], [4, 15], [6, 13]];
+    rij.forEach(([b0, b1], y) => { x.fillStyle = '#3a2614'; x.fillRect(b0, y, b1 - b0 + 1, 1); x.fillStyle = y < 4 ? '#a8864f' : '#8a6a3c'; x.fillRect(b0 + 1, y, b1 - b0 - 1, 1);
+      x.fillStyle = '#b8955c'; if (y > 5 && y < 22) x.fillRect(b0 + 2, y, 2, 1); x.fillStyle = '#6e5230'; if (y > 5 && y < 22) x.fillRect(b1 - 3, y, 2, 1); });
+    x.fillStyle = '#3a2614'; x.fillRect(6, 25, 8, 1);
+    x.fillStyle = '#6e5230'; for (let i = 0; i < 4; i++) x.fillRect(5 + i * 3, 8 + (i % 2) * 5, 1, 9);          // jute-draadjes
+    x.fillStyle = '#c8102e'; x.fillRect(6, 4, 8, 1); x.fillStyle = '#ff5a5a'; x.fillRect(7, 4, 2, 1);             // rood touwtje
+    x.fillStyle = '#3a2614'; x.fillRect(9, 10, 9, 7); x.fillStyle = '#ffd23f'; x.fillRect(10, 11, 7, 5);           // Spaans labeltje
+    x.fillStyle = '#c8102e'; x.fillRect(10, 13, 7, 1); x.fillStyle = '#ff8a00'; x.fillRect(12, 11, 2, 2);
+    return c;
+  })();
+  function tekenZak(g, w, h) { const old = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(ZAK, -w / 2, -h, w, h); g.imageSmoothingEnabled = old; }
+  async function zakMoment(l) {
+    const vera = E.get('vera'), r = FAM.r || huisRect(...HP.raamBeneden); if (!vera) return say(...l);
+    FAM.on = false; vera.img = 'vera';
+    const zak = E.actor('zak', { img: 'zak_geen', hideMissing: true, placeholder: tekenZak, x: vera.x + 22, y: r[1] - 8, h: vera.h * .58, p: .9, z: 7, clip: r, shadow: false, tint: 'rgba(255,170,80,.08)' });
+    E.camTo({ x: vera.x + 14, y: vera.y - vera.h * .52, z: 3.2, focus: .9 }, 700, 'out');
+    const zin = say(...l);
+    await ws(500); SND.zak && SND.zak();
+    await E.tween(zak, { y: vera.y - vera.h * .3 }, 340, 'in');   // ploft op de armleuning naast haar
+    zak.sq = .18; E.tween(zak, { sq: 0 }, 420, 'back'); E.shake(150);
+    vera.img = 'vera_boos'; vera.sq = .06; E.tween(vera, { sq: 0 }, 380, 'back');      // verontwaardigd
+    await ws(250); SND.ole && SND.ole();
+    await zin; await ws(600);
+    E.camTo(camDuo(1.2), 600, 'out');
+    // de zak blijft naast oma staan tot het eind van haar scène
+  }
+
   // ------------------------------------------------------------ het filmpje
   async function film() {
     E.fade = 1; E.letterbox = 1;
@@ -423,7 +456,9 @@
     // 5. Oma
     co.img = 'coco_boek'; SND.fx('fx_klop_klop', 0); await say(...TXT.s5a[0]);
     co.img = 'coco';
-    for (const l of TXT.s5a.slice(1)) await say(...l);
+    for (const l of TXT.s5a.slice(1)) {
+      if (/Enkeltje Spanje/.test(l[1])) await zakMoment(l); else await say(...l);
+    }
     // oma in haar stoel, armen over elkaar
     FAM.on = false;
     const rb = huisRect(...HP.raamBeneden);
@@ -432,10 +467,10 @@
     await ws(2400);
     E.camTo(camDuo(1.2), 500, 'out'); co.flip = true;
     await say(...TXT.s5b[0]); co.flip = false;
-    vera.img = E.has('vera_plaag') ? 'vera_plaag' : 'vera';
+    vera.img = 'vera_boos'; vera.sq = .05; E.tween(vera, { sq: 0 }, 400, 'back');
     E.camTo({ x: vera.x + 8, y: rb[1] + rb[3] * .45, z: 3.6, focus: .9 }, 500, 'out'); await ws(1900);
     const us = pose(co, 'coco_schrik'); E.camTo(camDuo(1.2), 600); await ws(900); us();
-    vera.img = 'vera'; FAM.on = true; FAM.next = E.t + 2;
+    vera.img = 'vera'; E.remove('zak'); FAM.on = true; FAM.next = E.t + 2;
 
     // 6. Jopie
     const zr = huisRect(...HP.zolderRaam);
@@ -555,7 +590,7 @@
     async macho(co, pi, L) { machoRen(); await ws(900); await say(...L[0]); },
     async tenen(co, pi, L) { pi.bob = 1.5; pi.bobSpeed = 14; await say(...L[0]); pi.bob = 0; },
     async mijter(co, pi, L) { await walkTo(pi, [co.x + 26, co.y + 1], 1100); pi.flip = true; co.flip = true; co.sq = .08; E.tween(co, { sq: 0 }, 300); await say(...L[0]); await terug(); },
-    async oma(co, pi, L) { const v = E.get('vera'); co.flip = true; const u = pose(co, 'coco_zwaai'); await say(...L[0]); if (v) v.img = E.has('vera_plaag') ? 'vera_plaag' : 'vera_boos';
+    async oma(co, pi, L) { const v = E.get('vera'); co.flip = true; const u = pose(co, 'coco_zwaai'); await say(...L[0]); if (v) v.img = 'vera_boos';
       u(); const u3 = pose(co, 'coco_schrik'); await say(...L[1]); u3(); co.flip = false; await ws(1500); if (v) v.img = 'vera'; },
     async slim(co, pi, L) { const u = pose(pi, 'pieture_oogrol'); await say(...L[0]); u(); },
     async appen(co, pi, L) { const u = pose(pi, 'pieture_appen'); await ws(1500); const u2 = pose(co, 'coco_oogrol'); await say(...L[0]); await say(...L[1]); u(); u2(); },

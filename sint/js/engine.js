@@ -37,9 +37,9 @@
     jopie: [F('jopie'), C('jopie_voor'), 'art/jopie.png'], jopie_naai: [F('jopie_naai'), C('jopie_naai'), C('jopie_voor'), 'art/jopie.png'],
     jopie_idle: [C('jopie_idle')], jopie_naai_idle: [C('jopie_naai_idle'), C('jopie_idle')],
     mark: [F('mark'), C('mark_voor'), 'art/mark.png'], storm: [F('storm'), C('storm_voor'), 'art/storm.png'],
-    bobby: [F('bobby'), C('bobby_voor'), 'art/bobby.png'], vera: [F('vera'), C('vera_voor'), 'art/vera.png'],
-    mark_idle: [C('mark_idle')], storm_idle: [C('storm_idle')], bobby_idle: [C('bobby_idle')], vera_idle: [C('vera_idle')], macho_idle: [C('macho_idle')],
-    vera_boos: [F('vera_boos'), C('vera_boos'), C('vera_voor'), 'art/vera.png'], vera_plaag: [C('vera_plaag')],
+    bobby: [F('bobby'), C('bobby_voor'), 'art/bobby.png'], vera: [C('vera_rustig'), F('vera'), C('vera_voor'), 'art/vera.png'], // rustig, armen over elkaar, klein lachje (geen vingertje)
+    mark_idle: [C('mark_idle')], storm_idle: [C('storm_idle')], bobby_idle: [C('bobby_idle')], vera_idle: [C('vera_knipper')], macho_idle: [C('macho_idle')],
+    vera_boos: [F('vera_boos'), C('vera_boos'), C('vera_voor'), 'art/vera.png'], vera_plaag: [F('vera_boos'), C('vera_boos')],
     macho: [F('macho'), C('macho_voor'), 'art/macho.png'], macho_ren: [F('macho_ren'), C('macho_ren')],
     // Ozosnel: liefst met ruiters erop (ozosnel_rijden), anders het paard los (uit de oude slee geknipt)
     rijden: [F('ozosnel_rijden')], rijden_stap: [F('ozosnel_rijden_stap')], rijden_stil: [F('ozosnel_rijden_stil'), F('ozosnel_rijden')],
@@ -51,7 +51,7 @@
   // Info over strips: frames/fps/kijkrichting. Strips in art/cast met breedte = n x hoogte worden vanzelf herkend.
   const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { fps: 8, eenmalig: true }, coco_zwaai_anim: { fps: 7, eenmalig: true }, pieture_anim: { fps: 6, eenmalig: true }, paard_staand_idle: { fps: 4, loop: true },
     pieture_idle: { fps: 4 }, coco_lopen: { fps: 9 }, pieture_lopen: { fps: 10 }, pieture_blij_idle: { fps: 8 }, pieture_blij_anim: { fps: 9 },
-    vera_idle: { fps: 3 }, bobby_idle: { fps: 3 }, mark_idle: { fps: 3 }, storm_idle: { fps: 3 }, macho_idle: { fps: 4 }, jopie_idle: { fps: 3 }, jopie_naai_idle: { fps: 4 }, vera_plaag: { fps: 5 },
+    vera_idle: { fps: 9 }, bobby_idle: { fps: 3 }, mark_idle: { fps: 3 }, storm_idle: { fps: 3 }, macho_idle: { fps: 4 }, jopie_idle: { fps: 3 }, jopie_naai_idle: { fps: 4 }, vera_plaag: { fps: 5 },
     rijden: { fps: 10 }, paard: { fps: 10 } };
   const BUILD = window.BUILD || '';
   function loadOne(src) { return new Promise(res => { const i = new Image(); i.onload = () => { i._src = src; res(i); }; i.onerror = () => res(null); i.src = src + (BUILD ? '?v=' + BUILD : ''); }); }

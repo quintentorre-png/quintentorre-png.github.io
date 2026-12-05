@@ -79,6 +79,28 @@
     gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.16, t + .01); gn.gain.setValueAtTime(.16, t + .16); gn.gain.linearRampToValueAtTime(0, t + .2);
     o.connect(gn); gn.connect(master); o.start(t); o.stop(t + .22);
   };
+  // zak: zwiep + doffe plof op de grond
+  S.zak = function () {
+    if (!ctx || S.muted) return; const t = ctx.currentTime;
+    const n = ctx.createBuffer(1, ctx.sampleRate * .35, ctx.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) { const k = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * k) * .5; }
+    const sb = ctx.createBufferSource(); sb.buffer = n; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(500, t); bp.frequency.exponentialRampToValueAtTime(2200, t + .3); bp.Q.value = 1.2;
+    sb.connect(bp); bp.connect(master); sb.start(t);
+    const o = ctx.createOscillator(), gn = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t + .34); o.frequency.exponentialRampToValueAtTime(45, t + .55);
+    gn.gain.setValueAtTime(0, t + .34); gn.gain.linearRampToValueAtTime(.6, t + .345); gn.gain.exponentialRampToValueAtTime(.001, t + .6); o.connect(gn); gn.connect(master); o.start(t + .33); o.stop(t + .62);
+  };
+  // olé: korte flamenco-gitaarslag (Karplus-Strong), E-F-E zoals in Spanje
+  S.ole = function () {
+    if (!ctx || S.muted) return; const t0 = ctx.currentTime + .05, sr = ctx.sampleRate;
+    const snaar = (f, t, vol) => {
+      const len = Math.floor(sr * 1.4), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0), p = Math.max(2, Math.round(sr / f));
+      for (let i = 0; i < p; i++) d[i] = Math.random() * 2 - 1;
+      for (let i = p; i < len; i++) d[i] = (d[i - p] + d[i - p + 1]) * .4985;
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = vol; s.connect(g); g.connect(master); s.start(t);
+    };
+    const akk = { E: [82.4, 123.5, 164.8, 207.7, 246.9, 329.6], F: [87.3, 130.8, 174.6, 220, 261.6, 349.2] };
+    [['F', 0], ['E', .32], ['F', .5], ['E', .68]].forEach(([a, tt], j) => akk[a].forEach((f, i) => snaar(f, t0 + tt + i * .012, j === 3 ? .16 : .11)));
+  };
   S.woef = function () {
     if (!ctx || S.muted) return; const t = ctx.currentTime, o = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(180, t + .16); lp.type = 'lowpass'; lp.frequency.value = 1200;
