@@ -167,14 +167,14 @@
     [co, pi].forEach(a => Object.assign(a, { inSlee: false, clip: null, seat: null, shadow: true, idle: undefined, alpha: 1, z: 11, flip: false }));
     co.h = SZ.coco; pi.h = SZ.pieture; co.x = sl.x + 40; co.y = sl.y + 2; pi.x = sl.x + 10; pi.y = sl.y + 4;
     co.sq = .1; pi.sq = .14; E.tween(co, { sq: 0 }, 420, 'back'); E.tween(pi, { sq: 0 }, 420, 'back');
-    SND.fx('ozosnel_snuiven', .5);
+    
   }
   // opstijgen: duo loopt naar het paard en zit erop; paard stapt aan en galoppeert weg
   async function opstijgen(sl, co, pi) {
     walkTo(co, [sl.x + 30, sl.y + 2], 1500); await walkTo(pi, [sl.x + 8, sl.y + 3], 1600);
     if (E.has('rijden')) { co.alpha = pi.alpha = 0; sl.img = E.has('rijden_stil') ? 'rijden_stil' : 'rijden'; sl.h = SZ.rijden; sl.idleLoop = false; }
     else { co.seat = [-.15, -.25, .6]; pi.seat = [-.36, -.22, .55]; co.h = sl.h * .9; pi.h = sl.h * .75; sl.img = 'paard'; }
-    co.inSlee = pi.inSlee = true; co.shadow = pi.shadow = false; SND.fx('ozosnel_snuiven', .5);
+    co.inSlee = pi.inSlee = true; co.shadow = pi.shadow = false; 
   }
   // lopen met loop-animatie (als die er is)
   async function walkTo(a, [x, y], ms) {
@@ -706,7 +706,7 @@
     E.camTo({ x: 240, y: 150, z: 1.15, focus: 1 }, 2000);
     await opstijgen(sl, co, pi);
     E.scene.tick = t => { followSlee(sl, co, pi, { on: false })(); famTick(t); };
-    SND.fx('ozosnel_snuiven', .6); await sleep(500); SND.fx('ozosnel_hoeven_straat', .6);
+    await sleep(500); SND.fx('ozosnel_hoeven_straat', .6);
     if (E.has('rijden_stap')) { sl.img = 'rijden_stap'; await E.tween(sl, { x: sl.x + 60 }, 1600, 'in'); }
     sl.img = 'rijden'; sl.bob = 1.2; SND.fx('ozosnel_hoeven_dak', .5); await E.tween(sl, { x: 680, y: -90 }, 3600, 'in');
     if (E.img.bg_bb10) await bakboord10();
@@ -766,7 +766,7 @@
     await walkTo(co, [334, 196], 900); E.tween(co, { h: 60 }, 1000, 'io'); await walkTo(co, [338, 236], 1000);
     E.tween(co, { h: 64 }, 900, 'io'); await walkTo(co, [sl.x - 30, BB.straat], 900);
     await opstijgen(sl, co, pi); sl.h = 120;
-    SND.fx('ozosnel_snuiven', .6); await ws(400);
+    await ws(400);
     sl.img = 'rijden'; sl.bob = 1.2; SND.fx('ozosnel_hoeven_dak', .5);
     E.tween(sl, { x: 700, y: -80 }, 6500, 'in');
     await say(...TXT.weg[0]); await say(...TXT.weg[1]);
