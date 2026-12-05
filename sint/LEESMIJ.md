@@ -2,13 +2,23 @@
 
 **Live:** https://quintentorre-png.github.io/sint/
 
-## Zo gebruik je het op de avond
-1. Laptop met Chrome, aangesloten op de tv (HDMI). Geen kabel? Chrome-menu → *Casten…* → *Tabblad casten*.
-2. Open de link hierboven, zet het geluid aan en druk op **F** voor volledig scherm.
-3. Jopie scant de QR-code met haar telefoon. Haar telefoon is de afstandsbediening: Start, de code intypen, de knoppen en de naaigame.
-4. Daarna loopt alles vanzelf: filmpje (± 3 min) → puzzel (15 min) → keuze → naaigame → slot met de Bakboord-voorraadkast.
+## Draaiboek voor de avond
+**Vooraf (Lou of jij):**
+1. Print `print/qr_jopie.pdf` (A4, twee kaartjes; één reserve). Leg het kaartje onder de surprise.
+2. Laptop aan de tv via HDMI, geluid van de tv aan, laptop aan de oplader.
+3. Open in Chrome https://quintentorre-png.github.io/sint/ en klik op **🔥 Haardvuur aan**. De laptop gaat op volledig scherm met een knisperend haardvuur. (Geen YouTube nodig: dít is het haardvuur.)
+4. Laat de laptop zo staan, niet dichtklappen. Het scherm blijft aan.
 
-Werkt de telefoon niet (wifi), dan kan alles ook op de laptop: datum typen in de zwarte balk + Enter, knoppen aanklikken, naaigame met het toetsenbord.
+**Wat Jopie doet:**
+1. Ze vindt het kaartje onder de surprise en scant de QR-code met haar telefoon.
+2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend (op Android volledig scherm, op iPhone zo goed als het gaat) en op de tv dooft het vuur.
+3. De show begint: filmpje (± 3 min) → puzzel met het gedicht (15 min, datum intypen op de telefoon) → keuze → naaigame (sturen met de telefoon) → slot: het cadeau ligt op de Bakboord in de voorraadkast.
+
+**Als er iets misgaat:**
+- Telefoon verbindt niet (wifi/netwerk): druk op de laptop op **Spatie** om te starten. De datum kan ook op de laptop getypt worden (zwarte balk + Enter), knoppen kun je aanklikken.
+- Iets hangt: **Shift+N** slaat de stap over.
+- Pagina per ongeluk dicht: opnieuw openen, Haardvuur aan, of **▶ Meteen starten**.
+- De koppelcode staat vast (`jopie-gzw42`), dus de geprinte QR werkt altijd, ook na herladen.
 
 ## Spelleider-toetsen (druk ? voor dit lijstje op het scherm)
 - Spatie / → : volgende zin
@@ -18,6 +28,7 @@ Werkt de telefoon niet (wifi), dan kan alles ook op de laptop: datum typen in de
 
 ## Aanpassen
 Alle teksten, de code (23-11-2025), het gedicht en de tijd staan bovenaan `index.html` (CONFIG en TXT).
+Nieuwe QR nodig (andere code)? Pas `linkKey` aan en draai `python3 print/maak_qr.py`.
 Testen per stuk: `index.html?fase=puzzel`, `?fase=game`, `?fase=slot`.
 
 ## Wat is wat

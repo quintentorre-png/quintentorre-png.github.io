@@ -6,6 +6,7 @@
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination); } catch (e) { ctx = null; }
   };
+  S.ctx = () => ctx;
   // ---- muziek met crossfade
   let cur = null;
   S.music = function (name, vol = S.musicVol, fade = 1500) {

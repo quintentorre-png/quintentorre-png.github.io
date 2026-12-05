@@ -24,15 +24,17 @@
   <div id="start" class="layer">
     <div class="startbox">
       <h1>Zet mij aan!</h1>
-      <p class="sub">Een boodschap van de Sint voor <b>Jopie</b></p>
+      <p class="sub">Voor de spelleider: laptop aan de tv, geluid aan, en klik op <b>Haardvuur aan</b>.<br>Het scherm gaat dan op volledig scherm met een knisperend haardvuur.<br>Zodra Jopie de QR-code scant en op haar telefoon op <b>Start</b> tikt, begint de show.</p>
       <div id="qrwrap" class="hidden">
         <div id="qr"></div>
-        <p id="qrtxt">Jopie, scan mij met je telefoon.<br><small>Je telefoon is de afstandsbediening.</small></p>
+        <p id="qrtxt">Telefoon: nog niet verbonden.<br><small>(Dit is dezelfde code als op het briefje.)</small></p>
       </div>
-      <button class="btn pulse" id="goBtn">▶ Start</button>
-      <p class="hulp">Geluid aan · volledig scherm (F) · spelleider: druk op ?</p>
+      <button class="btn pulse" id="goBtn">🔥 Haardvuur aan</button>
+      <button class="btn alt" id="nuBtn">▶ Meteen starten</button>
+      <p class="hulp">Laat de laptop daarna gewoon open staan (niet dichtklappen). Spelleider: druk op ? voor de toetsen.</p>
     </div>
   </div>
+  <canvas id="vuur" class="layer hidden"></canvas>
 
   <div id="code" class="layer hidden">
     <div id="timer">15:00</div>
@@ -62,7 +64,8 @@
     Shift+M &nbsp;timer −1 minuut<br>
     Shift+C &nbsp;code als goed rekenen<br>
     M &nbsp;geluid aan/uit · F &nbsp;volledig scherm<br>
-    ? &nbsp;dit venster aan/uit
+    ? &nbsp;dit venster aan/uit<br>
+    <span id="helpStat">Telefoon: ?</span>
   </div>
 </div></div>
 
@@ -75,6 +78,8 @@ const CONFIG = {
   // Bloemenjas 30-04-2022 · Krokodillenhemd 23-06-2021 (DAG) · Teddyjasje 12-11-2023 (MAAND, via wegstrepen)
   // Pufferjas 17-03-2025 (JAAR) · Grijze winkeltrui, geen Joop-label, 05-12-2024 (afleider). Oplossing 23-11-2025.
   code: { d: 23, m: 11, y: 2025 },
+  // Vaste koppelcode voor de geprinte QR-code (print/qr_jopie.pdf). Verander je dit, print dan een nieuwe QR.
+  linkKey: 'jopie-gzw42',
   minuten: 15,
   hintsNaMinuten: [5, 10, 13],
   gedicht: [
@@ -123,6 +128,7 @@ const TXT = {
 <script src="js/engine.js"></script>
 <script src="js/decor.js"></script>
 <script src="js/geluid.js"></script>
+<script src="js/vuur.js"></script>
 <script src="js/show.js"></script>
 </body>
 </html>

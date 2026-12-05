@@ -18,6 +18,7 @@
   let LINK = null, phoneOK = false; const H = { code: null, knop: null };
   try {
     if (window.JopieLink) LINK = JopieLink.host({
+      key: CONFIG.linkKey,
       onMessage: m => {
         if (m.t === 'stuur' || m.t === 'voet') { const f = $('#gameWrap iframe'); if (f && f.contentWindow) f.contentWindow.postMessage(Object.assign({ type: 'ctrl' }, m), '*'); return; }
         if (m.t === 'code' && H.code) H.code(String(m.v || ''));
@@ -26,7 +27,8 @@
       onStatus: s => {
         phoneOK = s === 'verbonden';
         $('#qrwrap').classList.toggle('ok', phoneOK);
-        if (phase === 'start') $('#qrtxt').innerHTML = phoneOK ? 'Verbonden! 🎉<br><small>Druk op <b>Start</b> op je telefoon.</small>' : 'Jopie, scan mij met je telefoon.<br><small>Je telefoon is de afstandsbediening.</small>';
+        $('#qrtxt').innerHTML = phoneOK ? 'Telefoon verbonden ✔<br><small>Tik op de telefoon op Start om te testen, of klik Haardvuur aan.</small>' : 'Telefoon: nog niet verbonden.<br><small>(Dit is dezelfde code als op het briefje.)</small>';
+        $('#helpStat').textContent = 'Telefoon: ' + (phoneOK ? 'verbonden ✔' : s);
         $('#phoneStat').classList.toggle('weg', s === 'weg' && phase !== 'start');
       }
     });
@@ -37,7 +39,7 @@
   if (LINK) {
     show('#qrwrap'); $('#qr').appendChild(LINK.qrCanvas(330));
     phone('keuze', { knoppen: ['▶ Start!'] });
-    H.knop = () => { if (phase === 'start') begin(); };
+    H.knop = () => { if (phase === 'start' || phase === 'vuur') begin(); };
   }
 
   // ------------------------------------------------------------ tekstvak
@@ -483,14 +485,31 @@
     const co = E.get('coco'); if (co) { co.img = 'coco'; co.flip = false; } const pi = E.get('pieture'); if (pi) pi.img = 'pieture';
     E.fade = 0;
   }
-  let begun = false;
+  let begun = false, wakeLock = null;
+  async function keepAwake() { try { if (navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); } } catch (e) {} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && phase !== 'start') keepAwake(); });
+  const fullscreen = () => { try { document.documentElement.requestFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+  // wachtstand: haardvuur tot Jopie op Start tikt
+  function klaarzetten() {
+    if (phase !== 'start') return;
+    SND.init(); fullscreen(); keepAwake();
+    phase = 'vuur'; hide('#start'); const v = $('#vuur'); v.classList.remove('hidden'); v.style.opacity = 1;
+    document.body.style.cursor = 'none';
+    VUUR.start(v, SND.ctx());
+    phone('keuze', { knoppen: ['▶ Start!'] });
+  }
   async function begin() {
-    if (begun) return; begun = true; SND.init();
-    phase = 'film'; hide('#start'); $('#phoneStat').classList.remove('hidden');
-    try { document.documentElement.requestFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+    if (begun) return; begun = true; SND.init(); keepAwake();
+    const wasVuur = phase === 'vuur'; phase = 'film'; hide('#start');
+    if (!wasVuur) fullscreen();
+    phone('tekst', { tekst: 'Kijk naar de tv! 📺' });
+    E.fade = 1; E.letterbox = 1;
+    if (wasVuur) { const v = $('#vuur'); v.style.transition = 'opacity 2.5s'; v.style.opacity = 0; VUUR.fadeOut(2500); await sleep(2700); hide('#vuur'); }
+    document.body.style.cursor = 'none';
     run();
   }
-  $('#goBtn').onclick = begin;
+  $('#goBtn').onclick = klaarzetten;
+  $('#nuBtn').onclick = begin;
 
   // ------------------------------------------------------------ toetsen
   window.addEventListener('keydown', e => {
@@ -502,7 +521,7 @@
     if (e.shiftKey && e.key === 'C') { if (puzzelExtra && puzzelExtra.goed) puzzelExtra.goed(); return; }
     if (e.key === 'm' || e.key === 'M') { SND.toggleMute(); return; }
     if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); else document.exitFullscreen(); return; }
-    if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') { if (phase === 'start') { begin(); return; } if (skipLine) { e.preventDefault(); skipLine(); } }
+    if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter') { if (phase === 'vuur') { begin(); return; } if (skipLine) { e.preventDefault(); skipLine(); } }
   });
   $('#dlg').addEventListener('click', () => skipLine && skipLine());
   window.addEventListener('message', e => { const d = e.data || {}; if (d.type === 'naaigame-tril') tril(d.ms || 120); });
