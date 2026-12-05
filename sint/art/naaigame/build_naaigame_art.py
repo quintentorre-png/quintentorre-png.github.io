@@ -17,6 +17,8 @@ LIJST = {
     'paspop_hd':      ('paspop.png', {}),
     'catwalk_hd':     ('catwalk.png', {}),
     'jopie_loop_hd':  ('jopie_catwalk.png', {'fw': 128, 'fh': 128}),
+    'coco_zwaai_hd':  ('../cast/coco_zwaai_anim.png', {'fw': 128, 'fh': 128}),
+    'pieture_juich_hd': ('../cast/pieture_juich.png', {}),
     'handen':         ('objecten/handen.png', {'scale': 3}),
     'speld':          ('objecten/speld.png', {'scale': 2.5}),
     'knoop':          ('objecten/knoop_rood.png', {'scale': 1}),

@@ -933,6 +933,12 @@ class Show extends Phaser.Scene {
     }
     this.flashT = 0;
     // Oma Vera op de eerste rij
+    // Coco Sintel en Haute Pieture kijken mee vanaf de zijkant
+    if (this.textures.exists('coco_zwaai_hd')) {
+      if (!this.anims.exists('hd_coco')) this.anims.create({ key: 'hd_coco', frames: this.anims.generateFrameNumbers('coco_zwaai_hd'), frameRate: 7, repeat: -1, yoyo: true });
+      this.add.sprite(W - 60, 545, 'coco_zwaai_hd').setOrigin(.5, 1).setScale(1.9).setFlipX(true).setDepth(14).play('hd_coco');
+    }
+    if (this.textures.exists('pieture_juich_hd')) { const pj = this.add.image(W - 190, 545, 'pieture_juich_hd').setOrigin(.5, 1).setScale(1.6).setFlipX(true).setDepth(14); this.tweens.add({ targets: pj, y: 530, yoyo: true, repeat: -1, duration: 300, ease: 'Sine.easeOut' }); }
     this.VH = this.textures.exists('vera_juich_hd');
     this.vera = this.add.sprite(130, 540, this.VH ? 'vera_idle_hd' : 'vera_idle').setOrigin(.5, 1).setScale(this.VH ? 1.9 : 2.6).setDepth(14); this.oma = new Oma(this, 230, 300, 260);
     if (this.VH && !this.anims.exists('hd_juich_loop')) this.anims.create({ key: 'hd_juich_loop', frames: this.anims.generateFrameNumbers('vera_juich_hd'), frameRate: 9, repeat: -1, yoyo: true });
@@ -940,8 +946,8 @@ class Show extends Phaser.Scene {
     // de collectie op de paspop (spotlicht), Jopie loopt over de catwalk
     this.model = outfitRT(this, 220, 460, 110, 236, 1, false).setOrigin(.5, .5).setDepth(12);
     if (this.HD && this.textures.exists('jopie_loop_hd')) {
-      this.model.setPosition(W - 170, 300).setScale(.8).setAlpha(0);
-      this.add.image(W - 170, 300, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.6).setAlpha(.45).setDepth(11);
+      this.model.setPosition(W - 175, 230).setScale(.62).setAlpha(0);
+      this.add.image(W - 175, 230, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.6).setAlpha(.45).setDepth(11);
       this.tweens.add({ targets: this.model, alpha: 1, duration: 800, delay: 600 });
       if (!this.anims.exists('hd_loop')) this.anims.create({ key: 'hd_loop', frames: this.anims.generateFrameNumbers('jopie_loop_hd'), frameRate: 8, repeat: -1 });
       this.jop = this.add.sprite(W / 2, 335, 'jopie_loop_hd').setOrigin(67 / 128, 118 / 128).setScale(.9).setDepth(13).play('hd_loop');
