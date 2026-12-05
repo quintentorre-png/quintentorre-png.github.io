@@ -57,7 +57,7 @@ const CONFIG = {
   level1ObstakelsVanaf: .5,
   uitleg: { kop: 'Pas op!', tekst: 'Spring over spelden en knopen\n(middelste knop: SPRING)\n\nPak mijters voor bonuspunten:\ndaar naai je gewoon overheen!' },
   // reaction corner in de kamer aan de Bakboordstraat 10
-  hoek: { jopie: { x: 118, y: 72 }, vera: { x: 272, y: 224, schaal: 1 } },  // posities in de kamer-art (480x270)
+  hoek: { jopie: { x: 210, y: 96 }, vera: { x: 420, y: 262, schaal: 1 } },  // jopie = linksboven van de naaihoek (150x176)  // posities in de kamer-art (480x270)
   // Oma Vera (Ada). *woorden tussen sterretjes* worden schuin gedrukt
   oma: {
     start: 'Nou, start jij maar, Joop. Ik wacht wel en val *heus niet* in slaap hoor.',
@@ -274,21 +274,22 @@ function drawOutfitRT(rt, cx, cy, s, model, upto = 2, gridFor = -1) {
   }
 }
 // het echte kledingstuk (pixelart) op de paspop. anker: punt (ax,ay) van de kleding valt op hoogte py van de paspop
-const KLEDING = [{ s: .8, ax: 64, ay: 14, py: 86, y0: 11, y1: 117 }, { s: .85, ax: 64, ay: 14, py: 38, y0: 11, y1: 119 }, { s: .9, ax: 64, ay: 12, py: 36, y0: 7, y1: 120 }];
+// kleding_i = 128x200, passend om de paspop gemaakt (kleding/pas_aan.py); pop staat daarin op (16,4). y0/y1 = boven/onderkant
+const KLEDING = [{ y0: 84, y1: 155, w: 78 }, { y0: 47, y1: 122, w: 52 }, { y0: 44, y1: 136, w: 66 }];
 function paspopMet(scene, x, top, k, i, reveal = 1) {
   const c = scene.add.container(x, top), HD = scene.textures.exists('paspop_hd');
   c.add(HD ? scene.add.image(0, 0, 'paspop_hd').setOrigin(.5, 0).setScale(k) : scene.add.image(0, -8 * k, 'paspop').setOrigin(.5, 0).setScale(k * .86));
   const A = KLEDING[i], key = 'kleding_' + i;
   let g = null, naad = null;
   if (A && scene.textures.exists(key)) {
-    g = scene.add.image(-A.ax * A.s * k, (A.py - A.ay * A.s) * k, key).setOrigin(0).setScale(A.s * k);
-    naad = scene.add.rectangle(0, 0, 128 * A.s * k * .8, Math.max(2, k * 1.2), 0xffe9a0).setOrigin(.5).setVisible(false);
+    g = scene.add.image(-64 * k, -4 * k, key).setOrigin(0).setScale(k);
+    naad = scene.add.rectangle(0, 0, A.w * k, Math.max(2, k * 1.2), 0xffe9a0).setOrigin(.5).setVisible(false);
     c.add([g, naad]);
   }
   const api = { c, g, setReveal(f) {
     if (!g) return; f = Phaser.Math.Clamp(f, 0, 1);
-    const h = f >= 1 ? 128 : A.y0 + (A.y1 - A.y0) * f; g.setCrop(0, 0, 128, h);
-    naad.setVisible(f > 0 && f < 1); naad.y = g.y + h * A.s * k; naad.alpha = .6 + Math.sin(scene.time.now / 60) * .4;
+    const h = f >= 1 ? 200 : A.y0 + (A.y1 - A.y0) * f; g.setCrop(0, 0, 128, h);
+    naad.setVisible(f > 0 && f < 1); naad.y = g.y + h * k; naad.alpha = .6 + Math.sin(scene.time.now / 60) * .4;
   } };
   api.setReveal(reveal);
   return api;
@@ -595,12 +596,14 @@ function buildCorner(scene, x, y, width) {
   if (HD) {
     const C = CONFIG.hoek, s = width / 480;
     const bg = scene.add.image(0, 0, 'kamer_hd').setOrigin(0).setScale(s);
-    const gl = scene.add.image((C.jopie.x + 50) * s, (C.jopie.y + 60) * s, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(.9 * s).setAlpha(.35);
-    const jop = scene.add.sprite(C.jopie.x * s, C.jopie.y * s, 'jopie_naai_hd', 0).setOrigin(0).setScale(s);
+    const NH = scene.textures.exists('jopie_naaihoek_hd'), JK = NH ? 'jopie_naaihoek_hd' : 'jopie_naai_hd';
+    const jop = scene.add.sprite(C.jopie.x * s, C.jopie.y * s, JK, 0).setOrigin(0).setScale(s);
+    // warm lampje boven de machine
+    const gl = scene.add.image((C.jopie.x + 38) * s, (C.jopie.y + 62) * s, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(.7 * s).setAlpha(.45);
     const vera = scene.add.sprite(C.vera.x * s, C.vera.y * s, 'vera_idle_hd').setOrigin(62 / 128, 123 / 128).setScale(s * C.vera.schaal);
-    c.add([bg, gl, jop, vera]);
+    c.add([bg, jop, gl, vera]);
     if (!scene.anims.exists('hd_naai')) {
-      scene.anims.create({ key: 'hd_naai', frames: scene.anims.generateFrameNumbers('jopie_naai_hd'), frameRate: 8, repeat: -1 });
+      scene.anims.create({ key: 'hd_naai', frames: scene.anims.generateFrameNumbers(JK), frameRate: 8, repeat: -1 });
       scene.anims.create({ key: 'hd_juich', frames: scene.anims.generateFrameNumbers('vera_juich_hd'), frameRate: 9, repeat: 1, yoyo: true });
       scene.anims.create({ key: 'hd_schrik', frames: scene.anims.generateFrameNumbers('vera_schrik_hd'), frameRate: 10, repeat: 0 });
     }
@@ -612,7 +615,7 @@ function buildCorner(scene, x, y, width) {
       if (mood === 'juich' || mood === 'schrik') vera.play('hd_' + mood); else { vera.stop(); vera.setTexture('vera_idle_hd'); }
       back = scene.time.delayedCall(mood === 'schrik' ? 1500 : 1700, () => { vera.stop(); vera.setTexture('vera_idle_hd'); });
     };
-    return { c, jop, vera, setMood, h: 270 * s, mond: { x: x + (C.vera.x - 2) * s, y: y + (C.vera.y - 92) * s }, focus: { x: x + (C.jopie.x + 44) * s, y: y + (C.jopie.y + 92) * s },
+    return { c, jop, vera, setMood, h: 270 * s, mond: { x: x + (C.vera.x - 2) * s, y: y + (C.vera.y - 92) * s }, focus: { x: x + (C.jopie.x + 76) * s, y: y + (C.jopie.y + 96) * s },
       sewing(on) { const a = jop.anims; if (on) { if (a.isPaused) a.resume(); else if (!a.isPlaying) jop.play('hd_naai'); } else if (a.isPlaying) a.pause(); } };
   }
   // reserve-pixelart
