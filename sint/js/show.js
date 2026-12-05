@@ -510,7 +510,8 @@
     await say(...TXT.s6[2]);
     pi.img = 'pieture_blij'; await say(...TXT.s6[3]); pi.img = 'pieture';
     const macho = E.get('macho'); E.camTo({ x: macho.x, y: macho.y - 12, z: 3, focus: .9 }, 700, 'out'); await ws(800);
-    SND.woef(); macho.sq = .15; E.tween(macho, { sq: 0 }, 300); await ws(1400);
+    await machoZegt(TXT.s6m ? TXT.s6m[0] : ['macho', 'Woof!']);   // Macho blaft mee, met eigen tekstvak (Q)
+    await ws(300);
     SND.musicVolume(.5, 1500);
 
     // 7. Het probleem
