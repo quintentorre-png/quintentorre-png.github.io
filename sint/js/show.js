@@ -206,7 +206,7 @@
     let { sl, co, pi } = sleeActors(-80, 128, 42); const cf = { on: true, dx: 40, dy: 0 };
     sc.tick = followSlee(sl, co, pi, cf); E.setScene(sc);
     E.camSet({ x: 160, y: 120, z: 1, focus: 1 });
-    fadeTo(0, 2500); titel('Coco Sintel & Haut Pieture');
+    fadeTo(0, 2500); titel('Coco Sintel & Haute Pieture');
     E.tween(sl, { x: 330 }, 9000, 'out');
     await ws(3500);
     E.camTo({ z: 1.7 }, 2500);
@@ -233,6 +233,7 @@
     await ws(2500);
     await say(...TXT.s3[0]);
     co.img = 'coco_zwaai'; SND.ting(1760); await say(...TXT.s3[1]); co.img = 'coco';
+    for (const l of TXT.s3.slice(2)) await say(...l);
     E.tween(sl, { x: 1000, y: 160 }, 3500, 'in'); SND.fx('fx_overgang_whoosh', .5); await ws(1700); await fadeTo(1, 700);
 
     // 4. De Gozewijnstraat
@@ -489,14 +490,61 @@
   async function keepAwake() { try { if (navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); } } catch (e) {} }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && phase !== 'start') keepAwake(); });
   const fullscreen = () => { try { document.documentElement.requestFullscreen && !document.fullscreenElement && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+  // ---------- YouTube-haardvuur (wachtstand)
+  let ytPlayer = null;
+  if (/^https?:/.test(location.protocol)) { const t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t); }
+  const ytIdFrom = l => { if (!l) return null; const m = l.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(l) ? l : null); };
+  function startYT(ids) {
+    return new Promise(res => {
+      if (!window.YT || !YT.Player) return res(false);
+      let i = 0; show('#yt');
+      const tryNext = () => {
+        if (i >= ids.length) { hide('#yt'); return res(false); }
+        const id = ids[i++];
+        if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} }
+        $('#yt').innerHTML = '<div id="ytp"></div>';
+        let done = false; const fin = ok => { if (done) return; done = true; clearTimeout(to); ok ? res(true) : tryNext(); };
+        const to = setTimeout(() => fin(false), 9000);
+        ytPlayer = new YT.Player('ytp', {
+          videoId: id, width: '100%', height: '100%',
+          playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, rel: 0, playsinline: 1, loop: 1, playlist: id, start: 300 + Math.floor(Math.random() * 1500) },
+          events: {
+            onReady: e => { try { e.target.unMute(); e.target.setVolume(70); e.target.playVideo(); } catch (x) {}
+              setTimeout(() => { try { if (!done && e.target.getPlayerState() !== 1) { e.target.mute(); e.target.playVideo(); } } catch (x) {} }, 2500); },
+            onStateChange: e => { if (e.data === 1) fin(true); if (e.data === 0) { try { e.target.seekTo(60); e.target.playVideo(); } catch (x) {} } },
+            onError: () => fin(false)
+          }
+        });
+      };
+      tryNext();
+    });
+  }
   // wachtstand: haardvuur tot Jopie op Start tikt
-  function klaarzetten() {
+  async function klaarzetten() {
     if (phase !== 'start') return;
     SND.init(); fullscreen(); keepAwake();
-    phase = 'vuur'; hide('#start'); const v = $('#vuur'); v.classList.remove('hidden'); v.style.opacity = 1;
-    document.body.style.cursor = 'none';
-    VUUR.start(v, SND.ctx());
+    phase = 'vuur'; hide('#start'); document.body.style.cursor = 'none';
     phone('keuze', { knoppen: ['▶ Start!'] });
+    const eigen = ytIdFrom(($('#ytLink').value || '').trim());
+    const ok = await startYT(eigen ? [eigen, ...CONFIG.haardvuurVideos] : CONFIG.haardvuurVideos);
+    if (!ok && phase === 'vuur') { const v = $('#vuur'); v.classList.remove('hidden'); v.style.opacity = 1; VUUR.start(v, SND.ctx()); }
+  }
+  // de grap: het haardvuur hapert, Coco duwt het beeld opzij
+  async function kaap() {
+    const yt = $('#yt'), vu = $('#vuur'); const bron = !yt.classList.contains('hidden') ? yt : vu;
+    show('#kaap'); bron.classList.add('glitch'); $('#ruis').classList.add('aan'); SND.ruis(1.3);
+    try { ytPlayer && ytPlayer.pauseVideo(); } catch (e) {}
+    await sleep(1300); $('#ruis').classList.remove('aan'); bron.classList.remove('glitch');
+    const kc = $('#kaapCoco'), kp = $('#kaapPiet');
+    kc.src = (E.img.coco_duw || E.img.coco || {})._src || ''; kp.src = (E.img.pieture_blij || E.img.pieture || {})._src || '';
+    kc.classList.add('in'); SND.fx('fx_overgang_whoosh', .5);
+    bron.style.transition = 'transform 1.3s cubic-bezier(.5,0,.3,1)'; bron.style.transform = 'translateX(-34%) rotate(-2deg)';
+    await sleep(900);
+    try { await say(...TXT.kaap[0]); kp.classList.add('in'); SND.ting(2093); await say(...TXT.kaap[1]); await say(...TXT.kaap[2]); } catch (e) {}
+    bron.style.transform = 'translateX(-115%) rotate(-7deg)'; kc.classList.add('weg'); kp.classList.add('weg');
+    try { ytPlayer && ytPlayer.setVolume(0); } catch (e) {} VUUR.fadeOut(800);
+    await sleep(1400);
+    hide('#yt'); hide('#vuur'); hide('#kaap'); try { ytPlayer && ytPlayer.destroy(); } catch (e) {} ytPlayer = null;
   }
   async function begin() {
     if (begun) return; begun = true; SND.init(); keepAwake();
@@ -504,7 +552,7 @@
     if (!wasVuur) fullscreen();
     phone('tekst', { tekst: 'Kijk naar de tv! 📺' });
     E.fade = 1; E.letterbox = 1;
-    if (wasVuur) { const v = $('#vuur'); v.style.transition = 'opacity 2.5s'; v.style.opacity = 0; VUUR.fadeOut(2500); await sleep(2700); hide('#vuur'); }
+    if (wasVuur) await kaap();
     document.body.style.cursor = 'none';
     run();
   }

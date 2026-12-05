@@ -40,6 +40,14 @@
     gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(v.vol, t + .004); gn.gain.exponentialRampToValueAtTime(.0005, t + v.d);
     o.connect(lp); o2.connect(lp); lp.connect(gn); gn.connect(master); o.start(t); o2.start(t); o.stop(t + v.d + .02); o2.stop(t + v.d + .02);
   };
+  // tv-ruis (voor de 'kaping' van het haardvuur)
+  S.ruis = function (sec = 1.2) {
+    if (!ctx || S.muted) return; const n = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .002 ? 1 : .5);
+    const s = ctx.createBufferSource(); s.buffer = n; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = .5;
+    const gn = ctx.createGain(); const t = ctx.currentTime; gn.gain.setValueAtTime(.35, t); gn.gain.setValueAtTime(.35, t + sec - .1); gn.gain.linearRampToValueAtTime(0, t + sec);
+    s.connect(bp); bp.connect(gn); gn.connect(master); s.start();
+  };
   // klein glinster-belletje (sparkles)
   S.ting = function (f = 1568) {
     if (!ctx || S.muted) return; const t = ctx.currentTime;

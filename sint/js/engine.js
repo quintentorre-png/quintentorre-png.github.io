@@ -25,6 +25,7 @@
     coco_zwaai: [F('coco_zwaai'), C('coco_zwaai'), C('coco_zwaaien'), F('coco'), C('coco_voor'), 'art/sint_staand.png'],
     coco_boek: [F('coco_boek'), C('coco_boek'), C('coco_voor'), 'art/sint_staand.png'],
     coco_joop: [F('coco_joop'), C('coco_joop_voor'), C('coco_voor'), 'art/sint_staand.png'],
+    coco_duw: [C('coco_duw')],
     pieture: [F('pieture'), C('pieture_voor'), C('pieture'), 'art/piet_staand.png'],
     pieture_blij: [F('pieture_blij'), C('pieture_juich'), C('pieture_blij'), F('pieture'), C('pieture_voor'), C('pieture'), 'art/piet_staand.png'],
     jopie: [F('jopie'), C('jopie_voor'), 'art/jopie.png'], jopie_naai: [F('jopie_naai'), C('jopie_naai'), C('jopie_voor'), 'art/jopie.png'],

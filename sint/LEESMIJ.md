@@ -6,12 +6,12 @@
 **Vooraf (Lou of jij):**
 1. Print `print/qr_jopie.pdf` (A4, twee kaartjes; één reserve). Leg het kaartje onder de surprise.
 2. Laptop aan de tv via HDMI, geluid van de tv aan, laptop aan de oplader.
-3. Open in Chrome https://quintentorre-png.github.io/sint/ en klik op **🔥 Haardvuur aan**. De laptop gaat op volledig scherm met een knisperend haardvuur. (Geen YouTube nodig: dít is het haardvuur.)
+3. Open in Chrome https://quintentorre-png.github.io/sint/ en klik op **🔥 Haardvuur aan**. De laptop gaat op volledig scherm en speelt een gewone YouTube-haardvuurvideo (8-10 uur). Wil je een ander filmpje, plak dan eerst de YouTube-link in het vakje. Geen internet of YouTube doet raar: dan komt er vanzelf een zelfgemaakt haardvuur.
 4. Laat de laptop zo staan, niet dichtklappen. Het scherm blijft aan.
 
 **Wat Jopie doet:**
 1. Ze vindt het kaartje onder de surprise en scant de QR-code met haar telefoon.
-2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend (op Android volledig scherm, op iPhone zo goed als het gaat) en op de tv dooft het vuur.
+2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend (op Android volledig scherm, op iPhone zo goed als het gaat). Op de tv hapert het haardvuur, ruis, en dan duwt Coco Sintel het filmpje opzij: "Pardon, schat, dit kanaal is gekaapt. Door mode."
 3. De show begint: filmpje (± 3 min) → puzzel met het gedicht (15 min, datum intypen op de telefoon) → keuze → naaigame (sturen met de telefoon) → slot: het cadeau ligt op de Bakboord in de voorraadkast.
 
 **Als er iets misgaat:**
