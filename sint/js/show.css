@@ -1,0 +1,91 @@
+/* VOICE: warm, ondeugend, sprookjesachtig. IDEA: een besneeuwd diorama (HD-2D) waar Coco en Pieture over het dorp vliegen.
+   COLOUR: nachtblauw, sneeuwwit, warm raamlicht, Sint-rood met goud. TYPE: Georgia. LAYOUT: tv-vullend 16:9. */
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-family:Georgia,'Times New Roman',serif;user-select:none;-webkit-user-select:none;cursor:default}
+#wrap{position:fixed;inset:0;display:grid;place-items:center;background:#000}
+#tv{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);overflow:hidden;background:#05070f;font-size:min(1.8vw,3.2vh)}
+#stage{position:absolute;inset:0;transition:filter 1.6s}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#glowcv{mix-blend-mode:screen;filter:blur(10px);opacity:.95;pointer-events:none}
+#stage.blur{filter:blur(6px) brightness(.55) saturate(.85)}
+.layer{position:absolute;inset:0}
+.hidden{display:none!important}
+#fade{background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
+
+/* tekstvak */
+#dlg{position:absolute;left:12%;right:12%;bottom:4.5%;min-height:5.2em;padding:1em 1.4em .9em;
+  background:linear-gradient(180deg,rgba(14,20,48,.92),rgba(6,9,26,.94));
+  border:1px solid rgba(243,210,122,.75);outline:1px solid rgba(243,210,122,.25);outline-offset:3px;border-radius:.25em;
+  font-size:1.3em;line-height:1.42;box-shadow:0 .6em 2em rgba(0,0,0,.65);text-shadow:0 2px 0 rgba(0,0,0,.6);transition:opacity .25s,transform .25s}
+#dlg.in{animation:dlgIn .28s ease-out}
+@keyframes dlgIn{from{opacity:0;transform:translateY(.6em)}}
+#dlg .name{position:absolute;top:-.95em;left:1.1em;padding:.1em .9em .15em;font-size:.78em;letter-spacing:.05em;
+  background:linear-gradient(#b3121f,#7c0c16);border:1px solid #f3d27a;border-radius:.2em;color:#fff6dc}
+#dlg.pieture .name{background:linear-gradient(#3a2a63,#221840)}
+#dlg .txt{min-height:2.84em}
+#dlg .more{position:absolute;right:.9em;bottom:.35em;font-size:.6em;color:#f3d27a;opacity:0;animation:blink 1s infinite}
+#dlg.klaar .more{opacity:1}
+@keyframes blink{50%{transform:translateY(.25em)}}
+#dlg.top{bottom:auto;top:17%}
+#titel{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:2.6em;letter-spacing:.08em;color:#fff6dc;text-shadow:0 0 30px #f3a64a,0 3px 0 #000;animation:titel 4s ease forwards}
+@keyframes titel{0%{opacity:0;letter-spacing:.3em}20%,80%{opacity:1;letter-spacing:.08em}100%{opacity:0}}
+
+/* start */
+#start{display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,rgba(19,34,77,.55),rgba(2,4,13,.9))}
+.startbox h1{font-size:4em;margin:0;letter-spacing:.04em;color:#fff6dc;text-shadow:0 0 30px #ffb85a,0 4px 0 #5c0810}
+.startbox .sub{opacity:.85;margin:.2em 0 1em;font-size:1.2em}
+#qrwrap{display:flex;align-items:center;gap:1.2em;justify-content:center;margin:.4em 0 1em;background:rgba(5,8,25,.75);border:1px solid rgba(243,210,122,.5);padding:.8em 1.2em;border-radius:.4em}
+#qr canvas{width:9em;height:9em;display:block;border-radius:.2em}
+#qrtxt{text-align:left;font-size:1.05em;margin:0}
+#qrtxt small{opacity:.7}
+#qrwrap.ok #qr{display:none}
+.hulp{font-size:.65em;opacity:.45;margin-top:1.8em}
+.btn{font:inherit;font-size:1.3em;padding:.55em 1.6em;border-radius:.3em;border:2px solid #f3d27a;background:linear-gradient(#c51a2a,#8e0f1a);color:#fff;cursor:pointer;box-shadow:0 .25em 0 #4c0710,0 0 1.2em rgba(255,180,90,.25);margin:.5em}
+.btn:hover,.btn:focus{filter:brightness(1.15);outline:none;transform:translateY(-2px)}
+.btn.alt{background:linear-gradient(#4b2a8a,#2c1857);box-shadow:0 .25em 0 #1a0d36}
+.pulse{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+
+/* code */
+#timer{position:absolute;top:4%;left:50%;transform:translateX(-50%);font:700 3.2em/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-shadow:0 0 18px #000;color:#fff6dc}
+#timer.laat{color:#ff5a5a;animation:pulse .6s infinite}
+#bar{position:absolute;top:24%;left:50%;transform:translate(-50%,-50%);width:56%;background:#000;border:2px solid #333;border-radius:.35em;padding:.4em .6em;display:flex;align-items:center;gap:.5em;box-shadow:0 0 60px rgba(0,0,0,.9)}
+#bar span{color:#888;font:1.5em ui-monospace,Menlo,Consolas,monospace}
+#inp{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:700 2.1em ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;caret-color:#f3d27a}
+#inp::placeholder{color:#444}
+#bar.schud{animation:schud .45s}
+#bar.goed{border-color:#5fd38a;box-shadow:0 0 60px rgba(95,211,138,.6)}
+@keyframes schud{20%,60%{transform:translate(-52%,-50%)}40%,80%{transform:translate(-48%,-50%)}}
+#barhelp{position:absolute;top:31%;left:50%;transform:translateX(-50%);opacity:.65;font-size:.85em;white-space:nowrap}
+#briefje{position:absolute;left:50%;top:37%;transform:translateX(-50%) rotate(-1deg);width:min(64%,36em);background:#f6ecd2;color:#3a2412;padding:.8em 1.3em 1em;border-radius:.15em;box-shadow:0 .4em 1.6em rgba(0,0,0,.7);font-size:.82em;line-height:1.34;text-align:center;
+  background-image:linear-gradient(rgba(140,90,40,.07) 1px,transparent 1px);background-size:100% 1.34em}
+#briefje h3{margin:0 0 .3em;font-size:1.15em;color:#8e0f1a}
+#clues{font-style:italic}
+#hint{position:absolute;right:3%;bottom:4%;width:34%;background:rgba(142,15,26,.94);border:1px solid #f3d27a;padding:.7em 1em;border-radius:.3em;font-size:.95em}
+
+/* keuze */
+#keuze{display:flex;align-items:flex-start;justify-content:center;gap:2em;padding-top:22%}
+#keuze .btn{font-size:1.7em}
+
+/* game */
+#gameWrap{background:#000}
+#gameWrap iframe{width:100%;height:100%;border:0}
+
+/* slot */
+#slot{display:grid;place-items:start center;padding-top:5%;pointer-events:none}
+#slot .kaart{text-align:center;background:linear-gradient(rgba(14,20,48,.88),rgba(6,9,26,.92));padding:.5em 2em .7em;border-radius:.3em;border:1px solid rgba(243,210,122,.75);box-shadow:0 0 50px rgba(255,190,100,.3);animation:dlgIn .8s ease-out}
+#slot h1{font-size:3em;margin:0;color:#fff6dc;text-shadow:0 0 25px #ffb85a}
+#slot p{font-size:1.5em;margin:.3em}
+#confetti{pointer-events:none;width:100%;height:100%}
+
+#phoneStat{position:absolute;right:1.2%;top:1.5%;font-size:.9em;opacity:.35}
+#phoneStat.weg{opacity:1;filter:grayscale(1);animation:pulse 1s infinite}
+#help{position:absolute;top:2%;right:2%;background:rgba(0,0,0,.88);padding:.8em 1em;border-radius:.4em;font:13px/1.55 system-ui,sans-serif;z-index:20}
+
+/* puzzel-indeling: timer rechtsboven, balk boven, gedicht links, praatwolk rechts */
+#code #timer{left:auto;right:3%;transform:none;top:3.5%}
+#bar{top:9%;width:52%}
+#barhelp{top:15.5%}
+#briefje{left:3%;top:21%;transform:rotate(-1.2deg);width:47%;font-size:.7em}
+#dlg.side{left:54%;right:3%;top:25%;bottom:auto;font-size:1.15em}
+#hint{right:3%;bottom:4%;width:43%}

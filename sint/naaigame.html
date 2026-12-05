@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tante Jopie Naait</title>
+<style>
+html,body{margin:0;height:100%;background:#1a0b2e;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#game{width:100%;height:100%}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:20px Arial,sans-serif}
+#qr{position:absolute;left:1.5vw;bottom:1.5vw;background:#fff;padding:10px;border-radius:12px;font:14px Arial,sans-serif;text-align:center;display:none;z-index:3}
+#qr canvas{display:block;width:120px;height:120px}
+</style>
+</head>
+<body>
+<div id="load">Naaimachine opwarmen…</div>
+<div id="game"></div>
+<div id="qr"><div id="qrc"></div>Scan met je telefoon</div>
+<script src="lib/phaser.min.js"></script>
+<script>if(!window.Phaser)document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"><\/script>')</script>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/mqtt.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="jopie-link.js"></script>
+<script>
+{
+// =====================================================================
+//  PERSOONLIJK MAKEN: teksten, stoffen en wat Oma Vera zegt
+// =====================================================================
+const CONFIG = {
+  introTitel: "Tante Jopie's Naaiatelier",
+  introSub: 'De Sint wil zien wat jij kunt!',
+  showTitel: "Tante Jopie's Collectie",
+  slotBericht: 'Laat het maar aan de Sint zien!',
+  levels: [
+    { kledingstuk: 'Rokje', stoffen: [
+      { naam: 'roze stippenstof', kleur: 0xff6fa8, patroon: 'stip', accent: 0xffd1e3 } ] },
+    { kledingstuk: 'Blouse', stoffen: [
+      { naam: 'mintgroen streepje', kleur: 0x3ddc97, patroon: 'streep', accent: 0xc8ffe6 },
+      { naam: 'paarse ruit', kleur: 0x8e5cff, patroon: 'ruit', accent: 0xc9b3ff } ] },
+    { kledingstuk: 'Funky jas', stoffen: [
+      { naam: 'mosterdgeel', kleur: 0xffc23d, patroon: 'stip', accent: 0x7a3cff },
+      { naam: 'disco-blauw', kleur: 0x2ec5ff, patroon: 'streep', accent: 0xffffff },
+      { naam: 'rode luipaard', kleur: 0xff4d4d, patroon: 'vlek', accent: 0x5a1a1a } ] }
+  ],
+  oma: {
+    start: ['Kom op Jopie, laat de Sint eens wat zien!'],
+    netjes: ['Prachtig kind!', 'Zo strak als een dekbedovertrek!', 'Dat heb je van mij, hoor.', 'Mooi recht!'],
+    ernaast: ['Ho ho, je zit ernaast!', 'Draaien Jopie, draaien!', 'Bril op, kind!'],
+    speld: ['Pas op, een speld!', 'Voet omhoog!'],
+    hop: ['Hop! Netjes!', 'Keurig gesprongen!'],
+    au: ['Au! Dat deed ik vroeger ook altijd.', 'Die naald kan wel wat hebben.'],
+    bling: ['Wat glimt dat mooi!', 'Bling bling!'],
+    rafel: ['Geeft niks, gewoon door!', 'Rustig aan, kind.'],
+    stof: ['Ooh, die stof is mooi!', 'Mooie lap, hoor!'],
+    klaar: ['Dat is een plaatje!', 'Om door een ringetje te halen!']
+  }
+};
+// =====================================================================
+
+const W = 960, H = 540, NX = 310, NY = 300, PANEL = 640;
+const STEP = 4, STITCH = 12, CH = 512;
+const VMIN = 120, VSTART = 170, VMAX = 430, ZP = 11, ZG = 28;
+// race/drift-besturing: draaien bouwt vaart op, de stof glijdt door in de bocht
+const TACC = 8.5, TDAMP = 3.2, GRIP_LO = 10, GRIP_HI = 4;
+const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+const SEG_LEN = [[7000], [5200, 5200], [4500, 4500, 4500]];
+const FONT = '"Arial Black", Arial, sans-serif';
+const FUNKY = [0xff00aa, 0x00e5ff, 0xb6ff00, 0xff7a00, 0x7a3cff, 0xffffff, 0x222222, 0xff2d55];
+const EMB = window.parent !== window;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------- besturing: telefoon (via ouderpagina of eigen koppeling) + toetsenbord als reserve ----------
+const Ctrl = { steer: 0, lift: false, connected: false };
+window.TanteJopieController = Ctrl;
+window.OUTFIT_DBG = () => OUTFIT.map(o => ({ acc: Math.round((o.acc || 0) * 100), fails: o.fails, s: o.stats }));
+function ctrlMsg(m) {
+  if (m.t === 'stuur') Ctrl.steer = Math.max(-1, Math.min(1, +m.v || 0));
+  if (m.t === 'voet') Ctrl.lift = !!m.v;
+  Ctrl.connected = true;
+}
+window.addEventListener('message', e => { const d = e.data; if (d && d.type === 'ctrl') ctrlMsg(d); if (d && d.type === 'naaigame-skip') done(); });
+let LINK = null;
+if (!EMB && window.JopieLink && (location.protocol === 'file:' || /[?&]link/.test(location.search))) {
+  try {
+    LINK = JopieLink.host({ onMessage: ctrlMsg, onStatus: s => { Ctrl.connected = s === 'verbonden'; document.getElementById('qr').style.display = Ctrl.connected ? 'none' : 'block'; } });
+    LINK.setMode('naai', {});
+    document.getElementById('qrc').appendChild(LINK.qrCanvas(180));
+    document.getElementById('qr').style.display = 'block';
+  } catch (e) { LINK = null; }
+}
+function tril(ms) { if (LINK) LINK.tril(ms); else if (EMB) window.parent.postMessage({ type: 'naaigame-tril', ms }, '*'); }
+function done() { motor(0); if (EMB) window.parent.postMessage({ type: 'naaigame-klaar' }, '*'); else if (window.__game) window.__game.scene.getScenes(true).forEach(s => s.scene.start('Intro')); }
+window.addEventListener('keydown', e => { if (e.shiftKey && e.key === 'N') done(); });
+
+// ---------- naad ----------
+function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function makeSeam(seed, len, diff) {
+  const R = rng(seed), pts = [];
+  let x = 0, y = 0, h = 0, total = 0;
+  const push = () => pts.push({ x, y, h });
+  const straight = L => { for (let d = 0; d < L; d += STEP) { x += Math.sin(h) * STEP; y -= Math.cos(h) * STEP; push(); } total += L; };
+  const arc = (r, a) => { const L = r * Math.abs(a), s = Math.sign(a); for (let d = 0; d < L; d += STEP) { h += s * STEP / r; x += Math.sin(h) * STEP; y -= Math.cos(h) * STEP; push(); } total += L; };
+  push(); straight(260);
+  let lastSign = 1;
+  while (total < len) {
+    if (R() < .3) straight(120 + R() * 220);
+    else { const sign = R() < .7 ? -lastSign : lastSign; lastSign = sign; arc(Math.max([140, 100, 75][diff], 270 - diff * 50 - R() * 90), sign * (.5 + R() * (.7 + diff * .45))); }
+  }
+  straight(120);
+  const obs = []; let d = 420 + R() * 200; const gap = [520, 400, 320][diff];
+  while (d < total - 200) { const r = R(); obs.push({ idx: Math.floor(d / STEP), type: r < .55 ? 'speld' : r < .72 ? 'knoop' : 'lover', done: false }); d += gap * (.7 + R() * .7); }
+  return { pts, obs };
+}
+
+// ---------- audio ----------
+const AU = { ctx: null };
+function audioInit() {
+  try {
+    if (AU.ctx) { AU.ctx.resume(); return; }
+    const c = new (window.AudioContext || window.webkitAudioContext)();
+    AU.ctx = c; AU.master = c.createGain(); AU.master.gain.value = .45; AU.master.connect(c.destination);
+    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 40;
+    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
+    const g = c.createGain(); g.gain.value = 0; o.connect(f); f.connect(g); g.connect(AU.master); o.start();
+    AU.motor = o; AU.motorGain = g;
+    const n = c.createBuffer(1, c.sampleRate * .5, c.sampleRate), dd = n.getChannelData(0);
+    for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
+    AU.noise = n;
+  } catch (e) { AU.ctx = null; }
+}
+function tone(freq, dur, type = 'square', vol = .15, when = 0, slideTo = 0) {
+  if (!AU.ctx) return; const c = AU.ctx, t = when || c.currentTime;
+  const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + dur + .02);
+}
+function noise(dur, vol = .1, when = 0, hp = 6000) {
+  if (!AU.ctx) return; const c = AU.ctx, t = when || c.currentTime;
+  const s = c.createBufferSource(); s.buffer = AU.noise; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp;
+  const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  s.connect(f); f.connect(g); g.connect(AU.master); s.start(t); s.stop(t + dur);
+}
+let motorV = -1;
+function motor(v) {
+  if (!AU.motorGain) return; v = Math.round(v / 5) * 5; if (v === motorV) return; motorV = v; const t = AU.ctx.currentTime;
+  AU.motor.frequency.setTargetAtTime(28 + v * .22, t, .05);
+  AU.motorGain.gain.setTargetAtTime(v > 5 ? .04 + v / VMAX * .1 : 0, t, .05);
+}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+const now = () => AU.ctx ? AU.ctx.currentTime : 0;
+
+// ---------- kledingstuk ----------
+const CELL = 8;
+const SHAPES = [
+  (x, y) => y >= 30 && y < 140 && Math.abs(x) < 36 + (y - 30) * .6,
+  (x, y) => (y >= -80 && y < 34 && Math.abs(x) < 40) || (y >= -80 && y < -16 && Math.abs(x) >= 40 && Math.abs(x) < 64),
+  (x, y) => (y >= -88 && y < 48 && Math.abs(x) >= 22 && Math.abs(x) < 50) || (y >= -88 && y < 4 && Math.abs(x) >= 50 && Math.abs(x) < 74)
+];
+let OUTFIT = [];
+function newGarment(i) {
+  const cells = [];
+  for (let y = -96; y < 150; y += CELL) for (let x = -80; x < 80; x += CELL) if (SHAPES[i](x + CELL / 2, y + CELL / 2)) cells.push({ x, y, s: null });
+  if (i === 1) cells.sort((a, b) => (Math.abs(a.x) >= 40) - (Math.abs(b.x) >= 40) || a.y - b.y || a.x - b.x);
+  if (i === 2) { const part = c => c.y < -60 ? 2 : Math.abs(c.x) >= 50 ? 1 : 0; cells.sort((a, b) => part(a) - part(b) || a.y - b.y || a.x - b.x); }
+  return { cells, acc: 0, i };
+}
+function paintCells(gm, from, to, fab, q) {
+  const n = gm.cells.length, changed = [];
+  for (let i = Math.floor(from * n); i < Math.min(n, Math.ceil(to * n)); i++) {
+    const c = gm.cells[i];
+    if (q === null) c.s = null;
+    else if (q === 2) c.s = { c: ((c.x / 8 + c.y / 8) & 1) && fab.patroon !== 'vlek' ? fab.accent : fab.kleur, dx: 0, dy: 0 };
+    else if (q === 1) c.s = { c: Phaser.Display.Color.ValueToColor(fab.kleur).darken(18).color, dx: 0, dy: 0 };
+    else c.s = { c: pick(FUNKY), dx: Math.random() * 6 - 3, dy: Math.random() * 6 - 3, knot: Math.random() < .2 };
+    changed.push(c);
+  }
+  return changed;
+}
+// tekent paspop/model + kleding in een Graphics (wordt daarna in een RenderTexture gebakken)
+function drawOutfit(g, cx, cy, s, model, upto = 2, gridFor = -1) {
+  if (model) { g.fillStyle(0x333333); g.fillRect(cx - 26 * s, cy + 100 * s, 16 * s, 110 * s); g.fillRect(cx + 10 * s, cy + 100 * s, 16 * s, 110 * s); }
+  else { g.fillStyle(0x6b4a2e); g.fillRect(cx - 4 * s, cy + 40 * s, 8 * s, 170 * s); g.fillRect(cx - 50 * s, cy + 205 * s, 100 * s, 10 * s); }
+  g.fillStyle(0xe8d3b5); g.fillRoundedRect(cx - 42 * s, cy - 88 * s, 84 * s, 135 * s, 18 * s); g.fillRect(cx - 10 * s, cy - 110 * s, 20 * s, 24 * s);
+  if (model) {
+    g.fillStyle(0xf2c6a0); g.fillCircle(cx, cy - 130 * s, 30 * s);
+    g.fillStyle(0x8e5cff); g.fillCircle(cx, cy - 168 * s, 20 * s); g.fillEllipse(cx, cy - 148 * s, 70 * s, 28 * s);
+    g.fillStyle(0x000000); g.fillCircle(cx - 10 * s, cy - 130 * s, 4 * s); g.fillCircle(cx + 10 * s, cy - 130 * s, 4 * s);
+    g.lineStyle(4 * s, 0x000000); g.beginPath(); g.arc(cx, cy - 120 * s, 12 * s, .2, Math.PI - .2); g.strokePath();
+  } else { g.fillStyle(0xe8d3b5); g.fillEllipse(cx, cy - 122 * s, 40 * s, 30 * s); }
+  for (const i of [1, 0, 2]) {
+    const gm = OUTFIT[i]; if (!gm || i > upto) continue;
+    for (const c of gm.cells) {
+      if (!c.s) { if (i === gridFor) { g.lineStyle(1, 0xffffff, .22); g.strokeRect(cx + c.x * s, cy + c.y * s, CELL * s, CELL * s); } continue; }
+      g.fillStyle(c.s.c); g.fillRect(cx + (c.x + c.s.dx) * s, cy + (c.y + c.s.dy) * s, CELL * s + .5, CELL * s + .5);
+    }
+    for (const c of gm.cells) if (c.s && c.s.knot) { g.lineStyle(2 * s, 0xff2d55); g.strokeCircle(cx + (c.x + 4) * s, cy + (c.y + 4) * s, 5 * s); }
+  }
+}
+function bake(scene, w, h, fn) {
+  const g = scene.make.graphics({ add: false }); fn(g);
+  const rt = scene.add.renderTexture(0, 0, w, h); rt.draw(g); g.destroy(); return rt;
+}
+
+// ---------- placeholder-figuren (vervangen zodra Q een art-stijl kiest) ----------
+function makeTextures(scene) {
+  const T = (key, w, h, fn) => { if (scene.textures.exists(key)) return; const g = scene.make.graphics({ add: false }); fn(g); g.generateTexture(key, w, h); g.destroy(); };
+  T('px', 2, 2, g => { g.fillStyle(0xffffff); g.fillRect(0, 0, 2, 2); });
+  T('dash', 14, 5, g => { g.fillStyle(0xffffff); g.fillRoundedRect(0, 0, 14, 5, 2); });
+  T('steek', 10, 4, g => { g.fillStyle(0xffffff); g.fillRect(0, 0, 10, 4); });
+  T('speld', 116, 20, g => { g.fillStyle(0xd8d8d8); g.fillRect(14, 8, 100, 3); g.fillStyle(0xff0044); g.fillCircle(10, 10, 9); g.fillStyle(0xffffff, .6); g.fillCircle(7, 7, 3); });
+  T('speldkrom', 100, 40, g => { g.lineStyle(3, 0x777777); g.lineBetween(4, 30, 50, 22); g.lineBetween(50, 22, 96, 4); });
+  T('knoop', 40, 40, g => { g.fillStyle(0x553311); g.fillCircle(20, 20, 18); g.fillStyle(0x7a4a1f); g.fillCircle(20, 20, 13); g.fillStyle(0x2a1808); [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([a, b]) => g.fillCircle(20 + a, 20 + b, 3)); });
+  T('lover', 36, 36, g => { g.fillStyle(0xffe14d); g.fillTriangle(18, 1, 4, 26, 32, 26); g.fillTriangle(18, 35, 4, 10, 32, 10); g.fillStyle(0xffffff); g.fillCircle(18, 18, 4); });
+  T('hand', 44, 44, g => { g.fillStyle(0xf2c6a0); g.fillCircle(22, 22, 20); g.fillStyle(0xe0a882); g.fillCircle(22, 26, 12); });
+  T('voet', 46, 52, g => { g.fillStyle(0x9aa0a6); g.fillRoundedRect(0, 0, 46, 52, 8); g.fillStyle(0x6d7378); g.fillRect(20, 0, 6, 52); });
+  T('ring', 52, 52, g => { g.lineStyle(4, 0xffffff); g.strokeCircle(26, 26, ZG); g.lineStyle(2, 0xffffff, .7); g.strokeCircle(26, 26, ZP); });
+  T('vonk', 12, 12, g => { g.fillStyle(0xffffff); g.fillCircle(6, 6, 6); });
+  // Jopie achter de machine (vooraanzicht, placeholder)
+  T('jopie_ph', 140, 150, g => {
+    g.fillStyle(0xff3d7f); g.fillRoundedRect(25, 85, 90, 70, 22);          // shirt
+    g.fillStyle(0xffc23d); for (let i = 0; i < 4; i++) g.fillCircle(42 + i * 19, 112, 6);
+    g.fillStyle(0xf2c6a0); g.fillCircle(70, 55, 32);                       // hoofd
+    g.fillStyle(0x8e5cff); g.fillCircle(70, 16, 18); g.fillEllipse(70, 32, 78, 26); // knot
+    g.lineStyle(3, 0x222222); g.strokeCircle(58, 56, 9); g.strokeCircle(82, 56, 9); g.lineBetween(67, 56, 73, 56); // bril
+    g.fillStyle(0x222222); g.fillCircle(58, 56, 3); g.fillCircle(82, 56, 3);
+    g.lineStyle(3, 0x8a2040); g.beginPath(); g.arc(70, 68, 10, .3, Math.PI - .3); g.strokePath();
+  });
+  T('machine_ph', 200, 110, g => {
+    g.fillStyle(0xf4f1ea); g.fillRoundedRect(0, 70, 200, 40, 10);          // voet
+    g.fillRoundedRect(140, 10, 50, 70, 12);                                // pilaar
+    g.fillRoundedRect(20, 6, 170, 36, 14);                                 // arm
+    g.fillStyle(0x7a3cff); g.fillRect(20, 26, 170, 7);
+    g.fillStyle(0x999999); g.fillRect(36, 40, 8, 32); g.fillStyle(0xcccccc); g.fillRect(38, 70, 4, 10);
+    g.fillStyle(0xff3d7f); g.fillCircle(166, 50, 8);
+  });
+  // Oma Vera in haar stoel (placeholder)
+  T('vera_ph', 130, 150, g => {
+    g.fillStyle(0x7a2e3a); g.fillRoundedRect(4, 50, 122, 100, 26);         // stoel
+    g.fillStyle(0x9c3e4c); g.fillRoundedRect(14, 96, 102, 50, 14);
+    g.fillStyle(0x5b8bd9); g.fillRoundedRect(34, 78, 62, 62, 18);          // vest
+    g.fillStyle(0xf2c6a0); g.fillCircle(65, 52, 26);
+    g.fillStyle(0xdddddd); for (let i = 0; i < 7; i++) g.fillCircle(42 + i * 7.6, 30 + Math.sin(i) * 3, 10);
+    g.fillStyle(0x222222); g.fillCircle(56, 54, 3); g.fillCircle(74, 54, 3);
+    g.lineStyle(3, 0x8a2040); g.beginPath(); g.arc(65, 62, 9, .3, Math.PI - .3); g.strokePath();
+    g.fillStyle(0xff9db0, .6); g.fillCircle(50, 64, 5); g.fillCircle(80, 64, 5);
+  });
+  for (const f of CONFIG.levels.flatMap(l => l.stoffen)) {
+    const key = 'stof_' + f.naam;
+    T(key, 64, 64, g => {
+      g.fillStyle(f.kleur); g.fillRect(0, 0, 64, 64); g.fillStyle(f.accent, .55);
+      if (f.patroon === 'stip') { g.fillCircle(16, 16, 7); g.fillCircle(48, 48, 7); }
+      else if (f.patroon === 'streep') { g.fillRect(0, 0, 16, 64); g.fillRect(32, 0, 16, 64); }
+      else if (f.patroon === 'ruit') { g.fillStyle(f.accent, .35); g.fillRect(0, 0, 24, 64); g.fillRect(0, 0, 64, 24); g.fillRect(32, 0, 12, 64); g.fillRect(0, 32, 64, 12); }
+      else { g.fillEllipse(14, 18, 22, 14); g.fillEllipse(46, 44, 18, 12); g.fillEllipse(50, 10, 12, 9); g.fillEllipse(16, 52, 12, 10); }
+    });
+  }
+}
+
+// ---------- Oma's tekstballon ----------
+class Oma {
+  constructor(scene, x, y) {
+    this.s = scene; this.t0 = 0;
+    this.box = scene.add.container(x, y).setDepth(50).setAlpha(0);
+    this.bg = scene.add.graphics(); this.tx = scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: 17, fontStyle: 'bold', color: '#222', wordWrap: { width: 190 }, align: 'center' }).setOrigin(.5);
+    this.box.add([this.bg, this.tx]);
+  }
+  say(lines, prio = 0) {
+    const t = this.s.time.now; if (prio < 2 && t - this.t0 < (prio ? 1500 : 4000)) return; this.t0 = t;
+    this.tx.setText(typeof lines === 'string' ? lines : pick(lines));
+    const w = Math.max(120, this.tx.width + 24), h = this.tx.height + 18;
+    this.bg.clear(); this.bg.fillStyle(0xffffff); this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, 12); this.bg.fillTriangle(w / 2 - 34, h / 2 - 1, w / 2 - 14, h / 2 - 1, w / 2 - 8, h / 2 + 14);
+    this.s.tweens.killTweensOf(this.box);
+    this.box.setAlpha(1).setScale(.6); this.s.tweens.add({ targets: this.box, scale: 1, duration: 180, ease: 'Back.easeOut' });
+    this.s.tweens.add({ targets: this.box, alpha: 0, delay: 2600, duration: 400 });
+  }
+}
+
+// ---------- Intro: van de Sint naar het naaiatelier (geen startscherm) ----------
+class Intro extends Phaser.Scene {
+  constructor() { super('Intro'); }
+  create() {
+    makeTextures(this); audioInit(); OUTFIT = [];
+    this.cameras.main.setBackgroundColor('#000');
+    // 1. rollen stof die over het scherm rollen
+    const cols = [0xff6fa8, 0x3ddc97, 0xffc23d, 0x8e5cff, 0x2ec5ff, 0xff4d4d], strips = [];
+    for (let i = 0; i < 8; i++) {
+      const f = CONFIG.levels.flatMap(l => l.stoffen)[i % 6];
+      const s = this.add.tileSprite(i * (W / 8) + W / 16, -H / 2, W / 8 + 2, H, 'stof_' + f.naam).setDepth(10);
+      strips.push(s);
+      this.tweens.add({ targets: s, y: H / 2, delay: i * 70, duration: 520, ease: 'Cubic.easeOut' });
+    }
+    if (AU.ctx) for (let i = 0; i < 8; i++) noise(.15, .06, now() + i * .07, 2500);
+    const title = this.add.text(W / 2, H / 2 - 20, CONFIG.introTitel, { fontFamily: FONT, fontSize: 52, color: '#fff', stroke: '#2b1640', strokeThickness: 12 }).setOrigin(.5).setDepth(11).setScale(0);
+    const sub = this.add.text(W / 2, H / 2 + 44, CONFIG.introSub, { fontFamily: FONT, fontSize: 24, color: '#ffc23d', stroke: '#2b1640', strokeThickness: 8 }).setOrigin(.5).setDepth(11).setAlpha(0);
+    this.time.delayedCall(800, () => { this.tweens.add({ targets: title, scale: 1, duration: 420, ease: 'Back.easeOut' }); this.tweens.add({ targets: sub, alpha: 1, delay: 300, duration: 300 }); tone(523, .12, 'triangle', .15); tone(784, .25, 'triangle', .15, now() + .12); });
+    // 2. achter de stof: het naaikamertje (wijd shot)
+    const room = this.add.container(0, 0);
+    const bg = this.add.graphics();
+    bg.fillStyle(0xf4d8a8); bg.fillRect(0, 0, W, H); bg.fillStyle(0xe9c48c); for (let x = 0; x < W; x += 48) bg.fillRect(x, 0, 20, H * .62);
+    bg.fillStyle(0x8a5a3c); bg.fillRect(0, H * .62, W, H * .38); bg.fillStyle(0x6b4a2e); bg.fillRect(180, H * .58, 600, 34);
+    bg.fillStyle(0x9fd8ff); bg.fillRect(70, 60, 130, 110); bg.lineStyle(8, 0xffffff); bg.strokeRect(70, 60, 130, 110); bg.lineBetween(135, 60, 135, 170);
+    room.add(bg);
+    const jopie = this.add.image(470, 250, 'jopie_ph').setScale(1.5);
+    const mach = this.add.image(470, 300, 'machine_ph').setScale(1.5);
+    const vera = this.add.image(800, 330, 'vera_ph').setScale(1.4);
+    room.add([jopie, mach, vera]);
+    this.tweens.add({ targets: jopie, y: 244, yoyo: true, repeat: -1, duration: 160 });
+    const oma = new Oma(this, 700, 170);
+    // 3. stof weg, kamer zichtbaar, Oma spreekt, inzoomen op de naald
+    this.time.delayedCall(2600, () => {
+      this.tweens.add({ targets: [title, sub], alpha: 0, duration: 250 });
+      strips.forEach((s, i) => this.tweens.add({ targets: s, y: -H, delay: i * 50, duration: 450, ease: 'Cubic.easeIn' }));
+    });
+    this.time.delayedCall(3300, () => { oma.say(CONFIG.oma.start, 2); if (AU.ctx) motor(140); });
+    this.time.delayedCall(5600, () => {
+      motor(0);
+      this.cameras.main.pan(470 - 60 * 1.5 + 6, 300 + 6, 900, 'Cubic.easeIn');
+      this.cameras.main.zoomTo(6, 900, 'Cubic.easeIn');
+      this.cameras.main.fadeOut(900, 255, 255, 255);
+    });
+    this.time.delayedCall(6550, () => this.scene.start('Sew', { level: 0, fromIntro: true }));
+    // toetsenbord-testers: overslaan
+    this.input.keyboard.once('keydown-ENTER', () => this.scene.start('Sew', { level: 0 }));
+  }
+}
+
+// ---------- Naaien ----------
+class Sew extends Phaser.Scene {
+  constructor() { super('Sew'); }
+  init(d) { this.li = d.level; this.LV = CONFIG.levels[this.li]; this.fromIntro = d.fromIntro; }
+  create() {
+    makeTextures(this); audioInit();
+    if (this.fromIntro) this.cameras.main.fadeIn(500, 255, 255, 255);
+    this.cameras.main.setBackgroundColor('#5a3b2a');
+    this.segs = SEG_LEN[this.li]; this.totalLen = this.segs.reduce((a, b) => a + b, 0);
+    OUTFIT[this.li] = newGarment(this.li); this.gm = OUTFIT[this.li];
+    Object.assign(this, { score: 0, fails: 0, done: false, tut: {}, zoneT: 0, lastZone: 2 });
+    this.stats = { p: 0, g: 0, b: 0, hop: 0, au: 0, bling: 0 };
+    // stof-wereld (draait rond de naald)
+    this.fab = this.add.container(0, 0);
+    // naald, voet, handen (vast op het scherm)
+    this.ring = this.add.image(NX, NY, 'ring');
+    this.voet = this.add.image(NX, NY, 'voet').setAlpha(.85);
+    this.needle = this.add.rectangle(NX, NY - 10, 4, 22, 0x666666);
+    this.dot = this.add.circle(NX, NY, 4, 0xffffff);
+    this.add.image(NX - 120, NY + 80, 'hand'); this.add.image(NX + 120, NY + 80, 'hand');
+    this.add.rectangle(NX + 175, NY - 18, 260, 58, 0xeeeeee, .3).setStrokeStyle(2, 0xffffff, .4);
+    // paneel rechts: naaikamertje + paspop
+    this.add.rectangle(PANEL, 0, W - PANEL, H, 0x24123a).setOrigin(0);
+    this.add.rectangle(PANEL, 0, W - PANEL, 200, 0xf4d8a8).setOrigin(0);
+    this.add.rectangle(PANEL, 150, W - PANEL, 50, 0x8a5a3c).setOrigin(0);
+    this.jopie = this.add.image(PANEL + 120, 118, 'jopie_ph').setScale(.78);
+    this.add.image(PANEL + 120, 150, 'machine_ph').setScale(.8);
+    this.vera = this.add.image(PANEL + 262, 140, 'vera_ph').setScale(.72);
+    this.oma = new Oma(this, PANEL + 160, 44);
+    this.garmRT = this.add.renderTexture(PANEL, 200, W - PANEL, H - 200).setOrigin(0);
+    this.redrawGarm();
+    // HUD
+    const T = (x, y, s, size = 18, col = '#fff') => this.add.text(x, y, s, { fontFamily: FONT, fontSize: size, color: col, stroke: '#000', strokeThickness: 4 });
+    this.tScore = T(14, 10, 'Score 0', 22); this.lastScore = 0;
+    this.add.rectangle(14, 44, 160, 10, 0x000000, .5).setOrigin(0);
+    this.speedBar = this.add.rectangle(14, 44, 160, 10, 0x3ddc97).setOrigin(0);
+    this.add.rectangle(24, 290, 34, 230, 0x000000, .5).setOrigin(0);
+    this.rafelBar = this.add.rectangle(24, 520, 34, 230, 0xffcc33).setOrigin(0, 1);
+    T(16, 500 + 22, 'rafel', 12).setOrigin(0, 0).setY(270);
+    this.add.rectangle(200, 12, 380, 10, 0x000000, .5).setOrigin(0);
+    this.progBar = this.add.rectangle(200, 12, 380, 10, 0xffc23d).setOrigin(0);
+    for (let i = 1; i < this.segs.length; i++) this.add.rectangle(200 + 380 * this.segs.slice(0, i).reduce((a, b) => a + b, 0) / this.totalLen, 7, 3, 20, 0xffffff).setOrigin(.5, 0);
+    this.tFab = T(PANEL + 160, 512, '', 14).setOrigin(.5, 0);
+    this.tMsg = T(NX, 120, '', 28).setOrigin(.5).setAlpha(0).setDepth(40).setAlign('center');
+    this.tHint = T(NX, NY - 120, '', 18, '#ffe14d').setOrigin(.5).setAlign('center').setDepth(40);
+    this.tDrift = T(NX, NY + 100, '', 20, '#ff9df5').setOrigin(.5).setVisible(false).setDepth(40);
+    this.warnBox = this.add.rectangle(NX, NY + 52, 150, 30, 0xff2d55).setVisible(false);
+    this.tWarn = T(NX, NY + 52, 'VOET OMHOOG!', 15).setOrigin(.5).setVisible(false);
+    this.input.addPointer(2);
+    this.K = this.input.keyboard.addKeys('SPACE,LEFT,RIGHT,A,D');
+    this.sparks = this.add.particles(0, 0, 'vonk', { speed: { min: 60, max: 180 }, lifespan: 500, scale: { start: .8, end: 0 }, tint: [0xffe14d, 0xffffff, 0xff9df5], emitting: false }).setDepth(30);
+    this.startSeg(0);
+    if (this.li === 0) this.time.delayedCall(700, () => this.say('Telefoon: ◀ ▶ = stof draaien\nVOET-knop = optillen', '#ffffff', 2600));
+  }
+  // ----- per stof -----
+  startSeg(si) {
+    this.si = si; this.fabDef = this.LV.stoffen[si];
+    const { pts, obs } = makeSeam(1000 + this.li * 100 + si * 7, this.segs[si], this.li);
+    Object.assign(this, { pts, obs, px: 0, py: 0, th: 0, om: 0, md: 0, drift: 0, driftPts: 0, zoom: 1, v: VSTART, cur: 0, err: 0, rafel: 0, travel: 0, lifted: false, failT: 0, segScore0: this.score, pause: 1.2 });
+    this.segFrom = this.segs.slice(0, si).reduce((a, b) => a + b, 0) / this.totalLen;
+    this.segTo = this.segFrom + this.segs[si] / this.totalLen;
+    paintCells(this.gm, this.segFrom, this.segTo, null, null); this.redrawGarm();
+    this.buildFabric();
+    this.tFab.setText(`${this.LV.kledingstuk} · stof ${si + 1}/${this.LV.stoffen.length}: ${this.fabDef.naam}`);
+    this.say(si === 0 ? `${this.LV.kledingstuk}` : `Volgende stof:\n${this.fabDef.naam}!`, '#ffc23d', 1200);
+    if (si > 0) this.oma.say(CONFIG.oma.stof, 1);
+  }
+  buildFabric() {
+    this.fab.removeAll(true); this.chunks = new Map();
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const p of this.pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+    x0 -= 420; y0 -= 420; x1 += 420; y1 += 520;
+    // patroon: één TileSprite (één quad, supergoedkoop)
+    this.fab.add(this.add.tileSprite(x0, y0, x1 - x0, y1 - y0, 'stof_' + this.fabDef.naam).setOrigin(0));
+    const edge = this.add.graphics(); edge.lineStyle(8, 0x000000, .25); edge.strokeRect(x0, y0, x1 - x0, y1 - y0); this.fab.add(edge);
+    this.bounds = { x0, y0, x1, y1 };
+    // perfect- en goed-zone als banen langs de naad, één keer in de tegels gebakken
+    { const g = this.make.graphics({ add: false }), P2 = this.pts;
+      g.lineStyle(ZG * 2, 0xffe14d, .32); g.strokePoints(P2, false, false);
+      g.lineStyle(ZP * 2, 0x3ddc97, .55); g.strokePoints(P2, false, false);
+      const keys = new Set(); for (let i = 0; i < P2.length; i += 8) for (const ox of [-40, 40]) for (const oy of [-40, 40]) keys.add(Math.floor((P2[i].x + ox) / CH) + ',' + Math.floor((P2[i].y + oy) / CH));
+      for (const k of keys) { const [cx, cy] = k.split(',').map(Number); this.chunk(cx, cy).draw(g, -cx * CH, -cy * CH); }
+      g.destroy(); }
+    // krijtlijn één keer in RenderTexture-tegels stempelen
+    const P = this.pts;
+    for (let i = 0; i + 3 < P.length; i += 6) { const a = P[i]; this.stamp('dash', a.x, a.y, a.h - Math.PI / 2, 0xffffff, .9); }
+    const e = P[P.length - 1];
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) this.stamp('px', e.x - 30 + i * 10 + 5, e.y - 4 + j * 8, 0, (i + j) & 1 ? 0xffffff : 0x000000, 1, 5, 4);
+    // obstakels als losse sprites
+    this.obSpr = [];
+    for (const o of this.obs) {
+      const p = P[o.idx];
+      const spr = this.add.image(p.x, p.y, o.type).setRotation(o.type === 'speld' ? p.h : 0);
+      if (o.type === 'speld') spr.setOrigin(.5, .5);
+      if (o.type === 'lover') this.tweens.add({ targets: spr, scale: 1.2, yoyo: true, repeat: -1, duration: 400 });
+      o.spr = spr; this.fab.add(spr);
+    }
+  }
+  chunk(cx, cy) {
+    const k = cx + ',' + cy; let rt = this.chunks.get(k);
+    if (!rt) { rt = this.add.renderTexture(cx * CH, cy * CH, CH, CH).setOrigin(0); this.fab.addAt(rt, 2); this.chunks.set(k, rt); }
+    return rt;
+  }
+  stamp(key, x, y, rot, tint, alpha = 1, sx = 1, sy = 1) {
+    const m = 12;
+    for (const cx of new Set([Math.floor((x - m) / CH), Math.floor((x + m) / CH)]))
+      for (const cy of new Set([Math.floor((y - m) / CH), Math.floor((y + m) / CH)]))
+        this.chunk(cx, cy).stamp(key, null, x - cx * CH, y - cy * CH, { rotation: rot, tint, alpha, scaleX: sx, scaleY: sy, originX: .5, originY: .5 });
+  }
+  redrawGarm() {
+    const g = this.make.graphics({ add: false }); drawOutfit(g, 160, 125, .95, false, this.li, this.li);
+    this.garmRT.clear(); this.garmRT.draw(g); g.destroy();
+  }
+  paintGarm(cells) {
+    for (const c of cells) {
+      if (!c.s) continue;
+      const s = .95, x = 160 + (c.x + c.s.dx) * s + CELL * s / 2, y = 125 + (c.y + c.s.dy) * s + CELL * s / 2;
+      this.garmRT.stamp('px', null, x, y, { tint: c.s.c, scaleX: CELL * s / 2 + .3, scaleY: CELL * s / 2 + .3 });
+      if (c.s.knot) this.garmRT.stamp('vonk', null, x, y, { tint: 0xff2d55, scale: .7 });
+    }
+  }
+  say(s, col = '#fff', hold = 500) {
+    this.tMsg.setText(s).setColor(col).setAlpha(1).setScale(1.15);
+    this.tweens.killTweensOf(this.tMsg);
+    this.tweens.add({ targets: this.tMsg, alpha: 0, scale: 1, delay: hold, duration: 450 });
+  }
+  update(time, dms) {
+    const dt = Math.min(dms / 1000, .05), K = this.K;
+    if (this.done) return;
+    let steer = ((K.RIGHT.isDown || K.D.isDown) ? 1 : 0) - ((K.LEFT.isDown || K.A.isDown) ? 1 : 0) + Ctrl.steer;
+    let lift = K.SPACE.isDown || Ctrl.lift;
+    for (const p of this.input.manager.pointers) { if (!p.isDown) continue; if (p.x > PANEL) lift = true; else steer += p.x < NX ? -1 : 1; }
+    steer = Phaser.Math.Clamp(steer, -1, 1);
+    if (this.failT > 0) { this.failT -= dt; motor(0); if (this.failT <= 0) { this.rafel = 0; this.say('Ingeregen, verder!', '#3ddc97'); } this.render(time); return; }
+    if (this.pause > 0) { this.pause -= dt; motor(0); this.steerPhys(steer, dt, 0); this.md = this.th; this.render(time); return; }
+    this.lifted = lift;
+    this.steerPhys(steer, dt, this.v);
+    const mv = this.v * dt;
+    this.px += Math.sin(this.md) * mv; this.py -= Math.cos(this.md) * mv;
+    let best = this.cur, bd = 1e9;
+    for (let i = Math.max(0, this.cur - 8); i < Math.min(this.pts.length, this.cur + 90); i++) { const p = this.pts[i], d = (p.x - this.px) ** 2 + (p.y - this.py) ** 2; if (d < bd) { bd = d; best = i; } }
+    this.cur = Math.max(this.cur, best); this.err = Math.sqrt(bd);
+    const zone = this.err < ZP ? 2 : this.err < ZG ? 1 : 0;
+    // drift: hoek tussen waar de stof heen wijst en waar hij heen glijdt
+    const dang = Math.abs(angDiff(this.th, this.md));
+    if (dang > .14 && !this.lifted && zone > 0 && this.v > 200) {
+      this.driftPts += dt * 60 * (1 + dang * 3) * (zone === 2 ? 1.5 : 1);
+      if (Math.random() < dt * 40) this.sparks.emitParticleAt(NX + (Math.random() - .5) * 20, NY + 6, 1);
+      this.tDrift.setVisible(true).setText('DRIFT +' + Math.floor(this.driftPts));
+    } else if (this.driftPts > 0) {
+      if (zone > 0) { const b = Math.floor(this.driftPts); this.score += b; if (b > 30) { this.say('STRAKKE DRIFT +' + b, '#ff9df5'); tone(880, .12, 'triangle', .15, 0, 1320); } if (b > 120) this.oma.say(['Wat een bocht!', 'Jopie, rustig aan! ...maar wel mooi!', 'Vroem vroem!'], 1); }
+      this.driftPts = 0; this.tDrift.setVisible(false);
+    }
+    if (this.lifted) this.rafel += dt * .07;
+    else if (zone === 2) { this.v = Math.min(VMAX, this.v + 45 * dt); this.rafel = Math.max(0, this.rafel - .45 * dt); }
+    else if (zone === 1) { this.v = Math.max(VMIN, this.v + 6 * dt); this.rafel = Math.max(0, this.rafel - .15 * dt); }
+    else { this.v = Math.max(VMIN, this.v - 110 * dt); this.rafel += dt * (.2 + Math.min(.25, (this.err - ZG) / 200)); }
+    // Oma reageert
+    if (zone !== this.lastZone) { this.zoneT = 0; this.lastZone = zone; } else this.zoneT += dt;
+    if (!this.lifted && zone === 2 && this.zoneT > 6) { this.oma.say(CONFIG.oma.netjes); this.zoneT = 0; }
+    if (!this.lifted && zone === 0 && this.zoneT > 1) { this.oma.say(CONFIG.oma.ernaast, 1); this.zoneT = -3; }
+    // steken stempelen
+    this.travel += mv;
+    let painted = [];
+    while (this.travel >= STITCH) {
+      this.travel -= STITCH; if (this.lifted) continue;
+      const q = zone, dx = Math.sin(this.md), dy = -Math.cos(this.md);
+      this.stamp('steek', this.px - dx * 4, this.py - dy * 4, this.md - Math.PI / 2, [0xff1a1a, 0xd18b00, 0x0b5e33][q], 1, q === 2 ? 1.1 : .9, q === 2 ? 1.2 : .9);
+      if (q === 2) { this.stats.p++; this.score += Math.round(10 * this.v / 100); } else if (q === 1) { this.stats.g++; this.score += 4; } else this.stats.b++;
+      const f = this.segFrom + (this.segTo - this.segFrom) * (this.cur / this.pts.length);
+      painted = painted.concat(paintCells(this.gm, f, f + .004, this.fabDef, q));
+    }
+    if (painted.length) this.paintGarm(painted);
+    // obstakels
+    let warn = false;
+    for (const o of this.obs) {
+      if (o.done) continue;
+      const ahead = (o.idx - this.cur) * STEP;
+      const look = Math.max(170, this.v * .75);
+      if (ahead < look && ahead > 0) {
+        if (o.type !== 'lover' && !this.lifted && ahead < look * .65) warn = true;
+        if (o.type !== 'lover' && ahead < look * .9 && !o.warned) { o.warned = true; this.oma.say(CONFIG.oma.speld, 1); }
+        const tk = o.type === 'lover' ? 'lover' : 'speld';
+        if (this.li === 0 && !this.tut[tk]) this.tHint.setText(o.type === 'lover' ? 'Lovertje: gewoon eroverheen naaien!' : (o.type === 'speld' ? 'Speld!' : 'Knoop!') + ' Houd de VOET-knop vast');
+      }
+      if (this.cur >= o.idx) {
+        o.done = true; this.tHint.setText(''); this.tut[o.type === 'lover' ? 'lover' : 'speld'] = 1;
+        const p = this.pts[o.idx];
+        if (this.err > 34) { o.res = 'mis'; continue; }
+        if (o.type === 'lover') {
+          if (!this.lifted) { o.res = 'bling'; this.score += 60; this.stats.bling++; this.say('✨ BLING! ✨', '#ffe14d'); this.oma.say(CONFIG.oma.bling, 1); tone(1320, .12, 'triangle', .2); tone(1760, .2, 'triangle', .15, now() + .07); this.sparks.explode(14, NX, NY); this.tweens.killTweensOf(o.spr); this.tweens.add({ targets: o.spr, scale: .3, alpha: .7, duration: 250 }); }
+          else { o.res = 'mis'; o.spr.setTint(0x999999); }
+        } else if (this.lifted) {
+          o.res = 'hop'; this.score += 50; this.stats.hop++; this.say('HOP!', '#3ddc97'); this.oma.say(CONFIG.oma.hop, 1); tone(660, .1, 'square', .15, 0, 990);
+          this.tweens.add({ targets: o.spr, alpha: 0, y: o.spr.y - 30, duration: 400 });
+        } else {
+          o.res = 'au'; this.stats.au++; this.rafel += .2; this.v = Math.max(VMIN, this.v * .6); tril(300);
+          this.say(o.type === 'speld' ? 'AU! Naald op een speld!' : 'KRAK! Dwars door een knoop!', '#ff2d55'); this.oma.say(CONFIG.oma.au, 2);
+          this.cameras.main.shake(220, .01); tone(1200, .1, 'square', .2, 0, 200);
+          if (o.type === 'speld') o.spr.setTexture('speldkrom'); else o.spr.setTint(0x666666).setAlpha(.6);
+        }
+      }
+    }
+    this.warn = warn;
+    if (this.rafel >= 1) {
+      this.rafel = 1; this.fails++; this.failT = 1.2; tril(500); this.score = Math.max(0, this.score - 150);
+      { const p = this.pts[Math.min(this.cur + 6, this.pts.length - 1)]; this.px = p.x; this.py = p.y; this.th = this.md = p.h; this.om = 0; this.v = VMIN; }
+      this.say('RAFEL! Draad opnieuw inrijgen...', '#ff2d55', 900); this.oma.say(CONFIG.oma.rafel, 2); this.cameras.main.shake(350, .012); tone(200, .5, 'sawtooth', .25, 0, 50);
+    }
+    if (this.cur >= this.pts.length - 4) this.segDone();
+    motor(this.failT > 0 ? 0 : this.lifted ? this.v * .3 : this.v);
+    this.render(time);
+  }
+  segDone() {
+    tone(660, .12); tone(880, .25, 'square', .15, now() + .12);
+    if (this.si + 1 < this.LV.stoffen.length) { this.startSeg(this.si + 1); return; }
+    this.done = true; motor(0);
+    const s = this.stats, tot = s.p + s.g + s.b;
+    Object.assign(this.gm, { acc: tot ? (s.p + .6 * s.g) / tot : 0, score: this.score, stats: { ...s }, fails: this.fails });
+    this.say('KLAAR!', '#ffc23d'); this.oma.say(CONFIG.oma.klaar, 2);
+    this.time.delayedCall(1300, () => this.scene.start('Result', { level: this.li }));
+  }
+  steerPhys(steer, dt, v) {
+    const k = v / VMAX;
+    this.om += steer * TACC * dt;
+    this.om *= Math.exp(-TDAMP * dt);
+    const omax = 2.6 + k * 1.2; this.om = Phaser.Math.Clamp(this.om, -omax, omax);
+    this.th += this.om * dt;
+    // grip: hoe sneller, hoe meer de stof doorglijdt
+    const grip = GRIP_LO + (GRIP_HI - GRIP_LO) * Math.min(1, k * 1.1);
+    this.md += angDiff(this.th, this.md) * Math.min(1, grip * dt);
+    this.zoom += ((1 - k * .22) - this.zoom) * Math.min(1, 2 * dt);
+  }
+  render(time) {
+    const c = Math.cos(this.th), s = Math.sin(this.th), z = this.zoom || 1;
+    this.fab.setScale(z);
+    // tegels buiten beeld niet tekenen
+    if ((this.cullT = (this.cullT || 0) + 1) % 6 === 0) for (const rt of this.chunks.values()) { const dx = rt.x + CH / 2 - this.px, dy = rt.y + CH / 2 - this.py; rt.setVisible(dx * dx + dy * dy < 1250 * 1250); }
+    this.fab.rotation = -this.th;
+    this.fab.x = NX - z * (this.px * c + this.py * s);
+    this.fab.y = NY - z * (-this.px * s + this.py * c);
+    const zone = this.err < ZP ? 2 : this.err < ZG ? 1 : 0;
+    this.ring.setTint([0xff2d55, 0xffd23d, 0x3ddc97][zone]);
+    const running = this.pause <= 0 && this.failT <= 0 && !this.done;
+    const up = this.lifted ? 12 : 0, vib = running && !this.lifted ? Math.sin(time / 22) * 2 : 0;
+    this.voet.y = NY - up; this.needle.y = NY - 12 - up + vib; this.dot.setFillStyle(this.lifted ? 0xaaaaaa : 0xffffff);
+    this.jopie.y = 118 + (running && !this.lifted ? Math.sin(time / 70) * 1.5 : 0);
+    this.rafelBar.height = 230 * this.rafel; this.rafelBar.fillColor = Phaser.Display.Color.GetColor(255, Math.floor(220 * (1 - this.rafel)), 40);
+    this.speedBar.width = 160 * (this.v - VMIN) / (VMAX - VMIN);
+    this.progBar.width = 380 * (this.segFrom + (this.segTo - this.segFrom) * (this.cur / this.pts.length));
+    const blink = this.warn && Math.floor(time / 140) % 2 === 0;
+    this.warnBox.setVisible(blink); this.tWarn.setVisible(blink);
+    if (this.score !== this.lastScore) { this.lastScore = this.score; this.tScore.setText('Score ' + this.score); }
+  }
+}
+
+// ---------- Resultaat per level ----------
+class Result extends Phaser.Scene {
+  constructor() { super('Result'); }
+  init(d) { this.li = d.level; this.gone = false; this.armed = false; }
+  create() {
+    const gm = OUTFIT[this.li], LV = CONFIG.levels[this.li], last = this.li === CONFIG.levels.length - 1, s = gm.stats;
+    const stars = gm.acc > .85 && gm.fails === 0 ? 3 : gm.acc > .65 ? 2 : 1; gm.stars = stars;
+    this.cameras.main.setBackgroundColor('#2b1640');
+    this.add.text(270, 60, `${LV.kledingstuk} is af!`, { fontFamily: FONT, fontSize: 40, color: '#fff', stroke: '#000', strokeThickness: 8 }).setOrigin(.5);
+    this.add.text(270, 128, '★'.repeat(stars) + '☆'.repeat(3 - stars), { fontFamily: 'Arial', fontSize: 64, color: '#ffe14d', stroke: '#000', strokeThickness: 6 }).setOrigin(.5);
+    this.add.text(270, 300,
+      `Score: ${gm.score}\nNauwkeurig: ${Math.round(gm.acc * 100)}%\nPerfect: ${s.p}   goed: ${s.g}   slecht: ${s.b}\n` +
+      `Gesprongen: ${s.hop}   AU!: ${s.au}   Bling: ${s.bling}\nDraad geknapt: ${gm.fails}`,
+      { fontFamily: 'Arial', fontSize: 21, color: '#fff', align: 'center', lineSpacing: 9, backgroundColor: '#00000088', padding: { x: 18, y: 14 } }).setOrigin(.5);
+    bake(this, 300, 440, g => drawOutfit(g, 150, 210, 1.3, false, this.li)).setPosition(600, 40);
+    this.add.image(860, 440, 'vera_ph').setScale(.8);
+    new Oma(this, 820, 330).say(CONFIG.oma.klaar, 2);
+    const t = this.add.text(W / 2, 500, last ? 'Naar de MODESHOW →' : 'Volgend kledingstuk →', { fontFamily: FONT, fontSize: 26, color: '#fff', stroke: '#000', strokeThickness: 6 }).setOrigin(.5);
+    this.tweens.add({ targets: t, scale: 1.08, yoyo: true, repeat: -1, duration: 450 });
+    if (AU.ctx) [0, 4, 7, 12].forEach((n, i) => tone(mtof(72 + n), .2, 'triangle', .12, now() + i * .1));
+    // geen knop nodig op de telefoon: na een paar tellen vanzelf door (of eerder met voet-knop)
+    const go = () => { if (this.gone) return; this.gone = true; last ? this.scene.start('Show') : this.scene.start('Sew', { level: this.li + 1 }); };
+    this.time.delayedCall(6500, go);
+    this.time.delayedCall(1500, () => { this.input.keyboard.once('keydown-SPACE', go); this.input.once('pointerdown', go); this.armed = true; });
+  }
+  update() { if (this.armed && Ctrl.lift) { this.armed = false; this.time.delayedCall(10, () => { if (!this.gone) { this.gone = true; const last = this.li === CONFIG.levels.length - 1; last ? this.scene.start('Show') : this.scene.start('Sew', { level: this.li + 1 }); } }); } }
+}
+
+// ---------- Modeshow ----------
+class Show extends Phaser.Scene {
+  constructor() { super('Show'); }
+  create() {
+    this.cameras.main.setBackgroundColor('#1a0b2e');
+    const total = OUTFIT.reduce((a, o) => a + (o.score || 0), 0), stars = OUTFIT.reduce((a, o) => a + (o.stars || 0), 0);
+    const g = this.add.graphics();
+    for (let i = 0; i < 7; i++) { g.fillStyle(0xffffff, .05); g.fillTriangle(120 + i * 120, 0, 60 + i * 120, H, 180 + i * 120, H); }
+    g.fillStyle(0xc9c3d6); g.fillPoints([{ x: W / 2 - 70, y: 110 }, { x: W / 2 + 70, y: 110 }, { x: W / 2 + 300, y: H }, { x: W / 2 - 300, y: H }], true);
+    this.add.text(W / 2, 40, CONFIG.showTitel, { fontFamily: FONT, fontSize: 38, color: '#fff', stroke: '#ff3d7f', strokeThickness: 8 }).setOrigin(.5);
+    this.crowd = [];
+    for (let i = 0; i < 26; i++) {
+      const left = i % 2 === 0, row = Math.floor(i / 2);
+      const x = left ? 50 + (row % 4) * 60 : W - 50 - (row % 4) * 60, y = 200 + Math.floor(row / 4) * 80;
+      const c = this.add.circle(x, y, 20, [0x3ddc97, 0xffc23d, 0x7a3cff, 0x55ccff][i % 4]); c.baseY = y; this.crowd.push(c);
+    }
+    // Oma Vera op de eerste rij
+    this.vera = this.add.image(150, 440, 'vera_ph').setScale(1.0); this.oma = new Oma(this, 220, 320);
+    // model één keer bakken, daarna alleen verschuiven/schalen
+    this.model = bake(this, 220, 420, gg => drawOutfit(gg, 110, 200, 1, true)).setOrigin(.5, .5);
+    this.model.setPosition(W / 2, 150).setScale(.35);
+    this.tweens.add({ targets: this.model, y: 270, scale: .95, duration: 4200, ease: 'Sine.easeOut', onComplete: () => this.pose(total, stars) });
+    this.tweens.add({ targets: this.model, angle: { from: -3, to: 3 }, yoyo: true, repeat: 15, duration: 140 });
+    if (AU.ctx) [60, 64, 67, 72, 67, 72, 76].forEach((n, i) => tone(mtof(n), .25, 'square', .12, now() + i * .3));
+    this.cheer = 0;
+    this.time.delayedCall(1200, () => this.oma.say('Kijk, kijk! Dat is mijn Jopie!', 2));
+  }
+  pose(total, stars) {
+    this.cheer = 1; this.model.setAngle(0);
+    const flash = this.add.rectangle(W / 2, H / 2, W, H, 0xffffff).setAlpha(0);
+    this.time.addEvent({ delay: 250, repeat: 10, callback: () => { flash.setAlpha(.7); this.tweens.add({ targets: flash, alpha: 0, duration: 180 }); noise(.08, .15, 0, 3000); } });
+    if (AU.ctx) for (let i = 0; i < 50; i++) noise(.06, .08, now() + Math.random() * 2.5, 2000);
+    const title = stars >= 8 ? 'Couture-koningin van Nederland 👑' : stars >= 6 ? 'Hippe naaister van het jaar' : 'Lappendeken-diva (maar wel funky)';
+    this.add.text(W / 2, 455, `${title}\nTotaalscore: ${total}  ·  ${stars}/9 ★`, { fontFamily: FONT, fontSize: 22, color: '#fff', align: 'center', stroke: '#000', strokeThickness: 6, backgroundColor: '#ff3d7fcc', padding: { x: 14, y: 8 } }).setOrigin(.5);
+    this.oma.say('Bravo! Bravo!', 2);
+    this.time.delayedCall(2200, () => this.add.text(W / 2, 520, CONFIG.slotBericht, { fontFamily: 'Arial', fontSize: 17, color: '#fff', backgroundColor: '#000000aa', padding: { x: 12, y: 6 } }).setOrigin(.5));
+    this.time.delayedCall(7000, done);
+    this.time.delayedCall(2500, () => { this.input.keyboard.once('keydown-SPACE', done); this.input.once('pointerdown', done); });
+  }
+  update(time) {
+    for (let i = 0; i < this.crowd.length; i++) { const c = this.crowd[i]; c.y = c.baseY + Math.sin(time / (this.cheer ? 70 : 300) + i) * (this.cheer ? 12 : 3); }
+    this.vera.y = 440 - (this.cheer ? Math.abs(Math.sin(time / 120)) * 14 : 0);
+  }
+}
+
+const loadEl = document.getElementById('load');
+if (!window.Phaser) { loadEl.textContent = 'Phaser kon niet laden. Herlaad de pagina even.'; }
+else {
+  window.__game = new Phaser.Game({
+    type: Phaser.AUTO, parent: 'game', width: W, height: H, backgroundColor: '#1a0b2e',
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    render: { antialias: true, powerPreference: 'high-performance' },
+    fps: { target: 60, smoothStep: true },
+    input: { activePointers: 3 },
+    scene: [Intro, Sew, Result, Show]
+  });
+  loadEl.remove();
+}
+}
+</script>
+</body>
+</html>

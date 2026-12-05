@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zet mij aan!</title>
+<link rel="stylesheet" href="js/show.css">
+</head>
+<body>
+<div id="wrap"><div id="tv">
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <canvas id="glowcv"></canvas>
+  </div>
+
+  <!-- tekstvak in Octopath-stijl -->
+  <div id="dlg" class="hidden">
+    <div class="name"></div>
+    <div class="txt"></div>
+    <div class="more">▼</div>
+  </div>
+  <div id="titel" class="hidden"></div>
+
+  <div id="start" class="layer">
+    <div class="startbox">
+      <h1>Zet mij aan!</h1>
+      <p class="sub">Een boodschap van de Sint voor <b>Jopie</b></p>
+      <div id="qrwrap" class="hidden">
+        <div id="qr"></div>
+        <p id="qrtxt">Jopie, scan mij met je telefoon.<br><small>Je telefoon is de afstandsbediening.</small></p>
+      </div>
+      <button class="btn pulse" id="goBtn">▶ Start</button>
+      <p class="hulp">Geluid aan · volledig scherm (F) · spelleider: druk op ?</p>
+    </div>
+  </div>
+
+  <div id="code" class="layer hidden">
+    <div id="timer">15:00</div>
+    <div id="bar"><span>›</span><input id="inp" autocomplete="off" spellcheck="false" placeholder="DD-MM-JJJJ"><span>⏎</span></div>
+    <div id="barhelp">Typ de datum op je telefoon</div>
+    <div id="briefje"><h3>Gedicht van de Sint</h3><div id="clues"></div></div>
+    <div id="hint" class="hidden"></div>
+  </div>
+
+  <div id="keuze" class="layer hidden">
+    <button class="btn" id="k1"></button>
+    <button class="btn alt" id="k2"></button>
+  </div>
+
+  <div id="gameWrap" class="layer hidden"></div>
+
+  <div id="slot" class="layer hidden"><div class="kaart"><h1 id="slotT"></h1><p id="slotP"></p></div></div>
+  <canvas id="confetti" class="layer hidden" width="960" height="540"></canvas>
+  <div id="fade" class="layer"></div>
+  <div id="phoneStat" class="hidden">📱</div>
+
+  <div id="help" class="hidden">
+    <b>Spelleider-toetsen</b><br>
+    Spatie / → &nbsp;volgende zin<br>
+    Shift+N &nbsp;hele stap overslaan<br>
+    Shift+H &nbsp;hint nu tonen<br>
+    Shift+M &nbsp;timer −1 minuut<br>
+    Shift+C &nbsp;code als goed rekenen<br>
+    M &nbsp;geluid aan/uit · F &nbsp;volledig scherm<br>
+    ? &nbsp;dit venster aan/uit
+  </div>
+</div></div>
+
+<script>
+// =====================================================================
+//  INSTELLINGEN: code, gedicht, teksten. Alles is hier aan te passen.
+// =====================================================================
+const CONFIG = {
+  // Puzzel (goedgekeurd door Q): 5 stukken, datum op de rug.
+  // Bloemenjas 30-04-2022 · Krokodillenhemd 23-06-2021 (DAG) · Teddyjasje 12-11-2023 (MAAND, via wegstrepen)
+  // Pufferjas 17-03-2025 (JAAR) · Grijze winkeltrui, geen Joop-label, 05-12-2024 (afleider). Oplossing 23-11-2025.
+  code: { d: 23, m: 11, y: 2025 },
+  minuten: 15,
+  hintsNaMinuten: [5, 10, 13],
+  gedicht: [
+    'Ik bladerde door jouw Joop-collectie, o wat een pracht,', 'en vergat de tijd, de pakjes, ja zelfs de hele nacht.',
+    'Wanneer was dat ook alweer? Ik weet het niet meer,', 'maar op de rug van je kleren staat het, keer op keer.', '',
+    'De dag vind je op het stuk met een beest dat bijt,', 'pas op, want met die tanden ben je je vingers zo kwijt!',
+    'Het jaar komt van de jas die bol staat van de lucht,', 'daarin krijg jij het nooit koud, dus slaak maar geen zucht.', '',
+    'Dan de maand, daar wordt het een tikkeltje lastig, hoor:', 'één stuk komt uit de winkel, dat streep je gewoon door.',
+    'Van de twee die dan nog over zijn, staat er één vol met bloemen;', 'neem juist het andere, dat zou ik de goede willen noemen.', '',
+    'Zet dag, maand en jaar dan netjes op een rij,', 'dan weet ik het weer, en dan is de Sint weer blij!'
+  ],
+  knoppen: ['Tuurlijk!', 'Nou en ÓF!'],
+  slotTitel: 'Ga maar snel!',
+  slotTekst: 'Op de Bakboord, in de voorraadkast 📚',
+  tekstSnelheid: 32,      // letters per seconde
+  leesTijd: 1.6           // extra seconden + 0,045 s per letter voordat de zin vanzelf verdergaat
+};
+
+// Wie praat: 'coco' (Coco Sintel), 'pieture' (Haut Pieture)
+const NAMEN = { coco: 'Coco Sintel', pieture: 'Haut Pieture' };
+const TXT = {
+  s1: [['pieture', 'Coco, met alle respect, maar deze mantel is uit 1843.'], ['coco', 'Klassiek, Pieture. Klassiek.'], ['pieture', 'Stoffig, Coco. Stoffig.']],
+  s2: [['pieture', 'Wauw, wat een licht!'], ['coco', 'Dat zijn Storm en Mark. Die zitten vast weer achter een show.'], ['pieture', 'Kunnen ze ons volgend jaar niet uitlichten bij de intocht?'], ['coco', 'Als Mark en Storm het licht doen, zie je mijn rimpels niet eens meer.']],
+  s3: [['pieture', 'O kijk, de Binding. Daar zit Nico.'], ['coco', 'Hoi Nico!']],
+  s4: [['pieture', 'Gozewijnstraat. Goze-wíjn. Coco, is dit de straat met gratis wijn?'], ['coco', 'Nee, Pieture. Hier woont Jopie.']],
+  s5a: [['coco', 'Even kijken… Ada. Nou, die is niet zoet geweest, hoor.'], ['pieture', 'Wat heeft ze gedaan?'], ['coco', 'Wat ik haar over Dilan Yesilgöz heb horen zeggen… nou ja.'], ['pieture', 'Zak?'], ['coco', 'Zak. Die moeten we maar eens in de zak stoppen.']],
+  s5b: [['coco', 'Goedenavond, mevrouw! U ziet er beeldig uit!']],
+  s6: [['pieture', 'Kijk, daar zit ze. Op haar zolder.'], ['pieture', 'Ze maakte een keer een jas van een oud gordijn. Iedereen dacht dat hij uit Parijs kwam.'], ['coco', 'Dat is Jopie. Ze maakt niet alleen kleren, ze maakt iedereen om haar heen een beetje vrolijker.'], ['pieture', 'Mooi gezegd, Coco.']],
+  s7: [['coco', 'Lieve Jopie, ik moet je iets bekennen. Ik heb zo zitten genieten van jouw Joop-collectie, dat ik ben vergeten waar ik jouw cadeau heb gelegd.'], ['pieture', 'Ik weet het wel, hoor!'], ['coco', 'Niks zeggen, Pieture! Jopie, op jouw zolder hangen vijf kledingstukken, met op hun rug een datum. Ik heb er een gedichtje bij gemaakt. Vind de datum, dan weet ik het weer.'], ['coco', 'Typ de datum op je telefoon. Je hebt vijftien minuten!']],
+  fout: [['coco', 'Nee hoor, toen zat ik bij de kapper.'], ['pieture', 'Haha, toen stond Coco te dansen in de studio!'], ['coco', 'Hmm, nee. Toen lag ik te slapen.'], ['pieture', 'Nee! Toen was ik Coco\'s mantel aan het opmeten.'], ['coco', 'Bijna! Of helemaal niet, dat kan ook.']],
+  hint: [['coco', 'Begin bij de dag en het jaar. Het beest dat bijt, en de jas vol lucht!'], ['coco', 'Voor de maand: weg met het winkelstuk, en weg met de bloemen.'], ['pieture', 'Nog twee minuutjes, Jopie! Zet hem op!']],
+  idle: [['pieture', 'Coco, mag ik de sneeuwpop opmeten?'], ['coco', 'Die Jopie is slim, hoor. Dat zie je zo.'], ['pieture', 'Mijn tenen bevriezen!'], ['coco', 'Pieture, niet aan mijn mijter zitten.'], ['pieture', 'Macho! Kom terug met die piet!']],
+  timeout: [['coco', 'Ach, het schiet me ineens te binnen… drieëntwintig november!']],
+  goed: [['coco', 'WAHOO! Ja! En nu… nee. Nog steeds weg. Pieture, wat deden we daarna?'], ['pieture', 'Toen keken we hoe Jopie aan het naaien was, Coco!'], ['coco', 'Natuurlijk! Jopie, laat je het ons even zien?']],
+  naGame: [['pieture', 'Coco… ik geef mijn ontwerpersdroom op. Dit kan ik nooit evenaren.'], ['coco', 'En nu weet ik het weer! Je cadeau ligt op de Bakboord, in de voorraadkast. Dat is maar een klein stukje lopen.'], ['coco', 'Er ligt ook nog een gedicht bij, dat mag je daar lezen. Er zit iets in waar de hele leesclub blij van wordt. Pieture, niet verklappen dat het boeken zijn!'], ['pieture', '…Coco, u zei net zelf dat het boeken zijn.'], ['coco', '…Ga maar snel! Dag Jopie, dag Mark, dag Storm, dag Bobby, dag Ada. En dag Macho!']],
+  joop: [['coco', 'O, en deze heb ik maar even geleend. Staat hij mij?'], ['pieture', 'Coco… u bent eindelijk niet meer uit 1843.'], ['coco', 'Zeg maar tegen Jopie dat ik hem volgend jaar terugbreng. Misschien.']]
+};
+</script>
+<script src="lib/peerjs.min.js"></script>
+<script src="lib/mqtt.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="jopie-link.js"></script>
+<script src="art/film/film.js" onerror="void 0"></script>
+<script src="js/crops.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/geluid.js"></script>
+<script src="js/show.js"></script>
+</body>
+</html>

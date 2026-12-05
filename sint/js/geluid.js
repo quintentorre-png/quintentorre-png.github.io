@@ -1,0 +1,53 @@
+/* geluid.js — muziek (mp3-loops), effecten en tekstgeluid (blips, live gesynthetiseerd). */
+(function () {
+  const S = window.SND = { muted: false, musicVol: .55 };
+  let ctx = null, master = null;
+  S.init = function () {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination); } catch (e) { ctx = null; }
+  };
+  // ---- muziek met crossfade
+  let cur = null;
+  S.music = function (name, vol = S.musicVol, fade = 1500) {
+    const old = cur;
+    if (old && old._name === name) return;
+    if (old) { const o = old; fadeTo(o, 0, fade).then(() => { o.pause(); }); }
+    if (!name) { cur = null; return; }
+    const a = new Audio('geluid/' + name + '.mp3'); a.loop = true; a.volume = 0; a._name = name; a._vol = vol;
+    a.play().catch(() => {}); cur = a; fadeTo(a, S.muted ? 0 : vol, fade);
+  };
+  S.musicVolume = function (v, ms = 800) { if (cur) { cur._vol = v; fadeTo(cur, S.muted ? 0 : v, ms); } };
+  function fadeTo(a, v, ms) {
+    return new Promise(res => {
+      const from = a.volume, t0 = performance.now();
+      clearInterval(a._fi);
+      a._fi = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); a.volume = Math.max(0, Math.min(1, from + (v - from) * k)); if (k >= 1) { clearInterval(a._fi); res(); } }, 30);
+    });
+  }
+  S.toggleMute = function () { S.muted = !S.muted; if (cur) cur.volume = S.muted ? 0 : cur._vol; if (master) master.gain.value = S.muted ? 0 : .5; return S.muted; };
+  // ---- effecten
+  S.fx = function (name, vol = .8) { if (S.muted) return null; const a = new Audio('geluid/' + name + '.mp3'); a.volume = vol; a.play().catch(() => {}); return a; };
+  // ---- tekstgeluid: per letter een klein 'brabbeltje', laag voor Coco, hoog voor Pieture
+  const VOICES = { coco: { f: 150, d: .055, type: 'square', vol: .1 }, pieture: { f: 540, d: .035, type: 'square', vol: .07 }, verteller: { f: 1900, d: .012, type: 'sine', vol: .05 } };
+  S.blip = function (who, ch) {
+    if (!ctx || S.muted) return; const v = VOICES[who] || VOICES.verteller;
+    const vowel = /[aeiouyáéíóú]/i.test(ch);
+    const f = v.f * (vowel ? 1.25 : 1) * (0.94 + Math.random() * .14);
+    const t = ctx.currentTime, o = ctx.createOscillator(), o2 = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = v.type; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f;
+    lp.type = 'lowpass'; lp.frequency.value = who === 'coco' ? 900 : 3000;
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(v.vol, t + .004); gn.gain.exponentialRampToValueAtTime(.0005, t + v.d);
+    o.connect(lp); o2.connect(lp); lp.connect(gn); gn.connect(master); o.start(t); o2.start(t); o.stop(t + v.d + .02); o2.stop(t + v.d + .02);
+  };
+  // klein glinster-belletje (sparkles)
+  S.ting = function (f = 1568) {
+    if (!ctx || S.muted) return; const t = ctx.currentTime;
+    [1, 2.01, 3].forEach((m, i) => { const o = ctx.createOscillator(), gn = ctx.createGain(); o.frequency.value = f * m; gn.gain.setValueAtTime(.08 / (i + 1), t); gn.gain.exponentialRampToValueAtTime(.0005, t + 1.2); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + 1.3); });
+  };
+  S.woef = function () {
+    if (!ctx || S.muted) return; const t = ctx.currentTime, o = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(180, t + .16); lp.type = 'lowpass'; lp.frequency.value = 1200;
+    gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.25, t + .01); gn.gain.exponentialRampToValueAtTime(.001, t + .18);
+    o.connect(lp); lp.connect(gn); gn.connect(master); o.start(t); o.stop(t + .2);
+  };
+})();
