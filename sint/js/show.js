@@ -681,7 +681,8 @@
         if (d.type === 'naaigame-klaar') { window.removeEventListener('message', on); res(); }
       };
       window.addEventListener('message', on);
-      puzzelExtra = { skipGame: () => { try { f.contentWindow.postMessage({ type: 'naaigame-skip' }, '*'); } catch (e) {} setTimeout(res, 400); } };
+      // Shift+C: de game wint zichzelf en speelt de modeshow af; we wachten op 'naaigame-klaar' (vangnet 25 s)
+      puzzelExtra = { skipGame: () => { try { f.contentWindow.postMessage({ type: 'naaigame-skip' }, '*'); } catch (e) {} setTimeout(res, 25000); } };
     });
     puzzelExtra = null;
     hide('#gameWrap'); $('#gameWrap').innerHTML = '';

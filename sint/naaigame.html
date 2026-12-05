@@ -298,7 +298,7 @@ function drawOutfitRT(rt, cx, cy, s, model, upto = 2, gridFor = -1) {
 }
 // het echte kledingstuk (pixelart) op de paspop. anker: punt (ax,ay) van de kleding valt op hoogte py van de paspop
 // kleding_i = 128x200, passend om de paspop gemaakt (kleding/pas_aan.py); pop staat daarin op (16,4). y0/y1 = boven/onderkant
-const KLEDING = [{ y0: 84, y1: 155, w: 78 }, { y0: 48, y1: 123, w: 52 }, { y0: 47, y1: 138, w: 66 }];
+const KLEDING = [{ y0: 84, y1: 155, w: 78 }, { y0: 45, y1: 119, w: 56 }, { y0: 46, y1: 140, w: 62 }];
 function paspopMet(scene, x, top, k, i, reveal = 1) {
   const c = scene.add.container(x, top), HD = scene.textures.exists('paspop_hd');
   c.add(HD ? scene.add.image(0, 0, 'paspop_hd').setOrigin(.5, 0).setScale(k) : scene.add.image(0, -8 * k, 'paspop').setOrigin(.5, 0).setScale(k * .86));
