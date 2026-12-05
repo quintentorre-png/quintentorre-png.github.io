@@ -715,6 +715,7 @@
     phone('tekst', { tekst: 'Ga maar snel kijken! ✉️' }); tril(600);
     confetti(9000); SND.fx('fx_code_goed', .7);
     phase = 'einde';
+    document.body.style.cursor = '';
   }
 
   // Bakboordstraat 10 (echte foto, nacht + sneeuw): eerst de plek, dan landen, aankloppen, pakje door de brievenbus, wegvliegen
@@ -831,6 +832,13 @@
       tryNext();
     });
   }
+  // eindscherm: knop terug naar het haardvuur (Q). Daarna start Start de show opnieuw vanaf nul (pagina herladen).
+  let naEinde = false;
+  function terugNaarVuur() {
+    SND.music(null, 0, 1200); hide('#slot'); hide('#confetti'); $('#dlg').classList.add('hidden'); E.fade = 1;
+    naEinde = true; phase = 'start'; klaarzetten(); phone('tekst', { tekst: 'Fijne pakjesavond! 🔥' });
+  }
+  $('#terugVuur').addEventListener('click', terugNaarVuur);
   // wachtstand: haardvuur tot Jopie op Start tikt
   async function klaarzetten() {
     if (phase !== 'start') return;
@@ -891,6 +899,7 @@
     try { ytPlayer && ytPlayer.destroy(); } catch (e) {} ytPlayer = null;
   }
   async function begin() {
+    if (naEinde) { location.reload(); return; }   // na het eind opnieuw: schone start
     if (begun) return; begun = true; beganAt = Date.now(); SND.init(); keepAwake();
     const wasVuur = phase === 'vuur'; phase = 'film'; hide('#start');
     if (!wasVuur) fullscreen();

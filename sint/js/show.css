@@ -114,6 +114,8 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 #slot .kaart{text-align:center;background:linear-gradient(rgba(14,20,48,.88),rgba(6,9,26,.92));padding:.5em 2em .7em;border-radius:.3em;border:1px solid rgba(243,210,122,.75);box-shadow:0 0 50px rgba(255,190,100,.3);animation:dlgIn .8s ease-out}
 #slot h1{font-size:3em;margin:0;color:#fff6dc;text-shadow:0 0 25px #ffb85a}
 #slot p{font-size:1.5em;margin:.3em}
+#terugVuur{pointer-events:auto;cursor:pointer;margin:.5em 0 .1em;font:600 1.05em 'Cinzel',Georgia,serif;letter-spacing:.05em;color:#ffe9a8;background:linear-gradient(180deg,#5c0e16,#26040a);border:1.5px solid rgba(243,210,122,.85);border-radius:.3em;padding:.45em 1.2em;box-shadow:0 0 18px rgba(255,170,80,.35)}
+#terugVuur:hover{filter:brightness(1.25)}
 #confetti{pointer-events:none;width:100%;height:100%}
 
 #phoneStat{position:absolute;right:1.2%;top:1.5%;font-size:.9em;opacity:.35}
