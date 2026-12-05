@@ -1,0 +1,15 @@
+{
+  "name": "Jopie's afstandsbediening",
+  "short_name": "Jopie",
+  "start_url": "./?k=jopiegzw42&app=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#2b1640",
+  "theme_color": "#2b1640",
+  "icons": [
+    { "src": "icoon_192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icoon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

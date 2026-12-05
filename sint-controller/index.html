@@ -7,7 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Controller</title>
+<title>Jopie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icoon_180.png">
+<meta name="apple-mobile-web-app-title" content="Jopie">
 <style>
 :root{--bg:#2b1640;--ink:#fff;--a:#ff3d7f;--b:#3ddc97;--c:#ffc23d;--d:#8e5cff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -48,11 +51,23 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 #meter i{position:absolute;top:-4px;width:6px;height:16px;background:var(--c);border-radius:3px;left:calc(50% - 3px)}
 #v-naai.kantel~#meter{display:block}
 #rot{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;text-align:center;font-size:24px;font-weight:800;z-index:9;padding:30px}
-@media (orientation:portrait){body.naai #rot{display:flex}}
+/* controller blijft altijd staand (Q): geen draai-melding meer */
 #toast{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#000c;padding:16px 22px;border-radius:14px;font-size:24px;font-weight:800;display:none;z-index:10;text-align:center}
 #start{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:20;text-align:center;padding:24px}
 #start button{background:var(--c);font-size:44px;padding:28px 56px;border-radius:24px}
 #start small{font-size:15px;opacity:.75}
+/* installeer-stap (iPhone: verplicht op beginscherm zetten, dan echt schermvullend) */
+#inst{position:fixed;inset:0;z-index:30;background:linear-gradient(#3a1d5c,#1c0b30);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 22px;text-align:center}
+#inst.on{display:flex}
+#inst h1{font-size:28px;margin:0;color:#ffc23d}
+#inst ol{list-style:none;padding:0;margin:4px 0;display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px}
+#inst li{display:flex;align-items:center;gap:14px;background:#ffffff14;border-radius:16px;padding:12px 14px;text-align:left;font-size:19px;font-weight:700}
+#inst li b{flex:0 0 38px;height:38px;border-radius:50%;background:#ffc23d;color:#111;display:flex;align-items:center;justify-content:center;font-size:20px}
+#inst li svg{flex:0 0 30px}
+#inst .pijl{position:fixed;bottom:calc(8px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);font-size:44px;animation:wip 1s ease-in-out infinite}
+@keyframes wip{50%{transform:translate(-50%,10px)}}
+#inst button.groot{background:#ffc23d;font-size:28px;padding:20px 40px;border-radius:20px}
+#inst a{color:#fff;opacity:.55;font-size:14px}
 </style>
 </head>
 <body>
@@ -69,6 +84,22 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 <div id="tiltbox" style="display:none"><button id="tiltBtn">Kantelen: uit</button><button id="calBtn" style="display:none">Recht = hier</button></div>
 <div id="rot">Draai je telefoon even een kwartslag (liggend) 📱↻</div>
 <div id="toast"></div>
+<div id="inst">
+  <h1>Eerst even op je beginscherm</h1>
+  <div id="inst-ios">
+    <ol>
+      <li><b>1</b><svg viewBox="0 0 30 30" width="30" height="30"><rect x="7" y="11" width="16" height="15" rx="2" fill="none" stroke="#4da3ff" stroke-width="2.4"/><path d="M15 3v15M10 8l5-5 5 5" fill="none" stroke="#4da3ff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Tik onderin op het <u>deel-knopje</u></span></li>
+      <li><b>2</b><svg viewBox="0 0 30 30" width="30" height="30"><rect x="4" y="4" width="22" height="22" rx="5" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M15 9v12M9 15h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><span>Kies <u>Zet op beginscherm</u> en tik op <u>Voeg toe</u></span></li>
+      <li><b>3</b><img src="icoon_180.png" width="30" height="30" style="border-radius:7px" alt=""><span>Open <u>Jopie</u> op je beginscherm</span></li>
+    </ol>
+    <div class="pijl">⬇︎</div>
+  </div>
+  <div id="inst-android" style="display:none">
+    <button class="groot" id="instBtn">Installeren</button>
+    <p style="opacity:.8;font-size:16px">Daarna open je <b>Jopie</b> vanaf je beginscherm.</p>
+  </div>
+  <a href="#" id="instSkip">zonder app verder</a>
+</div>
 <div id="start"><button id="go">Start?</button><small>tik om te beginnen</small></div>
 
 <script src="peerjs.min.js"></script>
@@ -76,7 +107,8 @@ button{font:inherit;color:#111;border:0;border-radius:18px;font-weight:800;touch
 <script>
 {
 const Q = new URLSearchParams(location.search);
-const KEY = (Q.get('k') || '').replace(/[^a-z0-9]/g, '');
+let KEY = (Q.get('k') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+try { if (KEY) localStorage.setItem('jopieKey', KEY); else KEY = localStorage.getItem('jopieKey') || ''; } catch (e) {}
 const PREFIX = 'sintjopie-';
 const MQTT = Q.get('mqtt') || 'wss://broker.hivemq.com:8884/mqtt';
 const PEER = Q.get('peer') ? (() => { const [h, p] = Q.get('peer').split(':'); return { host: h, port: +p, path: '/', secure: false }; })() : {};
@@ -119,6 +151,26 @@ function connectMqtt() {
 }
 connectPeer(); connectMqtt();
 setInterval(() => { send('ping'); if (Date.now() - lastIn > 7000) status(false); }, 2000);
+
+// ---------- als app op het beginscherm (iPhone kan alleen zo écht schermvullend) ----------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const isApp = matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let skipInst = false; try { skipInst = sessionStorage.getItem('jopieSkipInst') === '1'; } catch (e) {}
+let installEvt = null;
+function toonInst(soort) { if (isApp || skipInst || !KEY) return; $('#inst').classList.add('on'); $('#inst-ios').style.display = soort === 'ios' ? '' : 'none'; $('#inst-android').style.display = soort === 'android' ? '' : 'none'; }
+if (isIOS) toonInst('ios');
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!isIOS) toonInst('android'); });
+window.addEventListener('appinstalled', () => { $('#inst-android').innerHTML = '<p style="font-size:22px;font-weight:800">Gelukt! Open nu <b>Jopie</b> vanaf je beginscherm.</p>'; });
+$('#instBtn').onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; };
+$('#instSkip').onclick = e => { e.preventDefault(); skipInst = true; try { sessionStorage.setItem('jopieSkipInst', '1'); } catch (er) {} $('#inst').classList.remove('on'); goFull(); };
+// schermvullend + staand vastzetten; bij élke tik opnieuw als het scherm eruit is geschoten
+function goFull() {
+  try { const d = document.documentElement, fs = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (fs && !(document.fullscreenElement || document.webkitFullscreenElement)) { const r = fs.call(d, { navigationUI: 'hide' }); if (r && r.then) r.then(() => { try { screen.orientation.lock('portrait').catch(() => {}); } catch (e) {} }).catch(() => {}); }
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', () => { if (!$('#inst').classList.contains('on')) goFull(); }, { capture: true, passive: true });
 
 // ---------- start: schermvergrendeling + volledig scherm ----------
 let wake = null;
