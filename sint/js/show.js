@@ -58,7 +58,7 @@
         await ws(/[,.?!…]/.test(ch) && text[i] === ' ' ? 1000 / cps * 6 : 1000 / cps);
       }
       tx.textContent = text; if (a) a.talk = 0; d.classList.add('klaar');
-      skip = false; const hold = (CONFIG.leesTijd + text.length * .045) * 1000, t0 = Date.now();
+      skip = false; const hold = (CONFIG.leesTijd + text.length * (CONFIG.leesPerLetter ?? .035)) * 1000, t0 = Date.now();
       while (!skip && Date.now() - t0 < hold) await ws(50);
     } finally { if (a) a.talk = 0; skipLine = null; if (!o.keep) d.classList.add('hidden'); }
   }
