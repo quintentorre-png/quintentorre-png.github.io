@@ -12,20 +12,38 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 .hidden{display:none!important}
 #fade{background:#000;opacity:0;pointer-events:none;transition:opacity 1s}
 
-/* tekstvak */
-#dlg{position:absolute;left:12%;right:12%;bottom:4.5%;min-height:5.2em;padding:1em 1.4em .9em;
-  background:linear-gradient(180deg,rgba(14,20,48,.92),rgba(6,9,26,.94));
-  border:1px solid rgba(243,210,122,.75);outline:1px solid rgba(243,210,122,.25);outline-offset:3px;border-radius:.25em;
-  font-size:1.3em;line-height:1.42;box-shadow:0 .6em 2em rgba(0,0,0,.65);text-shadow:0 2px 0 rgba(0,0,0,.6);transition:opacity .25s,transform .25s}
-#dlg.in{animation:dlgIn .28s ease-out}
-@keyframes dlgIn{from{opacity:0;transform:translateY(.6em)}}
-#dlg .name{position:absolute;top:-.95em;left:1.1em;padding:.1em .9em .15em;font-size:.78em;letter-spacing:.05em;
-  background:linear-gradient(#b3121f,#7c0c16);border:1px solid #f3d27a;border-radius:.2em;color:#fff6dc}
-#dlg.pieture .name{background:linear-gradient(#3a2a63,#221840)}
-#dlg .txt{min-height:2.84em}
-#dlg .more{position:absolute;right:.9em;bottom:.35em;font-size:.6em;color:#f3d27a;opacity:0;animation:blink 1s infinite}
-#dlg.klaar .more{opacity:1}
-@keyframes blink{50%{transform:translateY(.25em)}}
+/* tekstvak: Octopath x Sinterklaas (rand + mitra + naamplaatje uit art/ui, 9-slice, pixelscherp) */
+#dlg{position:absolute;left:10%;right:10%;bottom:2.5%;min-height:4.2em;padding:.55em 2.2em .5em;
+  border-style:solid;border-width:1.5em 2.9em;border-image:url(../art/ui/dlg_rand.png) 26 50 26 50 fill / 1.5em 2.9em / 0 stretch;image-rendering:pixelated;
+  font-family:'EB Garamond',Georgia,serif;font-weight:500;font-size:1.3em;line-height:1.32;color:#fdf6e3;
+  text-shadow:0 .08em 0 #000,0 0 .5em rgba(0,0,0,.6);filter:drop-shadow(0 .5em 1.2em rgba(0,0,0,.7));transition:opacity .25s,transform .25s}
+#dlg::before{content:'';position:absolute;left:50%;top:-1.5em;width:3.23em;height:1.56em;transform:translateX(-50%);
+  background:url(../art/ui/dlg_mitra.png) center/100% 100% no-repeat;image-rendering:pixelated;filter:drop-shadow(0 0 .4em rgba(255,200,90,.55))}
+#dlg.in{animation:dlgIn .32s cubic-bezier(.2,1.3,.4,1)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(.5em) scale(.97)}}
+#dlg .name{position:absolute;top:-2.55em;left:-1.2em;height:2.2em;display:flex;align-items:center;padding:0 1.1em 0 2.2em;
+  border-style:solid;border-width:0 .7em 0 1.3em;border-image:url(../art/ui/naamplaatje.png) 0 12 0 22 fill / 0 .7em 0 1.3em / 0 stretch;image-rendering:pixelated;
+  font-family:'Cinzel',Georgia,serif;font-weight:700;font-size:.74em;letter-spacing:.09em;color:#ffe9a8;text-shadow:0 .1em 0 #3a0508,0 0 .6em rgba(255,190,90,.5);white-space:nowrap}
+#dlg.pieture .name{filter:hue-rotate(255deg) saturate(.9)}
+#dlg.pieture .name .nm{filter:hue-rotate(-255deg)}
+#dlg .txt{min-height:2.64em}
+#dlg .txt .c{opacity:0}
+#dlg .txt .c.v{opacity:1}
+#dlg .more{position:absolute;right:-.9em;bottom:-.55em;width:.62em;height:.62em;transform:rotate(45deg);opacity:0;
+  background:radial-gradient(circle at 35% 35%,#fff6d0,#f0bd3a 45%,#a06a14);border:.08em solid #3a1d08;box-shadow:0 0 .6em rgba(255,200,90,.8)}
+#dlg.klaar .more{opacity:1;animation:pepernoot 1s ease-in-out infinite}
+@keyframes pepernoot{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(.28em) rotate(225deg)}}
+/* JOOP: Jopie's eigen label, overal in goud */
+.joop{display:inline-block;font-family:'Abril Fatface',Georgia,serif;font-weight:400;letter-spacing:.08em;padding:0 .04em;color:transparent;
+  background-image:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.95) 50%,transparent 60%),linear-gradient(180deg,#fff6d0,#f0bd3a 55%,#a06a14);
+  background-size:300% 100%,100% 100%;background-repeat:no-repeat;background-position:150% 0,0 0;-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(.05em 0 0 #3a1d08) drop-shadow(-.05em 0 0 #3a1d08) drop-shadow(0 .05em 0 #3a1d08) drop-shadow(0 -.05em 0 #3a1d08);
+  text-shadow:none;animation:joopAdem 2.6s ease-in-out infinite,joopGlans 4.2s ease-in-out infinite;transform-origin:50% 60%}
+.joop .c{color:transparent!important}
+#dlg .txt .joop{visibility:hidden}
+#dlg .txt .joop.v{visibility:visible}
+@keyframes joopAdem{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+@keyframes joopGlans{0%,70%{background-position:150% 0,0 0}100%{background-position:-60% 0,0 0}}
 #dlg.top{bottom:auto;top:17%}
 #titel{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:2.6em;letter-spacing:.08em;color:#fff6dc;text-shadow:0 0 30px #f3a64a,0 3px 0 #000;animation:titel 4s ease forwards}
 @keyframes titel{0%{opacity:0;letter-spacing:.3em}20%,80%{opacity:1;letter-spacing:.08em}100%{opacity:0}}
@@ -87,7 +105,7 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 #bar{top:9%;width:52%}
 #barhelp{top:15.5%}
 #briefje{left:3%;top:21%;transform:rotate(-1.2deg);width:47%;font-size:.7em}
-#dlg.side{left:54%;right:3%;top:25%;bottom:auto;font-size:1.15em}
+#dlg.side{}
 #hint{right:3%;bottom:4%;width:43%}
 #vuur{width:100%;height:100%;background:#000;z-index:30}
 #nuBtn{font-size:.9em}
@@ -110,3 +128,21 @@ html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-f
 #kaapPiet.weg{bottom:-80%;transition:bottom .6s ease-in}
 .ytrij{font-size:.7em;opacity:.75;margin:.2em 0 .6em}
 #ytLink{font:inherit;background:#0b0e1c;color:#eee;border:1px solid #555;border-radius:.3em;padding:.2em .5em;width:18em}
+
+/* puzzel v2: geen timer, gedicht ligt onder de stoel; alleen een smalle invoerbalk bovenin */
+#code #timer,#code #briefje{display:none!important}
+#code #bar{top:7%;width:46%;background:rgba(0,0,0,.82);border-color:rgba(243,210,122,.55)}
+#code #barhelp{top:13%;font-size:.8em;text-shadow:0 0 6px #000;opacity:.85}
+/* jumpscare */
+#kaapCoco.scare,#kaapPiet.scare{transition:none!important}
+#kaapCoco.scare{right:auto;left:50%;bottom:-62%;height:205%;transform:translateX(-50%);animation:boe .22s cubic-bezier(.2,1.7,.4,1)}
+#kaapPiet.scare{left:-6%;bottom:-38%;height:150%;animation:boe2 .2s cubic-bezier(.2,1.7,.4,1)}
+@keyframes boe{from{transform:translateX(-50%) scale(.15);opacity:.2}}
+@keyframes boe2{from{transform:translate(-40%,40%) scale(.3) rotate(-25deg)}}
+#tv.schok{animation:schok .09s linear 6}
+@keyframes schok{25%{transform:translate(1.2%,-.8%)}50%{transform:translate(-1%,1%)}75%{transform:translate(.8%,.6%)}}
+#flits{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:32}
+#flits.aan{animation:flits .35s ease-out}
+@keyframes flits{from{opacity:.9}}
+
+#kaapCoco,#kaapPiet{background-repeat:no-repeat;image-rendering:pixelated;aspect-ratio:1}

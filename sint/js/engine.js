@@ -18,49 +18,70 @@
 
   // ---------- assets ----------
   // Elke naam probeert eerst art/film/<naam>.png (van de art-thread), dan de fallback.
-  const C = n => 'art/cast/' + n + '.png', F = n => 'art/film/' + n + '.png';
+  const C = n => 'art/cast/' + n + '.png', F = n => 'art/film/' + n + '.png', OUD = 'art/film/oud/';
   const ASSETS = {
-    coco: [F('coco'), C('coco_praat'), C('coco_voor'), 'art/sint_staand.png'],
+    coco: [F('coco'), C('coco_staand'), C('coco_praat'), C('coco_voor'), 'art/sint_staand.png'],
     coco_anim: [C('coco_praat_anim')], coco_zwaai_anim: [C('coco_zwaai_anim')], pieture_anim: [C('pieture_praat_anim')],
-    coco_zwaai: [F('coco_zwaai'), C('coco_zwaai'), C('coco_zwaaien'), F('coco'), C('coco_voor'), 'art/sint_staand.png'],
-    coco_boek: [F('coco_boek'), C('coco_boek'), C('coco_voor'), 'art/sint_staand.png'],
+    coco_idle: [C('coco_idle')], pieture_idle: [C('pieture_idle')], coco_lopen: [C('coco_lopen')], pieture_lopen: [C('pieture_lopen')],
+    pieture_blij_idle: [C('pieture_juich_anim')], pieture_blij_anim: [C('pieture_juich_anim')],
+    coco_zwaai: [F('coco_zwaai'), C('coco_zwaai'), F('coco'), C('coco_voor'), 'art/sint_staand.png'],
+    coco_boek: [F('coco_boek'), C('coco_voor'), 'art/sint_staand.png'],
     coco_joop: [F('coco_joop'), C('coco_joop_voor'), C('coco_voor'), 'art/sint_staand.png'],
     coco_duw: [C('coco_duw')],
+    // gag-strips voor de puzzel (optioneel, van de art-thread)
+    pieture_meet: [C('pieture_meet')], coco_spiegel: [C('coco_spiegel')], pieture_selfie: [C('pieture_selfie')], coco_pose: [C('coco_pose')],
+    coco_lach: [C('coco_lach')], coco_oogrol: [C('coco_oogrol')], coco_schrik: [C('coco_schrik')],
+    pieture_appen: [C('pieture_appen')], pieture_klap: [C('pieture_klap')], pieture_oogrol: [C('pieture_oogrol')], pieture_vogue: [C('pieture_vogue')], pieture_zij: [C('pieture_zij')],
     pieture: [F('pieture'), C('pieture_voor'), C('pieture'), 'art/piet_staand.png'],
-    pieture_blij: [F('pieture_blij'), C('pieture_juich'), C('pieture_blij'), F('pieture'), C('pieture_voor'), C('pieture'), 'art/piet_staand.png'],
+    pieture_blij: [F('pieture_blij'), C('pieture_juich'), C('pieture_voor'), 'art/piet_staand.png'],
     jopie: [F('jopie'), C('jopie_voor'), 'art/jopie.png'], jopie_naai: [F('jopie_naai'), C('jopie_naai'), C('jopie_voor'), 'art/jopie.png'],
+    jopie_idle: [C('jopie_idle')], jopie_naai_idle: [C('jopie_naai_idle'), C('jopie_idle')],
     mark: [F('mark'), C('mark_voor'), 'art/mark.png'], storm: [F('storm'), C('storm_voor'), 'art/storm.png'],
     bobby: [F('bobby'), C('bobby_voor'), 'art/bobby.png'], vera: [F('vera'), C('vera_voor'), 'art/vera.png'],
-    vera_boos: [F('vera_boos'), C('vera_boos'), C('vera_armen'), C('vera_voor'), 'art/vera.png'],
-    macho: [F('macho'), C('macho_voor'), 'art/macho.png'], macho_ren: [F('macho_ren'), C('macho_ren'), 'art/macho_ren.png'],
-    slee: [F('slee_ozosnel_galop'), F('slee_ozosnel'), F('slee')],
+    mark_idle: [C('mark_idle')], storm_idle: [C('storm_idle')], bobby_idle: [C('bobby_idle')], vera_idle: [C('vera_idle')], macho_idle: [C('macho_idle')],
+    vera_boos: [F('vera_boos'), C('vera_boos'), C('vera_voor'), 'art/vera.png'], vera_plaag: [C('vera_plaag')],
+    macho: [F('macho'), C('macho_voor'), 'art/macho.png'], macho_ren: [F('macho_ren'), C('macho_ren')],
+    // Ozosnel: liefst met ruiters erop (ozosnel_rijden), anders het paard los (uit de oude slee geknipt)
+    rijden: [F('ozosnel_rijden')],
+    paard: [F('ozosnel_galop'), F('ozosnel'), OUD + 'slee_ozosnel_galop.png'],
+    paard_staand: [F('ozosnel_staand'), OUD + 'slee_ozosnel.png'],
     bg_lucht: [F('lucht_watertoren')], bg_studios: [F('studios')], bg_dorp: [F('dorp_daken')],
     bg_huis: [F('huis42'), 'huisvoorstellen/huis42_1_frontaal.png'], bg_zolder: [F('zolder_binnen'), F('zolder')], bg_bakboord: [F('bakboord_voorraadkast'), F('bakboord')]
   };
-  // Info over strips: frames/fps. Komt uit art/film/film.js (window.FILM_ART) als die er is.
-  const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { frames: 5, fps: 7 }, coco_zwaai_anim: { frames: 5, fps: 7 }, pieture_anim: { frames: 5, fps: 8 }, slee: { frames: 5, fps: 9, cropF: [0, 14, 250, 104], zitplaatsen: [[-.56, -.36], [-.27, -.33]], coco: .78, pieture: .6 } };
-  function loadOne(src) { return new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+  // Info over strips: frames/fps/kijkrichting. Strips in art/cast met breedte = n x hoogte worden vanzelf herkend.
+  const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { fps: 7 }, coco_zwaai_anim: { fps: 7 }, pieture_anim: { fps: 8 },
+    coco_idle: { fps: 5 }, pieture_idle: { fps: 6 }, coco_lopen: { fps: 9 }, pieture_lopen: { fps: 10 }, pieture_blij_idle: { fps: 8 }, pieture_blij_anim: { fps: 9 },
+    vera_idle: { fps: 4 }, bobby_idle: { fps: 4 }, mark_idle: { fps: 4 }, storm_idle: { fps: 4 }, macho_idle: { fps: 5 }, jopie_idle: { fps: 4 }, jopie_naai_idle: { fps: 5 }, vera_plaag: { fps: 5 },
+    rijden: { fps: 10 }, paard: { fps: 10 } };
+  const BUILD = window.BUILD || '';
+  function loadOne(src) { return new Promise(res => { const i = new Image(); i.onload = () => { i._src = src; res(i); }; i.onerror = () => res(null); i.src = src + (BUILD ? '?v=' + BUILD : ''); }); }
   E.load = async function () {
     const extra = window.FILM_ART || {};
-    for (const k in extra) { const v = extra[k]; if (!v || !v.file) continue; ASSETS[k] = ['art/film/' + v.file, ...(ASSETS[k] || [])]; INFO[k] = Object.assign({}, INFO[k], v); }
+    for (const k in extra) { const v = extra[k]; if (!v) continue;
+      if (v.file) { ASSETS[k] = ['art/film/' + v.file, ...(ASSETS[k] || [])]; INFO[k] = Object.assign({}, INFO[k], v); continue; }
+      // sleutels als "film/ozosnel_rijden.png": frames/fps overnemen voor het asset dat dat bestand gebruikt
+      for (const n in ASSETS) if (ASSETS[n].includes('art/' + k) && (v.frames || v.fps)) INFO[n] = Object.assign({}, INFO[n], v.frames ? { frames: v.frames } : {}, v.fps ? { fps: v.fps } : {}, v.zitplaatsen ? { zitplaatsen: v.zitplaatsen } : {}, v.eenmalig ? { eenmalig: true } : {});
+    }
     await Promise.all(Object.keys(ASSETS).map(async k => {
-      for (const src of ASSETS[k]) { const im = await loadOne(src); if (im) { E.img[k] = im; im._src = src; break; } }
-      // oude placeholder-strips: alleen eerste frame
+      for (const src of ASSETS[k]) { const im = await loadOne(src); if (im) { E.img[k] = im; break; } }
       const im = E.img[k]; if (!im) return;
-      if (!k.startsWith('bg_')) im._crop = trim(im);
-      if (k === 'slee' && !im._src.includes('galop')) INFO.slee.frames = 1;
-      if (!INFO[k] || !INFO[k].frames) { const fr = Math.round(im.width / im.height); INFO[k] = Object.assign({}, INFO[k], { frames: im._src.includes('art/film/') ? (INFO[k]?.frames || 1) : (fr >= 2 && k !== 'bg_huis' ? fr : 1) }); }
+      const inf = INFO[k] = Object.assign({}, INFO[k]);
+      if (im._src.startsWith(OUD + 'slee_ozosnel_galop')) Object.assign(inf, { frames: 5, cropF: [150, 16, 106, 102] });
+      else if (im._src.startsWith(OUD + 'slee_ozosnel.png')) Object.assign(inf, { frames: 1, cropF: [150, 16, 104, 98] });
+      if (!inf.frames) { const fr = Math.round(im.width / im.height); inf.frames = (!k.startsWith('bg_') && fr >= 2 && im.width % fr === 0) ? fr : 1; }
+      if (!k.startsWith('bg_') && !inf.cropF) im._crop = trim(im, inf.frames);
     }));
   };
   E.info = k => INFO[k] || { frames: 1 };
-  // lege randen om een figuur wegsnijden (voeten = onderkant). Werkt via http(s); op file:// uit js/crops.js.
-  function trim(im) {
-    const key = im._src; if (window.CROPS && window.CROPS[key]) return window.CROPS[key];
+  // lege randen om een figuur wegsnijden (voeten = onderkant), voor strips over alle frames samen.
+  // Werkt via http(s); op file:// uit js/crops.js.
+  function trim(im, n = 1) {
+    const key = im._src, C0 = window.CROPS && window.CROPS[key]; if (C0 && (n === 1 || C0[4] === n)) return C0.slice(0, 4);
     if (!key.includes('art/cast/') && !key.includes('art/film/')) return null;
     try {
       const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0);
-      const d = x.getImageData(0, 0, im.width, im.height).data; let x0 = im.width, y0 = im.height, x1 = -1, y1 = -1;
-      for (let y = 0; y < im.height; y++) for (let xx = 0; xx < im.width; xx++) if (d[(y * im.width + xx) * 4 + 3] > 20) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const d = x.getImageData(0, 0, im.width, im.height).data, fw = Math.floor(im.width / n); let x0 = fw, y0 = im.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < im.height; y++) for (let xx = 0; xx < fw * n; xx++) if (d[(y * im.width + xx) * 4 + 3] > 20) { const lx = xx % fw; if (lx < x0) x0 = lx; if (lx > x1) x1 = lx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
       return x1 < 0 ? null : [x0, y0, x1 - x0 + 1, y1 - y0 + 1];
     } catch (e) { return null; }
   }
@@ -158,31 +179,47 @@
     const w = L.w || im.width * (L.h ? L.h / im.height : 1), h = L.h || im.height * (L.w ? L.w / im.width : 1);
     g.globalAlpha = L.alpha ?? 1; g.drawImage(im, L.x || 0, L.y || 0, w, h); g.globalAlpha = 1;
   }
+  // kies welk plaatje een figuur nu laat zien: lopen > praten > eigen strip > idle-strip > stilstaand
+  function pick(a) {
+    const has = n => !!E.img[n];
+    if (a.walking && has(a.img + '_lopen')) return a.img + '_lopen';
+    if (a.walking && a.img.startsWith('coco') && has('coco_lopen')) return 'coco_lopen';
+    if (a.walking && a.img.startsWith('pieture') && has('pieture_lopen')) return 'pieture_lopen';
+    if (a.talk > 0 && has(a.img + '_anim')) return a.img + '_anim';
+    if (E.info(a.img).frames > 1) return a.img;
+    if (a.idle !== false && has(a.img + '_idle')) return a.img + '_idle';
+    return a.img;
+  }
   function drawActor(a, now) {
-    const im = E.img[a.img]; if (a.alpha <= 0) return;
-    const inf = E.info(a.img); const fr = inf.frames || 1;
-    let src = im, sfr = fr, cr = null;
-    if (a.talk > 0 && E.img[a.img + '_anim']) { src = E.img[a.img + '_anim']; sfr = E.info(a.img + '_anim').frames || 5; cr = im && im._crop; }
-    else cr = inf.cropF || (fr === 1 && im && im._crop);
+    if (a.alpha <= 0) return;
+    const key = pick(a), src = E.img[key], inf = E.info(key), sfr = inf.frames || 1;
+    const cr = inf.cropF || (src && src._crop);
     const frameW = src ? src.width / sfr : 32;
     const fw = cr ? cr[2] : frameW, fh = cr ? cr[3] : src ? src.height : 48;
     const h = a.h, w = h * fw / fh;
     let bob = a.bob ? Math.sin(now / 1000 * (a.bobSpeed || 2.2) + (a.ph || 0)) * a.bob : 0;
-    if (a.talk > 0 && !E.img[a.img + '_anim']) bob += Math.abs(Math.sin(now / 95)) * -1.2 * a.talk;
+    const animated = sfr > 1;
+    if (a.talk > 0 && key === a.img) bob += Math.abs(Math.sin(now / 95)) * -1.2 * a.talk;
+    // ademen als er geen animatie is
+    const breathe = !animated && a.breathe !== false && !a.clip ? Math.sin(now / 1000 * 2.1 + (a.ph || 0)) * .012 : 0;
+    const flip = a.flip !== !!(inf.faceLeft && a.walking);
     g.save(); g.globalAlpha = a.alpha;
     if (a.clip) { g.beginPath(); g.rect(...a.clip); g.clip(); }
-    g.translate(a.x, a.y + bob); if (a.rot) g.rotate(a.rot); if (a.flip) g.scale(-1, 1);
-    if (a.sq) g.scale(1 + a.sq, 1 - a.sq);
-    if (a.shadow !== false && !a.clip) { g.fillStyle = 'rgba(0,0,20,.35)'; g.beginPath(); g.ellipse(0, -bob + 1, w * .32, 2.2, 0, 0, 7); g.fill(); }
+    g.translate(a.x, a.y + bob); if (a.rot) g.rotate(a.rot); if (flip) g.scale(-1, 1);
+    if (a.sq || breathe) g.scale(1 + (a.sq || 0) - breathe * .5, 1 - (a.sq || 0) + breathe);
+    if (a.shadow !== false && !a.clip) { g.fillStyle = 'rgba(0,0,20,.35)'; g.beginPath(); g.ellipse(0, -bob + 1, w * .32, Math.max(2.2, h * .03), 0, 0, 7); g.fill(); }
     if (src) {
-      const f = sfr > 1 ? Math.floor(now / 1000 * (a.fps || (src === im ? inf.fps : 7) || 8) + (a.ph || 0)) % sfr : 0;
+      const fps = a.fps || inf.fps || 7;
+      if (a._key !== key) { a._key = key; a._t0 = now; }
+      const f = !animated ? 0 : a.frame !== undefined ? (a.frame | 0) % sfr : inf.eenmalig ? Math.min(sfr - 1, Math.floor((now - a._t0) / 1000 * fps)) : Math.floor(now / 1000 * fps + (a.ph || 0) * 3) % sfr;
       if (cr) g.drawImage(src, f * frameW + cr[0], cr[1], cr[2], cr[3], -w / 2, -h, w, h);
       else g.drawImage(src, f * frameW, 0, fw, fh, -w / 2, -h, w, h);
     } else if (a.placeholder) a.placeholder(g, w, h, now / 1000);
-    else { g.fillStyle = a.color || '#c33'; g.fillRect(-w / 2, -h, w, h); }
+    else if (!a.hideMissing) { g.fillStyle = a.color || '#c33'; g.fillRect(-w / 2, -h, w, h); }
     if (a.tint) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = a.tint; g.fillRect(-w / 2, -h, w, h); }
     g.restore();
   }
+  E.has = n => !!E.img[n];
   function drawSnow(front, view, k) {
     if (E.snowAmt <= 0) return; const Wc = cv.width, Hc = cv.height, c = E.cam, t = E.t;
     g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#fff';

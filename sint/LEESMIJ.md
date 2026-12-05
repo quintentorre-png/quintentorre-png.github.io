@@ -11,23 +11,28 @@
 
 **Wat Jopie doet:**
 1. Ze vindt het kaartje onder de surprise en scant de QR-code met haar telefoon.
-2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend (op Android volledig scherm, op iPhone zo goed als het gaat). Op de tv hapert het haardvuur, ruis, en dan duwt Coco Sintel het filmpje opzij: "Pardon, schat, dit kanaal is gekaapt. Door mode."
-3. De show begint: filmpje (± 3 min) → puzzel met het gedicht (15 min, datum intypen op de telefoon) → keuze → naaigame (sturen met de telefoon) → slot: het cadeau ligt op de Bakboord in de voorraadkast.
+2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend (op Android volledig scherm, op iPhone zo goed als het gaat). Op de tv hapert het haardvuur, en dan: **BOE!** Coco Sintel en Haute Pieture springen groot in beeld (jumpscare), lachen erom, en Coco duwt het haardvuur opzij: "Pardon, schat, dit kanaal is gekaapt. Door mode."
+3. De show begint: filmpje (± 3 min, Coco op Ozosnel met Pieture achterop). Jopie tikt met **Verder ▶** op haar telefoon door de zinnen (de tekst staat ook op haar scherm); doet ze niks, dan gaat het vanzelf verder.
+4. Puzzel: **geen timer**. Coco en Pieture zeggen dat het gedicht **onder Jopie's stoel** ligt: leg het geprinte gedicht daar vóór de avond! Op de tv staat alleen een smalle invoerbalk; Coco en Pieture doen intussen grapjes op de achtergrond. Na 6, 11 en 16 minuten geven ze een hint. Datum intypen op de telefoon.
+5. Keuze → naaigame (sturen met de telefoon) → slot: het cadeau ligt op de Bakboord in de voorraadkast.
+
+**Vooraf ook:** leg het geprinte puzzelgedicht onder Jopie's stoel.
 
 **Als er iets misgaat:**
-- Telefoon verbindt niet (wifi/netwerk): druk op de laptop op **Spatie** om te starten. De datum kan ook op de laptop getypt worden (zwarte balk + Enter), knoppen kun je aanklikken.
+- Telefoon verbindt niet (wifi/netwerk): druk op de laptop op **Spatie** om te starten (en daarna overal Spatie om verder te gaan). De datum kan ook op de laptop getypt worden (zwarte balk + Enter), knoppen kun je aanklikken.
 - Iets hangt: **Shift+N** slaat de stap over.
 - Pagina per ongeluk dicht: opnieuw openen, Haardvuur aan, of **▶ Meteen starten**.
 - De koppelcode staat vast (`jopie-gzw42`), dus de geprinte QR werkt altijd, ook na herladen.
 
 ## Spelleider-toetsen (druk ? voor dit lijstje op het scherm)
-- Spatie / → : volgende zin
+- Spatie / → / Enter : verder, overal (zin afmaken, volgende zin, wachten overslaan, bij de keuze de eerste knop)
+- Shift+C : puzzel oplossen, en in de naaigame: naaigame overslaan
 - Shift+N : hele stap overslaan
-- Shift+H : hint nu tonen · Shift+M : timer −1 minuut · Shift+C : code goed rekenen
+- Shift+H : hint nu laten zeggen
 - M : geluid aan/uit · F : volledig scherm
 
 ## Aanpassen
-Alle teksten, de code (23-11-2025), het gedicht en de tijd staan bovenaan `index.html` (CONFIG en TXT).
+Alle teksten, de code (23-11-2025), de hint-momenten en de grapjes tijdens de puzzel (TXT.gag) staan bovenaan `index.html` (CONFIG en TXT). Na het wijzigen van bestanden: `python3 js/bump.py` (nieuwe versie-stempel, zodat niemand een oude versie uit de cache ziet) en na nieuwe art `python3 js/maakcrops.py`.
 Nieuwe QR nodig (andere code)? Pas `linkKey` aan en draai `python3 print/maak_qr.py`.
 Testen per stuk: `index.html?fase=puzzel`, `?fase=game`, `?fase=slot`.
 

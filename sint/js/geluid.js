@@ -53,6 +53,16 @@
     if (!ctx || S.muted) return; const t = ctx.currentTime;
     [1, 2.01, 3].forEach((m, i) => { const o = ctx.createOscillator(), gn = ctx.createGain(); o.frequency.value = f * m; gn.gain.setValueAtTime(.08 / (i + 1), t); gn.gain.exponentialRampToValueAtTime(.0005, t + 1.2); o.connect(gn); gn.connect(master); o.start(t); o.stop(t + 1.3); });
   };
+  // jumpscare-klap: diepe orkestklap + ruis + hoog gilletje
+  S.boe = function (vol = 1) {
+    if (!ctx || S.muted) return; const t = ctx.currentTime, out = ctx.createGain(); out.gain.value = .55 * vol; out.connect(master);
+    [55, 82.4, 110, 164.8, 233].forEach((f, i) => { const o = ctx.createOscillator(), gn = ctx.createGain(); o.type = i < 2 ? 'sawtooth' : 'square'; o.frequency.setValueAtTime(f * 1.06, t); o.frequency.exponentialRampToValueAtTime(f, t + .08);
+      gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(.22 / (1 + i * .4), t + .008); gn.gain.exponentialRampToValueAtTime(.0008, t + .9); o.connect(gn); gn.connect(out); o.start(t); o.stop(t + 1); });
+    const n = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    const s = ctx.createBufferSource(); s.buffer = n; const gn = ctx.createGain(); gn.gain.value = .5; s.connect(gn); gn.connect(out); s.start(t);
+    const o = ctx.createOscillator(), g2 = ctx.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(900, t + .05); o.frequency.exponentialRampToValueAtTime(1900, t + .35);
+    g2.gain.setValueAtTime(0, t + .05); g2.gain.linearRampToValueAtTime(.12, t + .1); g2.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g2); g2.connect(out); o.start(t + .05); o.stop(t + .55);
+  };
   S.woef = function () {
     if (!ctx || S.muted) return; const t = ctx.currentTime, o = ctx.createOscillator(), gn = ctx.createGain(), lp = ctx.createBiquadFilter();
     o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(180, t + .16); lp.type = 'lowpass'; lp.frequency.value = 1200;
