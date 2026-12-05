@@ -37,7 +37,7 @@
     jopie: [F('jopie'), C('jopie_voor'), 'art/jopie.png'], jopie_naai: [F('jopie_naai'), C('jopie_naai'), C('jopie_voor'), 'art/jopie.png'],
     jopie_idle: [C('jopie_idle')], jopie_naai_idle: [C('jopie_naai_idle'), C('jopie_idle')],
     mark: [F('mark'), C('mark_voor'), 'art/mark.png'], storm: [F('storm'), C('storm_voor'), 'art/storm.png'],
-    bobby: [F('bobby'), C('bobby_voor'), 'art/bobby.png'], vera: [C('vera_rustig'), F('vera'), C('vera_voor'), 'art/vera.png'], // rustig, armen over elkaar, klein lachje (geen vingertje)
+    bobby: [F('bobby'), C('bobby_voor'), 'art/bobby.png'], zak_jute: [C('zak_jute')], vera: [C('vera_rustig'), F('vera'), C('vera_voor'), 'art/vera.png'], // rustig, armen over elkaar, klein lachje (geen vingertje)
     mark_idle: [C('mark_idle')], storm_idle: [C('storm_idle')], bobby_idle: [C('bobby_idle')], vera_idle: [C('vera_knipper')], macho_idle: [C('macho_idle')],
     vera_boos: [F('vera_boos'), C('vera_boos'), C('vera_voor'), 'art/vera.png'], vera_plaag: [F('vera_boos'), C('vera_boos')],
     macho: [F('macho'), C('macho_voor'), 'art/macho.png'], macho_ren: [F('macho_ren'), C('macho_ren')], macho_blaf: [C('macho_blaf')], macho_achter: [C('macho_achter')],

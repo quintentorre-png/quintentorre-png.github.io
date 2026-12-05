@@ -110,12 +110,39 @@
     }
     return c;
   };
-  // sneeuwbult voorgrond
-  D.snowFront = function (w, h, top) {
-    const [c, x] = cnv(w, h), r = rnd(5);
-    x.fillStyle = '#dfe7fb';
-    for (let px = 0; px < w; px++) { const y = top + Math.sin(px / 23) * 4 + Math.sin(px / 7) * 1.5; x.fillRect(px, y | 0, 1, h); }
-    x.fillStyle = '#b9c4e6'; for (let px = 0; px < w; px++) { const y = top + Math.sin(px / 23) * 4 + Math.sin(px / 7) * 1.5; x.fillRect(px, (y | 0) + 4, 1, 1); }
+  // sneeuwbult voorgrond: gelaagd en hoog genoeg dat er onderin nooit "lege wereld" zichtbaar wordt.
+  // Golvende rand met maanlicht-randje, blauwe schaduw eronder, tweede (lagere) sneeuwgolf, korrel, voetstappen en twinkels.
+  D.snowFront = function (w, hIn, top) {
+    const h = Math.max(hIn, 360), [c, x] = cnv(w, h), r = rnd(5);
+    const rand = px => top + Math.sin(px / 23) * 4 + Math.sin(px / 7) * 1.5 + Math.sin(px / 61) * 3;
+    // basis: van licht (boven, maanlicht) naar koeler blauw (onder, in de schaduw)
+    const gr = x.createLinearGradient(0, top, 0, h);
+    gr.addColorStop(0, '#e4ebfc'); gr.addColorStop(.12, '#cfd9f3'); gr.addColorStop(.45, '#aebbe0'); gr.addColorStop(1, '#8796c4');
+    x.fillStyle = gr;
+    for (let px = 0; px < w; px++) x.fillRect(px, rand(px) | 0, 1, h);
+    // maanlicht-randje + blauwe schaduw net onder de rand
+    for (let px = 0; px < w; px++) { const y = rand(px) | 0;
+      x.fillStyle = '#f6f9ff'; x.fillRect(px, y, 1, 1);
+      x.fillStyle = 'rgba(120,138,196,.55)'; x.fillRect(px, y + 3, 1, 2); x.fillStyle = 'rgba(120,138,196,.25)'; x.fillRect(px, y + 5, 1, 3); }
+    // tweede, lagere sneeuwgolven (drifts) met eigen randje en schaduw
+    for (let laag = 0; laag < 3; laag++) {
+      const ty = top + 22 + laag * 30, f = 31 + laag * 9, ph = r() * 9;
+      const yr = px => ty + Math.sin(px / f + ph) * 6 + Math.sin(px / 11 + ph) * 1.5;
+      for (let px = 0; px < w; px++) { const y = yr(px) | 0, hoog = Math.sin(px / f + ph) > .15;
+        if (!hoog) continue;
+        x.fillStyle = 'rgba(236,242,255,.55)'; x.fillRect(px, y, 1, 1);
+        x.fillStyle = 'rgba(112,128,188,.35)'; x.fillRect(px, y + 2, 1, 3); }
+    }
+    // korrel / textuur
+    for (let i = 0; i < w * h / 26; i++) { const px = r() * w | 0, py = top + 4 + r() * (h - top) | 0;
+      x.fillStyle = r() < .5 ? 'rgba(255,255,255,.22)' : 'rgba(90,105,165,.16)'; x.fillRect(px, py, r() < .3 ? 2 : 1, 1); }
+    // een paar voetstapjes / pootafdrukjes
+    for (let i = 0; i < 14; i++) { const px = r() * w, py = top + 10 + r() * 50;
+      x.fillStyle = 'rgba(100,116,178,.35)'; x.fillRect(px | 0, py | 0, 3, 1); x.fillRect((px + 5) | 0, (py + 3) | 0, 3, 1); }
+    // twinkels (ijskristallen die het licht vangen)
+    for (let i = 0; i < w / 6; i++) { const px = r() * w | 0, py = top + 3 + r() * (h - top) * .6 | 0;
+      x.fillStyle = '#ffffff'; x.fillRect(px, py, 1, 1);
+      if (r() < .25) { x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(px - 1, py, 3, 1); x.fillRect(px, py - 1, 1, 3); } }
     return c;
   };
 
@@ -174,8 +201,13 @@
     } else {
       for (let bx = 0; bx < W; bx += 520 + r() * 200) {
         takkenHoek(bx + 60, true);
-        struik(bx + 30, 278, 120, 34); hek(bx + 80, bx + 200, 276, 34); struik(bx + 260, 280, 90, 26);
+        struik(bx + 30, 292, 150, 78); hek(bx + 80, bx + 200, 276, 34); struik(bx + 270, 296, 110, 60);
+        for (let k = 0; k < 3; k++) tak(bx + 10 + k * 22 + r() * 30, 285, -Math.PI / 2 + (k - 1) * .45 + (r() - .5) * .3, 95 + r() * 35, 6, 2); // kale bosjestakken die onderin het beeld in steken
         if (opt.lantaarn && r() < .6) lantaarn(bx + 380);
+      }
+      for (let bx = 300; bx < W; bx += 420 + r() * 220) { // losse plukjes kale takken van bosjes, onderin
+        struik(bx, 300, 70, 46);
+        for (let k = 0; k < 2; k++) tak(bx - 10 + k * 25, 290, -Math.PI / 2 + (k ? .35 : -.4) + (r() - .5) * .3, 80 + r() * 40, 5, 2);
       }
       // sneeuwbank helemaal onderin
       x.fillStyle = sneeuw2; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W; px += 20) x.lineTo(px, 262 + Math.sin(px * .013) * 5 + r() * 2); x.lineTo(W, H); x.fill();

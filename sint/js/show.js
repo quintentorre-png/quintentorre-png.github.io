@@ -385,26 +385,10 @@
   };
 
   // de zak naar Spanje: een jute zak met een zonnig label ploft naast oma neer, olé-gitaar, oma kijkt verontwaardigd
-  // jute zak in pixel-art (20x26, met donkere rand), één keer voorgetekend zodat hij bij de rest van de art past
-  const ZAK = (() => {
-    const c = document.createElement('canvas'); c.width = 20; c.height = 26; const x = c.getContext('2d');
-    const rij = [ // per rij: [begin, eind] van de zak
-      [8, 11], [7, 12], [7, 12], [6, 13], [7, 12], [5, 14], [4, 15], [3, 16], [2, 17], [2, 17], [1, 18], [1, 18], [1, 18], [1, 18],
-      [1, 18], [1, 18], [1, 18], [1, 18], [2, 17], [2, 17], [2, 17], [3, 16], [3, 16], [4, 15], [6, 13]];
-    rij.forEach(([b0, b1], y) => { x.fillStyle = '#3a2614'; x.fillRect(b0, y, b1 - b0 + 1, 1); x.fillStyle = y < 4 ? '#a8864f' : '#8a6a3c'; x.fillRect(b0 + 1, y, b1 - b0 - 1, 1);
-      x.fillStyle = '#b8955c'; if (y > 5 && y < 22) x.fillRect(b0 + 2, y, 2, 1); x.fillStyle = '#6e5230'; if (y > 5 && y < 22) x.fillRect(b1 - 3, y, 2, 1); });
-    x.fillStyle = '#3a2614'; x.fillRect(6, 25, 8, 1);
-    x.fillStyle = '#6e5230'; for (let i = 0; i < 4; i++) x.fillRect(5 + i * 3, 8 + (i % 2) * 5, 1, 9);          // jute-draadjes
-    x.fillStyle = '#c8102e'; x.fillRect(6, 4, 8, 1); x.fillStyle = '#ff5a5a'; x.fillRect(7, 4, 2, 1);             // rood touwtje
-    x.fillStyle = '#3a2614'; x.fillRect(9, 10, 9, 7); x.fillStyle = '#ffd23f'; x.fillRect(10, 11, 7, 5);           // Spaans labeltje
-    x.fillStyle = '#c8102e'; x.fillRect(10, 13, 7, 1); x.fillStyle = '#ff8a00'; x.fillRect(12, 11, 2, 2);
-    return c;
-  })();
-  function tekenZak(g, w, h) { const old = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(ZAK, -w / 2, -h, w, h); g.imageSmoothingEnabled = old; }
   async function zakMoment(l) {
     const vera = E.get('vera'), r = FAM.r || huisRect(...HP.raamBeneden); if (!vera) return say(...l);
     FAM.on = false; vera.img = 'vera';
-    const zak = E.actor('zak', { img: 'zak_geen', hideMissing: true, placeholder: tekenZak, x: vera.x + 22, y: r[1] - 8, h: vera.h * .58, p: .9, z: 7, clip: r, shadow: false, tint: 'rgba(255,170,80,.08)' });
+    const zak = E.actor('zak', { img: 'zak_jute', x: vera.x + 22, y: r[1] - 8, h: vera.h * .52, p: .9, z: 7, clip: r, shadow: true, tint: 'rgba(255,170,80,.10)' });
     E.camTo({ x: vera.x + 14, y: vera.y - vera.h * .52, z: 3.2, focus: .9 }, 700, 'out');
     const zin = say(...l);
     await ws(500); SND.zak && SND.zak();
@@ -692,11 +676,8 @@
     await say(...TXT.naGame[0]);
     co.img = 'coco_zwaai'; SND.ting(2093); await say(...TXT.naGame[1]); co.img = 'coco';
     const uo = pose(pi, 'pieture_blij'); await say(...TXT.naGame[2]); uo();
-    // slotgrap: het Joop-jasje
-    E.flash = .9; E.tween(E, { flash: 0 }, 1200); co.img = 'coco_joop'; co.sq = .12; E.tween(co, { sq: 0 }, 700); SND.ting(1568); setTimeout(() => SND.ting(2093), 180); setTimeout(() => SND.ting(2637), 360);
-    E.camTo({ x: co.x, y: co.y - 52, z: 2.6, focus: 1 }, 1200, 'out');
-    await say(...TXT.joop[0]); const uk2 = pose(pi, E.has('pieture_klap') ? 'pieture_klap' : 'pieture_blij'); await say(...TXT.joop[1]); uk2(); await say(...TXT.joop[2]);
-    E.camTo(camDuo(1.6), 1500);
+    // (geen outfitwissel meer: Q wil het JOOP-jasje eruit)
+    E.camTo(camDuo(1.6), 1200);
     await say(...TXT.naGame[3]);
     // weg op Ozosnel
     const sl = E.get('paard');
@@ -715,7 +696,7 @@
   }
 
   // Bakboordstraat 10 (echte foto, nacht + sneeuw): eerst de plek, dan landen, aankloppen, pakje door de brievenbus, wegvliegen
-  const BB = { deur: [117, 172, 16, 63], bus: [125, 206], straat: 252 };
+  const BB = { deur: [248, 124, 20, 57], bus: [258, 158], straat: 252 };   // hoekhuis nr 10 (foto van Q), deur naast het raam met het gestreepte zonnescherm
   const PAKJE = (() => { const c = document.createElement('canvas'); c.width = 14; c.height = 10; const x = c.getContext('2d');
     x.fillStyle = '#3a0a10'; x.fillRect(0, 0, 14, 10); x.fillStyle = '#c8102e'; x.fillRect(1, 1, 12, 8); x.fillStyle = '#ff4a5a'; x.fillRect(1, 1, 12, 2);
     x.fillStyle = '#f3d27a'; x.fillRect(6, 0, 2, 10); x.fillRect(0, 4, 14, 2); x.fillStyle = '#fff2b0'; x.fillRect(5, 0, 1, 1); x.fillRect(8, 0, 1, 1); return c; })();
@@ -725,26 +706,28 @@
   async function bakboord10() {
     await E.tween(E, { fade: 1 }, 700);
     E.clear(); D.lights = [
-      { x: 210, y: 195, r: 34, c: '255,190,110', layer: 'bb' }, { x: 60, y: 100, r: 30, c: '255,200,130', layer: 'bb' }, { x: 160, y: 100, r: 30, c: '255,200,130', layer: 'bb' },
-      { x: 262, y: 66, r: 30, c: '255,215,150', layer: 'bb' }, { x: 125, y: 190, r: 16, c: '255,220,160', layer: 'bb' }];
+      { x: 6, y: 58, r: 34, c: '255,200,120', layer: 'bb' }, { x: 192, y: 150, r: 30, c: '255,190,110', layer: 'bb' }, { x: 177, y: 75, r: 24, c: '255,200,130', layer: 'bb' },
+      { x: 300, y: 76, r: 22, c: '255,200,130', layer: 'bb' }, { x: 258, y: 140, r: 16, c: '255,220,160', layer: 'bb' }, { x: 21, y: 100, r: 18, c: '255,210,140', layer: 'bb' }];
     E.setScene({ layers: [{ img: 'bg_bb10', p: 1, x: 0, y: 0, w: 480, h: 270 }, { canvas: D.snowFront(800, 60, 18), p: 1.3, x: -160, y: 260 }, fg('straat', 31)],
       glow: glowFrom([['bb', 1, 0, 0, .6]]) });
     E.snowAmt = 1; E.letterbox = 1; E.camSet({ x: 240, y: 135, z: 1, focus: 1 }); E.tween(E, { fade: 0 }, 1200);
     E.actor('bus', { img: 'geen', hideMissing: true, placeholder: pix(BUS), x: BB.bus[0], y: BB.bus[1] + 1.5, h: 3, p: 1, z: 1, shadow: false, breathe: false });
     // eerst de plek zelf: rustig inzoomen op het huis
-    await ws(1200); await wn(E.camTo({ x: 190, y: 150, z: 1.3, focus: 1 }, 3800, 'io'));
+    await ws(1200); await wn(E.camTo({ x: 230, y: 140, z: 1.3, focus: 1 }, 3800, 'io'));
     // Ozosnel komt aanvliegen en landt op straat
     const { sl, co, pi } = paardActors(-120, 40, 120); sl.bob = 1.2;
     E.scene.tick = followSlee(sl, co, pi, { on: false });
     SND.fx('ozosnel_hoeven_dak', .5);
-    await wn(E.tween(sl, { x: 250, y: BB.straat }, 3000, 'out')); sl.y = BB.straat; E.shake(180); SND.fx('ozosnel_hoeven_straat', .6);
-    if (E.has('rijden_stap')) { sl.img = 'rijden_stap'; sl.bob = 0; await wn(E.tween(sl, { x: 300 }, 1400, 'out')); }
+    await wn(E.tween(sl, { x: 370, y: BB.straat }, 3000, 'out')); sl.y = BB.straat; E.shake(180); SND.fx('ozosnel_hoeven_straat', .6);
+    if (E.has('rijden_stap')) { sl.img = 'rijden_stap'; sl.bob = 0; await wn(E.tween(sl, { x: 425 }, 1400, 'out')); }
     sl.img = E.has('rijden_stil') ? 'rijden_stil' : sl.img; await ws(400);
     afstijgen(sl, co, pi); sl.h = 76; co.h = 64; pi.h = 56; co.x = sl.x - 30; pi.x = sl.x + 26; co.y = pi.y = BB.straat;
-    E.camTo({ x: 200, y: 175, z: 1.7, focus: 1 }, 1800, 'io');
+    E.camTo({ x: 330, y: 175, z: 1.6, focus: 1 }, 1800, 'io');
     // Coco loopt naar de voordeur en klopt aan
-    await walkTo(co, [BB.deur[0] + BB.deur[2] + 28, BB.deur[1] + BB.deur[3] + 3], 2400); co.flip = true;   // naast de deur, zodat je de brievenbus ziet
-    E.camTo({ x: BB.deur[0] + 30, y: BB.deur[1] + 34, z: 2.4, focus: 1 }, 1100, 'io');
+    // via het tuinpad bij de containers (gat in de haag) naar de voordeur; verder weg = kleiner
+    await walkTo(co, [338, 236], 1200); E.tween(co, { h: 52 }, 900, 'io'); await walkTo(co, [334, 196], 900);
+    E.tween(co, { h: 46 }, 1100, 'io'); await walkTo(co, [BB.deur[0] + BB.deur[2] + 18, BB.deur[1] + BB.deur[3] + 2], 1100); co.flip = true;   // naast de deur, zodat je de brievenbus ziet
+    E.camTo({ x: BB.deur[0] + 22, y: BB.deur[1] + 30, z: 2.4, focus: 1 }, 1100, 'io');
     await ws(500); SND.fx('fx_klop_klop', .8); co.sq = .04; E.tween(co, { sq: 0 }, 250); await ws(1300);
     // pakje door de brievenbus
     const pk = E.actor('pakje', { img: 'geen', hideMissing: true, placeholder: pix(PAKJE), x: co.x - 18, y: co.y - co.h * .45, h: 9, p: 1, z: 13, shadow: false, breathe: false });
@@ -758,7 +741,8 @@
     const ug = pose(pi, E.has('pieture_klap') ? 'pieture_klap' : 'pieture_blij'); await ws(1200); ug();
     // en weg: opstappen, wegvliegen, en ondertussen de laatste woorden
     E.camTo({ x: 240, y: 150, z: 1.2, focus: 1 }, 1600, 'io');
-    await walkTo(co, [sl.x - 30, BB.straat], 1800);
+    await walkTo(co, [334, 196], 900); E.tween(co, { h: 60 }, 1000, 'io'); await walkTo(co, [338, 236], 1000);
+    E.tween(co, { h: 64 }, 900, 'io'); await walkTo(co, [sl.x - 30, BB.straat], 900);
     await opstijgen(sl, co, pi); sl.h = 120;
     SND.fx('ozosnel_snuiven', .6); await ws(400);
     sl.img = 'rijden'; sl.bob = 1.2; SND.fx('ozosnel_hoeven_dak', .5);
