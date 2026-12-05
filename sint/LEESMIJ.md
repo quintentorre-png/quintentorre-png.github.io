@@ -14,7 +14,7 @@
 2. Op haar telefoon staat **Start?** Eén tik: de telefoon gaat schermvullend. Op de tv hapert het haardvuur, en dan staan Coco Sintel en Haute Pieture héél groot voor de camera en tikken onhandig op de lens ("Is ie aan? Pieture, is dit ding aan?"). Rood lampje gaat op REC, en hun eigen filmpje begint.
 3. De show begint: filmpje (± 3 min, Coco op Ozosnel met Pieture achterop). Jopie tikt met **Verder ▶** op haar telefoon door de zinnen (de tekst staat ook op haar scherm); doet ze niks, dan gaat het vanzelf verder.
 4. Puzzel: **geen timer**. Coco en Pieture zeggen dat het gedicht **onder Jopie's stoel** ligt: leg het geprinte gedicht daar vóór de avond! Op de tv staat alleen een smalle invoerbalk; Coco en Pieture doen intussen grapjes op de achtergrond. Na 6, 11 en 16 minuten geven ze een hint. Datum intypen op de telefoon.
-5. Keuze → naaigame (sturen met de telefoon) → slot: het cadeau ligt op de Bakboord in de voorraadkast.
+5. Keuze → naaigame (sturen met de telefoon) → slot: Coco Sintel roept "Oh! Ik weet het weer!" (verklapt niets), ze vliegen naar Bakboordstraat 10, kloppen aan en duwen een pakje door de brievenbus. **Leg het cadeau + laatste gedicht dus vooraf bij de brievenbus (binnen op de mat) van Bakboordstraat 10.** Bij het wegvliegen: "Ik ga de hele JOOP-collectie opkopen!" / "Ik ook Sint, ik ook!"
 
 **Vooraf ook:** leg het geprinte puzzelgedicht onder Jopie's stoel.
 

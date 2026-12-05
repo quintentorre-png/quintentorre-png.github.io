@@ -44,7 +44,7 @@ else:
 # sneeuw op gras en dichtbij de grond
 tex = (.9 + .1 * rng.random((H, W)))[..., None]
 snow = np.array([.70, .76, .90]) * tex * (.75 + .3 * np.clip(lum, 0, 1)[..., None])
-gm = blur(grass.astype(float), .7)[..., None]
+gm = blur(grass.astype(float), .7)[..., None] * (0 if '--geensneeuw' in A else 1)  # --geensneeuw: groen blijft groen (hagen)
 out = out * (1 - gm) + snow * gm
 # sneeuwkapjes op randen waar boven lucht/donker en onder 'ding' begint (alleen bij dagfoto's)
 if not nacht:

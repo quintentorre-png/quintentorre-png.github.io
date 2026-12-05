@@ -40,13 +40,13 @@
     bobby: [F('bobby'), C('bobby_voor'), 'art/bobby.png'], vera: [C('vera_rustig'), F('vera'), C('vera_voor'), 'art/vera.png'], // rustig, armen over elkaar, klein lachje (geen vingertje)
     mark_idle: [C('mark_idle')], storm_idle: [C('storm_idle')], bobby_idle: [C('bobby_idle')], vera_idle: [C('vera_knipper')], macho_idle: [C('macho_idle')],
     vera_boos: [F('vera_boos'), C('vera_boos'), C('vera_voor'), 'art/vera.png'], vera_plaag: [F('vera_boos'), C('vera_boos')],
-    macho: [F('macho'), C('macho_voor'), 'art/macho.png'], macho_ren: [F('macho_ren'), C('macho_ren')],
+    macho: [F('macho'), C('macho_voor'), 'art/macho.png'], macho_ren: [F('macho_ren'), C('macho_ren')], macho_blaf: [C('macho_blaf')], macho_achter: [C('macho_achter')],
     // Ozosnel: liefst met ruiters erop (ozosnel_rijden), anders het paard los (uit de oude slee geknipt)
     rijden: [F('ozosnel_rijden')], rijden_stap: [F('ozosnel_rijden_stap')], rijden_stil: [F('ozosnel_rijden_stil'), F('ozosnel_rijden')],
     paard: [F('ozosnel_galop'), F('ozosnel'), OUD + 'slee_ozosnel_galop.png'],
     paard_staand: [F('ozosnel_staand'), OUD + 'slee_ozosnel.png'], paard_staand_idle: [F('ozosnel_staand_idle')], paard_stap: [F('ozosnel_stap')],
     bg_lucht: [F('foto_watertoren'), F('lucht_watertoren')], bg_studios: [F('foto_studios'), F('studios')], bg_dorp: [F('foto_kerk'), F('dorp_daken')],
-    bg_huis: [F('huis42'), 'huisvoorstellen/huis42_1_frontaal.png'], bg_zolder: [F('zolder_binnen'), F('zolder')], bg_bakboord: [F('bakboord_voorraadkast'), F('bakboord')]
+    bg_huis: [F('huis42'), 'huisvoorstellen/huis42_1_frontaal.png'], bg_zolder: [F('zolder_binnen'), F('zolder')], bg_bakboord: [F('bakboord_voorraadkast'), F('bakboord')], bg_bb10: [F('foto_bakboord10')]
   };
   // Info over strips: frames/fps/kijkrichting. Strips in art/cast met breedte = n x hoogte worden vanzelf herkend.
   const INFO = { macho_ren: { frames: 8, fps: 12 }, coco_anim: { fps: 8, eenmalig: true }, coco_zwaai_anim: { fps: 7, eenmalig: true }, pieture_anim: { fps: 6, eenmalig: true }, paard_staand_idle: { fps: 4, loop: true },

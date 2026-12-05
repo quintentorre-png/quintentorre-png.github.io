@@ -340,9 +340,31 @@
     zit('bobby', .94, .5, 4, { flip: true });
     E.actor('jopie', { img: 'jopie_naai', x: z[0] + z[2] * .5, y: z[1] + z[3] * 1.5, h: z[3] * 1.35, p: .9, z: 7, clip: z, tint: 'rgba(255,190,110,.12)', bob: .4, bobSpeed: 5 });
     const d = huisRect(...HP.deur);
-    E.actor('macho', { x: d[0] + d[2] * .5 + 16, y: d[1] + d[3] + 4, h: 24, p: .9, z: 8 });
+    // Macho zit op de stoep vóór het hek (niet erop), op dezelfde grond als Coco Sintel en Haute Pieture, met schaduw
+    const st = STAAN(); E.actor('macho', { x: 292, y: st.co[1] - 3, h: 40, p: 1, z: 10.5, flip: true });
+    MA.next = E.t + 3; MA.busy = false;
+  }
+  // Macho doet af en toe hondendingen: kwispelen, krabben, snuffelen, rondje draaien, blaffen naar het duo
+  const MA = { next: 0, busy: false };
+  function machoTick(t) {
+    const m = E.get('macho'); if (!m || MA.busy || m.alpha < 1 || t < MA.next) return;
+    MA.next = t + 4 + Math.random() * 7; MA.busy = true;
+    const dl = ms => new Promise(r => setTimeout(r, ms));
+    const doe = [
+      async () => { for (let i = 0; i < 10; i++) { m.rot = (i % 2 ? -.06 : .06); await dl(85); } m.rot = 0; },                                    // kwispelen
+      async () => { const x0 = m.x; m.rot = .1; for (let i = 0; i < 16; i++) { m.x = x0 + (i % 2 ? 1 : -1); await dl(45); } m.x = x0; m.rot = 0; }, // krabben achter het oor
+      async () => { const x0 = m.x, dx = (Math.random() < .5 ? -1 : 1) * (12 + Math.random() * 14); m.flip = dx > 0; m.bob = 2; m.bobSpeed = 18;      // stukje snuffelen
+        await E.tween(m, { x: Math.max(250, Math.min(330, x0 + dx)) }, 900, 'lin'); m.bob = 0;
+        for (let i = 0; i < 2; i++) { await E.tween(m, { sq: .09 }, 160); await E.tween(m, { sq: 0 }, 200); } },
+      async () => { m.sq = .08; m.flip = !m.flip; await dl(200); m.img = 'macho_achter'; await dl(260); m.flip = !m.flip; await dl(200); m.img = 'macho'; m.sq = 0; }, // rondje draaien
+      async () => { const co = E.get('coco'); if (co) m.flip = co.x > m.x; for (let i = 0; i < 2; i++) { m.img = E.has('macho_blaf') ? 'macho_blaf' : 'macho'; SND.woef(); m.sq = .12; E.tween(m, { sq: 0 }, 260, 'back'); await dl(380); m.img = 'macho'; await dl(220); } }, // blaffen
+      async () => { await dl(1500); }                                                                                                               // gewoon zitten
+    ];
+    const keus = doe[Math.floor(Math.random() * doe.length)];
+    keus().catch(() => {}).then(() => { MA.busy = false; m.img = 'macho'; m.rot = 0; });
   }
   function famTick(t) {
+    machoTick(t);
     if (!FAM.on || t < FAM.next) return;
     FAM.next = t + 2.5 + Math.random() * 3.5;
     const wie = ['vera', 'mark', 'storm', 'bobby'][Math.random() * 4 | 0], a = E.get(wie); if (!a || a._bezig) return;
@@ -664,15 +686,15 @@
     SND.music('muziek_A_speeldoos', .5, 1500);
     phone('tekst', { tekst: 'Kijk naar de tv! 📺' });
     await sleep(900);
-    pi.img = 'pieture_blij'; await say(...TXT.naGame[0]); pi.img = 'pieture';
+    await say(...TXT.naGame[0]);
     co.img = 'coco_zwaai'; SND.ting(2093); await say(...TXT.naGame[1]); co.img = 'coco';
-    await say(...TXT.naGame[2]); const uo = pose(pi, 'pieture_oogrol'); await say(...TXT.naGame[3]); uo(); const us2 = pose(co, 'coco_schrik'); await ws(900); us2();
+    const uo = pose(pi, 'pieture_blij'); await say(...TXT.naGame[2]); uo();
     // slotgrap: het Joop-jasje
     E.flash = .9; E.tween(E, { flash: 0 }, 1200); co.img = 'coco_joop'; co.sq = .12; E.tween(co, { sq: 0 }, 700); SND.ting(1568); setTimeout(() => SND.ting(2093), 180); setTimeout(() => SND.ting(2637), 360);
     E.camTo({ x: co.x, y: co.y - 52, z: 2.6, focus: 1 }, 1200, 'out');
     await say(...TXT.joop[0]); const uk2 = pose(pi, E.has('pieture_klap') ? 'pieture_klap' : 'pieture_blij'); await say(...TXT.joop[1]); uk2(); await say(...TXT.joop[2]);
     E.camTo(camDuo(1.6), 1500);
-    await say(...TXT.naGame[4]);
+    await say(...TXT.naGame[3]);
     // weg op Ozosnel
     const sl = E.get('paard');
     E.camTo({ x: 240, y: 150, z: 1.15, focus: 1 }, 2000);
@@ -681,21 +703,66 @@
     SND.fx('ozosnel_snuiven', .6); await sleep(500); SND.fx('ozosnel_hoeven_straat', .6);
     if (E.has('rijden_stap')) { sl.img = 'rijden_stap'; await E.tween(sl, { x: sl.x + 60 }, 1600, 'in'); }
     sl.img = 'rijden'; sl.bob = 1.2; SND.fx('ozosnel_hoeven_dak', .5); await E.tween(sl, { x: 680, y: -90 }, 3600, 'in');
-    if (E.img.bg_bakboord) { // de voorraadkast op de Bakboord
-      await E.tween(E, { fade: 1 }, 700);
-      E.clear(); D.lights = [{ x: 245, y: 125, r: 60, c: '255,200,120', layer: 'b' }, { x: 460, y: 120, r: 80, c: '255,180,90', layer: 'b' }];
-      E.setScene({ layers: [{ img: 'bg_bakboord', p: 1, x: 0, y: 0, w: 480, h: 270 }], glow: glowFrom([['b', 1, 0, 0, .55]]) });
-      E.snowAmt = 0; E.camSet({ x: 240, y: 135, z: 1, focus: 1 }); E.tween(E, { fade: 0 }, 900);
-      E.camTo({ x: 245, y: 150, z: 1.5 }, 7000, 'io');
-      await sleep(1200);
-    }
+    if (E.img.bg_bb10) await bakboord10();
     // eindkaart
     $('#slotT').textContent = CONFIG.slotTitel; $('#slotP').textContent = CONFIG.slotTekst; show('#slot');
-    phone('tekst', { tekst: 'Ga maar snel naar de Bakboord! 📚 Kijk in de voorraadkast.' }); tril(600);
+    phone('tekst', { tekst: 'Ga maar snel kijken! ✉️' }); tril(600);
     confetti(9000); SND.fx('fx_code_goed', .7);
     phase = 'einde';
   }
 
+  // Bakboordstraat 10 (echte foto, nacht + sneeuw): eerst de plek, dan landen, aankloppen, pakje door de brievenbus, wegvliegen
+  const BB = { deur: [117, 172, 16, 63], bus: [125, 206], straat: 252 };
+  const PAKJE = (() => { const c = document.createElement('canvas'); c.width = 14; c.height = 10; const x = c.getContext('2d');
+    x.fillStyle = '#3a0a10'; x.fillRect(0, 0, 14, 10); x.fillStyle = '#c8102e'; x.fillRect(1, 1, 12, 8); x.fillStyle = '#ff4a5a'; x.fillRect(1, 1, 12, 2);
+    x.fillStyle = '#f3d27a'; x.fillRect(6, 0, 2, 10); x.fillRect(0, 4, 14, 2); x.fillStyle = '#fff2b0'; x.fillRect(5, 0, 1, 1); x.fillRect(8, 0, 1, 1); return c; })();
+  const BUS = (() => { const c = document.createElement('canvas'); c.width = 8; c.height = 3; const x = c.getContext('2d');
+    x.fillStyle = '#5a4a20'; x.fillRect(0, 0, 8, 3); x.fillStyle = '#d8b44a'; x.fillRect(0, 0, 8, 1); x.fillStyle = '#111'; x.fillRect(1, 1, 6, 1); return c; })();
+  const pix = c => (g, w, h) => { const o = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false; g.drawImage(c, -w / 2, -h, w, h); g.imageSmoothingEnabled = o; };
+  async function bakboord10() {
+    await E.tween(E, { fade: 1 }, 700);
+    E.clear(); D.lights = [
+      { x: 210, y: 195, r: 34, c: '255,190,110', layer: 'bb' }, { x: 60, y: 100, r: 30, c: '255,200,130', layer: 'bb' }, { x: 160, y: 100, r: 30, c: '255,200,130', layer: 'bb' },
+      { x: 262, y: 66, r: 30, c: '255,215,150', layer: 'bb' }, { x: 125, y: 190, r: 16, c: '255,220,160', layer: 'bb' }];
+    E.setScene({ layers: [{ img: 'bg_bb10', p: 1, x: 0, y: 0, w: 480, h: 270 }, { canvas: D.snowFront(800, 60, 18), p: 1.3, x: -160, y: 260 }, fg('straat', 31)],
+      glow: glowFrom([['bb', 1, 0, 0, .6]]) });
+    E.snowAmt = 1; E.letterbox = 1; E.camSet({ x: 240, y: 135, z: 1, focus: 1 }); E.tween(E, { fade: 0 }, 1200);
+    E.actor('bus', { img: 'geen', hideMissing: true, placeholder: pix(BUS), x: BB.bus[0], y: BB.bus[1] + 1.5, h: 3, p: 1, z: 1, shadow: false, breathe: false });
+    // eerst de plek zelf: rustig inzoomen op het huis
+    await ws(1200); await wn(E.camTo({ x: 190, y: 150, z: 1.3, focus: 1 }, 3800, 'io'));
+    // Ozosnel komt aanvliegen en landt op straat
+    const { sl, co, pi } = paardActors(-120, 40, 120); sl.bob = 1.2;
+    E.scene.tick = followSlee(sl, co, pi, { on: false });
+    SND.fx('ozosnel_hoeven_dak', .5);
+    await wn(E.tween(sl, { x: 250, y: BB.straat }, 3000, 'out')); sl.y = BB.straat; E.shake(180); SND.fx('ozosnel_hoeven_straat', .6);
+    if (E.has('rijden_stap')) { sl.img = 'rijden_stap'; sl.bob = 0; await wn(E.tween(sl, { x: 300 }, 1400, 'out')); }
+    sl.img = E.has('rijden_stil') ? 'rijden_stil' : sl.img; await ws(400);
+    afstijgen(sl, co, pi); sl.h = 76; co.h = 64; pi.h = 56; co.x = sl.x - 30; pi.x = sl.x + 26; co.y = pi.y = BB.straat;
+    E.camTo({ x: 200, y: 175, z: 1.7, focus: 1 }, 1800, 'io');
+    // Coco loopt naar de voordeur en klopt aan
+    await walkTo(co, [BB.deur[0] + BB.deur[2] + 28, BB.deur[1] + BB.deur[3] + 3], 2400); co.flip = true;   // naast de deur, zodat je de brievenbus ziet
+    E.camTo({ x: BB.deur[0] + 30, y: BB.deur[1] + 34, z: 2.4, focus: 1 }, 1100, 'io');
+    await ws(500); SND.fx('fx_klop_klop', .8); co.sq = .04; E.tween(co, { sq: 0 }, 250); await ws(1300);
+    // pakje door de brievenbus
+    const pk = E.actor('pakje', { img: 'geen', hideMissing: true, placeholder: pix(PAKJE), x: co.x - 18, y: co.y - co.h * .45, h: 9, p: 1, z: 13, shadow: false, breathe: false });
+    SND.ting(1760);
+    await E.tween(pk, { x: BB.bus[0], y: BB.bus[1] + 4 }, 700, 'io');
+    SND.tik(); await E.tween(pk, { sq: .55 }, 260);                       // platdrukken in de gleuf
+    SND.zak && SND.zak(); await E.tween(pk, { alpha: 0, y: BB.bus[1] + 3 }, 380, 'in'); E.remove('pakje');
+    setTimeout(() => SND.tik(), 420);                                     // klepje valt dicht
+    const st = E.get('bus'); st.sq = .3; E.tween(st, { sq: 0 }, 300, 'back');
+    co.flip = false; await ws(900);
+    const ug = pose(pi, E.has('pieture_klap') ? 'pieture_klap' : 'pieture_blij'); await ws(1200); ug();
+    // en weg: opstappen, wegvliegen, en ondertussen de laatste woorden
+    E.camTo({ x: 240, y: 150, z: 1.2, focus: 1 }, 1600, 'io');
+    await walkTo(co, [sl.x - 30, BB.straat], 1800);
+    await opstijgen(sl, co, pi); sl.h = 120;
+    SND.fx('ozosnel_snuiven', .6); await ws(400);
+    sl.img = 'rijden'; sl.bob = 1.2; SND.fx('ozosnel_hoeven_dak', .5);
+    E.tween(sl, { x: 700, y: -80 }, 6500, 'in');
+    await say(...TXT.weg[0]); await say(...TXT.weg[1]);
+    await ws(800);
+  }
   function confetti(ms) {
     const c = $('#confetti'), x = c.getContext('2d'); show('#confetti');
     const cols = ['#f3d27a', '#b3121f', '#ffffff', '#4b2a8a', '#5fd38a', '#ff8ad8'];
