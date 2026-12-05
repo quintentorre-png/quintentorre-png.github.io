@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tante Jopie Naait</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#1a0b2e;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#07091a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #game{width:100%;height:100%}
-#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:20px Arial,sans-serif}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#d9b45a;font:20px Georgia,serif;background:#07091a}
 #qr{position:absolute;left:1.5vw;bottom:1.5vw;background:#fff;padding:10px;border-radius:12px;font:14px Arial,sans-serif;text-align:center;display:none;z-index:3}
 #qr canvas{display:block;width:120px;height:120px}
 </style>
@@ -22,12 +24,14 @@ html,body{margin:0;height:100%;background:#1a0b2e;overflow:hidden;touch-action:n
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <script src="jopie-link.js"></script>
+<script src="art/naaigame_art.js"></script>
 <script>
 {
 // =====================================================================
 //  PERSOONLIJK MAKEN: teksten, stoffen en wat Oma Vera zegt
 // =====================================================================
 const CONFIG = {
+  introKop: 'Hoofdstuk II  ·  Het naaiatelier',
   introTitel: "Tante Jopie's Naaiatelier",
   introSub: 'De Sint wil zien wat jij kunt!',
   showTitel: "Tante Jopie's Collectie",
@@ -43,6 +47,8 @@ const CONFIG = {
       { naam: 'disco-blauw', kleur: 0x2ec5ff, patroon: 'streep', accent: 0xffffff },
       { naam: 'rode luipaard', kleur: 0xff4d4d, patroon: 'vlek', accent: 0x5a1a1a } ] }
   ],
+  // reaction corner in de kamer aan de Bakboordstraat 10
+  hoek: { jopie: { x: 118, y: 72 }, vera: { x: 272, y: 224, schaal: 1 } },  // posities in de kamer-art (480x270)
   oma: {
     start: ['Kom op Jopie, laat de Sint eens wat zien!'],
     netjes: ['Prachtig kind!', 'Zo strak als een dekbedovertrek!', 'Dat heb je van mij, hoor.', 'Mooi recht!'],
@@ -65,7 +71,8 @@ const VMIN = 120, VSTART = 170, VMAX = 430, ZP = 11, ZG = 28;
 const TACC = 8.5, TDAMP = 3.2, GRIP_LO = 10, GRIP_HI = 4;
 const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
 const SEG_LEN = [[7000], [5200, 5200], [4500, 4500, 4500]];
-const FONT = '"Arial Black", Arial, sans-serif';
+const FONT = '"Pixelify Sans", "Trebuchet MS", sans-serif';
+const FONT_T = '"Cinzel", Georgia, serif';
 const FUNKY = [0xff00aa, 0x00e5ff, 0xb6ff00, 0xff7a00, 0x7a3cff, 0xffffff, 0x222222, 0xff2d55];
 const EMB = window.parent !== window;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -152,7 +159,7 @@ const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 const now = () => AU.ctx ? AU.ctx.currentTime : 0;
 
 // ---------- kledingstuk ----------
-const CELL = 8;
+const CELL = 8, GS = .9;
 const SHAPES = [
   (x, y) => y >= 30 && y < 140 && Math.abs(x) < 36 + (y - 30) * .6,
   (x, y) => (y >= -80 && y < 34 && Math.abs(x) < 40) || (y >= -80 && y < -16 && Math.abs(x) >= 40 && Math.abs(x) < 64),
@@ -178,153 +185,418 @@ function paintCells(gm, from, to, fab, q) {
   }
   return changed;
 }
-// tekent paspop/model + kleding in een Graphics (wordt daarna in een RenderTexture gebakken)
-function drawOutfit(g, cx, cy, s, model, upto = 2, gridFor = -1) {
-  if (model) { g.fillStyle(0x333333); g.fillRect(cx - 26 * s, cy + 100 * s, 16 * s, 110 * s); g.fillRect(cx + 10 * s, cy + 100 * s, 16 * s, 110 * s); }
-  else { g.fillStyle(0x6b4a2e); g.fillRect(cx - 4 * s, cy + 40 * s, 8 * s, 170 * s); g.fillRect(cx - 50 * s, cy + 205 * s, 100 * s, 10 * s); }
-  g.fillStyle(0xe8d3b5); g.fillRoundedRect(cx - 42 * s, cy - 88 * s, 84 * s, 135 * s, 18 * s); g.fillRect(cx - 10 * s, cy - 110 * s, 20 * s, 24 * s);
+// één cel van de kleding in een RenderTexture stempelen (met een pixel-randje voor stofgevoel)
+function stampCell(rt, c, cx, cy, s) {
+  const x = cx + (c.x + c.s.dx) * s + CELL * s / 2, y = cy + (c.y + c.s.dy) * s + CELL * s / 2;
+  rt.stamp('px', null, x, y, { tint: c.s.c, scaleX: CELL * s / 2 + .3, scaleY: CELL * s / 2 + .3 });
+  rt.stamp('px', null, x + CELL * s * .25, y + CELL * s * .25, { tint: 0x000000, alpha: .12, scaleX: CELL * s / 4, scaleY: CELL * s / 4 });
+  if (c.s.knot) rt.stamp('knoopje', null, x, y, { scale: s * .9 });
+}
+// paspop (of model) + kleding in een RenderTexture tekenen
+function drawOutfitRT(rt, cx, cy, s, model, upto = 2, gridFor = -1) {
   if (model) {
-    g.fillStyle(0xf2c6a0); g.fillCircle(cx, cy - 130 * s, 30 * s);
-    g.fillStyle(0x8e5cff); g.fillCircle(cx, cy - 168 * s, 20 * s); g.fillEllipse(cx, cy - 148 * s, 70 * s, 28 * s);
-    g.fillStyle(0x000000); g.fillCircle(cx - 10 * s, cy - 130 * s, 4 * s); g.fillCircle(cx + 10 * s, cy - 130 * s, 4 * s);
-    g.lineStyle(4 * s, 0x000000); g.beginPath(); g.arc(cx, cy - 120 * s, 12 * s, .2, Math.PI - .2); g.strokePath();
-  } else { g.fillStyle(0xe8d3b5); g.fillEllipse(cx, cy - 122 * s, 40 * s, 30 * s); }
+    rt.stamp('benen', null, cx, cy + 100 * s, { scale: s, originX: .5, originY: 0 });
+    rt.stamp('paspop_lijf', null, cx, cy - 112 * s, { scale: s, originX: .5, originY: 0 });
+    rt.stamp('jopie_hoofd', null, cx, cy - 92 * s, { scale: s, originX: .5, originY: 1 });
+  } else if (rt.scene.textures.exists('paspop_hd')) rt.stamp('paspop_hd', null, cx, cy - 104 * s, { scale: 1.5 * s, originX: .5, originY: 0 });
+  else rt.stamp('paspop', null, cx, cy - 112 * s, { scale: s, originX: .5, originY: 0 });
   for (const i of [1, 0, 2]) {
     const gm = OUTFIT[i]; if (!gm || i > upto) continue;
     for (const c of gm.cells) {
-      if (!c.s) { if (i === gridFor) { g.lineStyle(1, 0xffffff, .22); g.strokeRect(cx + c.x * s, cy + c.y * s, CELL * s, CELL * s); } continue; }
-      g.fillStyle(c.s.c); g.fillRect(cx + (c.x + c.s.dx) * s, cy + (c.y + c.s.dy) * s, CELL * s + .5, CELL * s + .5);
+      if (c.s) stampCell(rt, c, cx, cy, s);
+      else if (i === gridFor) rt.stamp('px', null, cx + c.x * s + CELL * s / 2, cy + c.y * s + CELL * s / 2, { tint: 0xf4ecd8, alpha: .45, scaleX: .55, scaleY: .55 });
     }
-    for (const c of gm.cells) if (c.s && c.s.knot) { g.lineStyle(2 * s, 0xff2d55); g.strokeCircle(cx + (c.x + 4) * s, cy + (c.y + 4) * s, 5 * s); }
   }
 }
-function bake(scene, w, h, fn) {
-  const g = scene.make.graphics({ add: false }); fn(g);
-  const rt = scene.add.renderTexture(0, 0, w, h); rt.draw(g); g.destroy(); return rt;
+function outfitRT(scene, w, h, cx, cy, s, model, upto, gridFor) {
+  const rt = scene.add.renderTexture(0, 0, w, h); drawOutfitRT(rt, cx, cy, s, model, upto, gridFor); return rt;
 }
 
-// ---------- placeholder-figuren (vervangen zodra Q een art-stijl kiest) ----------
+// ---------- pixel-art in stijl A (warm, HD-2D). Bestanden uit art/naaigame_art.js gaan altijd voor ----------
+const hx = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
+function shade(n, f) { const c = Phaser.Display.Color.ValueToColor(n); return f < 0 ? hx(c.darken(-f).color) : hx(c.lighten(f).color); }
+function pixTex(scene, key, w, h, scale, draw) {
+  if (scene.textures.exists(key)) return;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const px = (x, y, col, ww = 1, hh = 1) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), ww, hh); };
+  draw(px, g, w, h);
+  const C = document.createElement('canvas'); C.width = w * scale; C.height = h * scale; const G = C.getContext('2d');
+  G.imageSmoothingEnabled = false; G.drawImage(c, 0, 0, C.width, C.height);
+  scene.textures.addCanvas(key, C);
+}
+const disc = (px, cx, cy, r, col) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * .6) px(cx + x, cy + y, col); };
+function canvasTex(scene, key, w, h, draw) { if (scene.textures.exists(key)) return; const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); scene.textures.addCanvas(key, c); }
+
+// kleine pixel-personages (reserve tot de echte sprites er zijn)
+function drawJopie(px, ox, oy, blink) {
+  const hair = '#d8b072', hairD = '#a57d45', hairL = '#f2d9a2', skin = '#f1c7a1', skinD = '#d49b7a';
+  disc(px, ox + 14, oy + 4, 4, hairD); disc(px, ox + 14, oy + 3, 3, hair); px(ox + 13, oy + 1, hairL, 2, 1);          // knot
+  disc(px, ox + 14, oy + 12, 7, hairD); disc(px, ox + 14, oy + 11, 6, hair);                                         // haar
+  px(ox + 9, oy + 11, skin, 10, 8); px(ox + 8, oy + 13, skin, 12, 5); px(ox + 9, oy + 18, skinD, 10, 1);              // gezicht
+  px(ox + 9, oy + 9, hair, 10, 3); px(ox + 8, oy + 10, hair, 2, 6); px(ox + 18, oy + 10, hair, 2, 6); px(ox + 11, oy + 9, hairL, 3, 1);
+  if (!blink) { px(ox + 11, oy + 13, '#2a1a12', 2, 2); px(ox + 16, oy + 13, '#2a1a12', 2, 2); px(ox + 11, oy + 13, '#ffffff'); px(ox + 16, oy + 13, '#ffffff'); }
+  else { px(ox + 11, oy + 14, '#2a1a12', 2, 1); px(ox + 16, oy + 14, '#2a1a12', 2, 1); }
+  px(ox + 10, oy + 15, '#f19a8e', 2, 1); px(ox + 17, oy + 15, '#f19a8e', 2, 1);
+  px(ox + 12, oy + 16, '#8c2f2f', 5, 1); px(ox + 13, oy + 17, '#c75050', 3, 1);                                     // lach
+  px(ox + 12, oy + 19, skinD, 5, 2);                                                                                   // nek
+  // bloemenjas (wit met oranje bloemetjes, blauwe bies) + zwart shirt
+  px(ox + 3, oy + 21, '#efe6d6', 23, 11); px(ox + 2, oy + 23, '#efe6d6', 25, 9); px(ox + 12, oy + 21, '#1b1b22', 5, 11);
+  px(ox + 11, oy + 21, '#2f4fa0', 1, 11); px(ox + 17, oy + 21, '#2f4fa0', 1, 11);
+  [[4, 23], [8, 26], [5, 29], [21, 23], [24, 27], [20, 29], [9, 22]].forEach(([x, y]) => { px(ox + x, oy + y, '#e8762b', 2, 2); px(ox + x, oy + y, '#ffb36b'); });
+  px(ox + 2, oy + 31, '#c9bba3', 25, 1);
+}
+function drawVera(px, ox, oy, mood) {
+  const hair = '#ececf2', hairD = '#bcbccb', skin = '#f0c6a6', skinD = '#cf9a7c';
+  for (let i = 0; i < 7; i++) disc(px, ox + 9 + i * 2.2, oy + 6 + Math.sin(i * 1.7) * 1.2, 3, hairD);
+  for (let i = 0; i < 7; i++) disc(px, ox + 9 + i * 2.2, oy + 5 + Math.sin(i * 1.7) * 1.2, 2, hair);
+  disc(px, ox + 8, oy + 11, 3, hair); disc(px, ox + 22, oy + 11, 3, hair);
+  px(ox + 10, oy + 8, skin, 11, 10); px(ox + 9, oy + 10, skin, 13, 6); px(ox + 10, oy + 17, skinD, 11, 1);
+  px(ox + 10, oy + 7, hair, 11, 2);
+  px(ox + 10, oy + 11, '#d9b45a', 5, 1); px(ox + 16, oy + 11, '#d9b45a', 5, 1); px(ox + 10, oy + 11, '#d9b45a', 1, 3); px(ox + 14, oy + 11, '#d9b45a', 1, 3); px(ox + 16, oy + 11, '#d9b45a', 1, 3); px(ox + 20, oy + 11, '#d9b45a', 1, 3); px(ox + 10, oy + 13, '#d9b45a', 5, 1); px(ox + 16, oy + 13, '#d9b45a', 5, 1);
+  if (mood === 'schrik') { px(ox + 12, oy + 11, '#22161a', 1, 2); px(ox + 18, oy + 11, '#22161a', 1, 2); disc(px, ox + 15, oy + 16, 1, '#7a1a2a'); }
+  else {
+    px(ox + 12, oy + 12, '#22161a', 1, 1); px(ox + 18, oy + 12, '#22161a', 1, 1);
+    if (mood === 'juich') { px(ox + 13, oy + 15, '#b81e3a', 5, 1); px(ox + 13, oy + 16, '#7a1a2a', 5, 1); px(ox + 14, oy + 17, '#b81e3a', 3, 1); }
+    else { px(ox + 13, oy + 15, '#b81e3a', 5, 1); px(ox + 14, oy + 16, '#b81e3a', 3, 1); px(ox + 18, oy + 14, '#b81e3a'); }
+  }
+  px(ox + 11, oy + 14, '#f19a8e', 2, 1); px(ox + 18, oy + 14, '#f19a8e', 2, 1);
+  // jas met bontkraag + luipaardsjaal
+  px(ox + 5, oy + 20, '#1f2a4a', 21, 14); px(ox + 4, oy + 23, '#1f2a4a', 23, 11); px(ox + 6, oy + 21, '#2c3a63', 3, 12);
+  px(ox + 7, oy + 18, '#ddd6cc', 17, 3); px(ox + 6, oy + 19, '#c9c0b3', 2, 2); px(ox + 23, oy + 19, '#c9c0b3', 2, 2);
+  px(ox + 11, oy + 19, '#f0a060', 9, 8); px(ox + 13, oy + 27, '#f0a060', 5, 4);
+  [[12, 20], [15, 22], [18, 20], [13, 25], [17, 26], [15, 29]].forEach(([x, y]) => px(ox + x, oy + y, '#7a3a10'));
+  if (mood === 'juich') { px(ox + 1, oy + 12, skin, 3, 3); px(ox + 2, oy + 15, '#1f2a4a', 3, 6); px(ox + 27, oy + 12, skin, 3, 3); px(ox + 26, oy + 15, '#1f2a4a', 3, 6); }
+  else { px(ox + 3, oy + 28, skin, 3, 3); px(ox + 25, oy + 28, skin, 3, 3); }
+}
+function drawWicker(px, ox, oy, w, h) {
+  px(ox, oy, '#b8874a', w, h);
+  for (let y = 0; y < h; y += 2) for (let x = (y / 2) % 2; x < w; x += 2) px(ox + x, oy + y, '#d6a866');
+  px(ox, oy, '#8f6532', w, 1); px(ox, oy, '#8f6532', 1, h); px(ox + w - 1, oy, '#8f6532', 1, h);
+}
+function drawMachine(px, ox, oy) {
+  const c = '#efe6d2', d = '#c9b994', k = '#3a3346';
+  px(ox, oy + 16, c, 40, 7); px(ox, oy + 22, d, 40, 2);                       // voet
+  px(ox + 30, oy + 3, c, 8, 14); px(ox + 36, oy + 3, d, 2, 14);               // pilaar
+  px(ox + 4, oy + 1, c, 34, 7); px(ox + 4, oy + 7, d, 34, 1); px(ox + 5, oy + 1, '#ffffff', 26, 1); // arm
+  px(ox + 4, oy + 4, '#b03a5b', 26, 2);                                        // streep
+  px(ox + 7, oy + 8, k, 2, 6); px(ox + 7, oy + 14, '#c0c0c8', 1, 3);           // naald
+  disc(px, ox + 33, oy + 11, 2, '#b03a5b'); px(ox + 32, oy + 10, '#ff8fa8');   // wiel
+  px(ox + 18, oy + 0, '#e8762b', 3, 1); px(ox + 19, oy - 3, '#e8762b', 1, 3); // klosje
+}
+// de kamer aan de Bakboordstraat 10 (naar Q's foto): wit, boekenkast, planten, grijze bank, eiken tafel, rieten stoelen
+function drawKamer(px, g, w, h) {
+  px(0, 0, '#ece8e1', w, h); px(0, 0, '#f6f3ee', w, 30);
+  // raam met gordijnen
+  px(52, 8, '#9cc79a', 40, 40); px(52, 8, '#cfe6c4', 40, 10); px(71, 8, '#ffffff', 2, 40); px(52, 27, '#ffffff', 40, 2);
+  for (let x = 46; x < 98; x += 3) px(x, 6, '#ffffff', 2, 50); px(44, 5, '#bbb4a8', 56, 2);
+  // boekenkast rechts
+  px(122, 2, '#c58a4c', 48, 70); for (let y = 6; y < 70; y += 12) { px(124, y + 9, '#9b6633', 44, 2); for (let x = 125; x < 167; x += 2) px(x, y, ['#c7413a', '#2f5f9e', '#e0b13c', '#3d8a5a', '#efe6d2', '#7a3f8f', '#222'][(x * 7 + y) % 7], 2, 9 - ((x + y) % 3)); }
+  // poster + lamp + plant
+  px(16, 10, '#e9cf6a', 16, 20); px(19, 15, '#c2402f', 10, 10); px(22, 18, '#1b1b22', 4, 4);
+  px(104, 22, '#ffffff', 6, 18); px(106, 40, '#888', 2, 10);
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 3 + (i % 5) * 1.6; disc(px, 106 + Math.cos(a) * r * 1.4, 46 + Math.sin(a) * r, 2, i % 3 ? '#2f6b3a' : '#4f9a52'); }
+  px(102, 54, '#efe6d2', 8, 7);
+  // bank
+  px(58, 46, '#5a5a62', 52, 10); px(56, 52, '#4a4a52', 56, 10); px(62, 44, '#7a3f8f', 8, 6); px(84, 46, '#f0a060', 10, 4);
+  // vloer
+  px(0, 62, '#c89c66', w, h - 62); for (let y = 64; y < h; y += 5) px(0, y, '#b88a55', w, 1); for (let x = 3; x < w; x += 19) px(x, 62, '#b88a55', 1, h);
+  // zonnebloemen
+  for (let i = 0; i < 5; i++) { disc(px, 6 + i * 4, 50 + (i % 2) * 3, 2, '#f2c12e'); px(6 + i * 4, 50 + (i % 2) * 3, '#5a3a12'); }
+  px(9, 56, '#3d8a5a', 2, 8);
+}
 function makeTextures(scene) {
   const T = (key, w, h, fn) => { if (scene.textures.exists(key)) return; const g = scene.make.graphics({ add: false }); fn(g); g.generateTexture(key, w, h); g.destroy(); };
   T('px', 2, 2, g => { g.fillStyle(0xffffff); g.fillRect(0, 0, 2, 2); });
   T('dash', 14, 5, g => { g.fillStyle(0xffffff); g.fillRoundedRect(0, 0, 14, 5, 2); });
   T('steek', 10, 4, g => { g.fillStyle(0xffffff); g.fillRect(0, 0, 10, 4); });
-  T('speld', 116, 20, g => { g.fillStyle(0xd8d8d8); g.fillRect(14, 8, 100, 3); g.fillStyle(0xff0044); g.fillCircle(10, 10, 9); g.fillStyle(0xffffff, .6); g.fillCircle(7, 7, 3); });
-  T('speldkrom', 100, 40, g => { g.lineStyle(3, 0x777777); g.lineBetween(4, 30, 50, 22); g.lineBetween(50, 22, 96, 4); });
-  T('knoop', 40, 40, g => { g.fillStyle(0x553311); g.fillCircle(20, 20, 18); g.fillStyle(0x7a4a1f); g.fillCircle(20, 20, 13); g.fillStyle(0x2a1808); [[-5, -5], [5, -5], [-5, 5], [5, 5]].forEach(([a, b]) => g.fillCircle(20 + a, 20 + b, 3)); });
-  T('lover', 36, 36, g => { g.fillStyle(0xffe14d); g.fillTriangle(18, 1, 4, 26, 32, 26); g.fillTriangle(18, 35, 4, 10, 32, 10); g.fillStyle(0xffffff); g.fillCircle(18, 18, 4); });
-  T('hand', 44, 44, g => { g.fillStyle(0xf2c6a0); g.fillCircle(22, 22, 20); g.fillStyle(0xe0a882); g.fillCircle(22, 26, 12); });
-  T('voet', 46, 52, g => { g.fillStyle(0x9aa0a6); g.fillRoundedRect(0, 0, 46, 52, 8); g.fillStyle(0x6d7378); g.fillRect(20, 0, 6, 52); });
-  T('ring', 52, 52, g => { g.lineStyle(4, 0xffffff); g.strokeCircle(26, 26, ZG); g.lineStyle(2, 0xffffff, .7); g.strokeCircle(26, 26, ZP); });
-  T('vonk', 12, 12, g => { g.fillStyle(0xffffff); g.fillCircle(6, 6, 6); });
-  // Jopie achter de machine (vooraanzicht, placeholder)
-  T('jopie_ph', 140, 150, g => {
-    g.fillStyle(0xff3d7f); g.fillRoundedRect(25, 85, 90, 70, 22);          // shirt
-    g.fillStyle(0xffc23d); for (let i = 0; i < 4; i++) g.fillCircle(42 + i * 19, 112, 6);
-    g.fillStyle(0xf2c6a0); g.fillCircle(70, 55, 32);                       // hoofd
-    g.fillStyle(0x8e5cff); g.fillCircle(70, 16, 18); g.fillEllipse(70, 32, 78, 26); // knot
-    g.lineStyle(3, 0x222222); g.strokeCircle(58, 56, 9); g.strokeCircle(82, 56, 9); g.lineBetween(67, 56, 73, 56); // bril
-    g.fillStyle(0x222222); g.fillCircle(58, 56, 3); g.fillCircle(82, 56, 3);
-    g.lineStyle(3, 0x8a2040); g.beginPath(); g.arc(70, 68, 10, .3, Math.PI - .3); g.strokePath();
+  T('ring', 64, 64, g => { g.lineStyle(3, 0xffffff, .9); g.strokeCircle(32, 32, ZG); g.lineStyle(2, 0xffffff, .6); g.strokeCircle(32, 32, ZP); });
+  canvasTex(scene, 'vonk', 16, 16, (c) => { const gr = c.createRadialGradient(8, 8, 0, 8, 8, 8); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, 16, 16); });
+  canvasTex(scene, 'gloed', 256, 256, (c) => { const gr = c.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(255,220,160,.9)'); gr.addColorStop(.5, 'rgba(255,190,120,.25)'); gr.addColorStop(1, 'rgba(255,180,100,0)'); c.fillStyle = gr; c.fillRect(0, 0, 256, 256); });
+  canvasTex(scene, 'bokeh', 64, 64, (c) => { const gr = c.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,210,140,.9)'); gr.addColorStop(.7, 'rgba(255,190,110,.55)'); gr.addColorStop(1, 'rgba(255,180,100,0)'); c.fillStyle = gr; c.fillRect(0, 0, 64, 64); });
+  // objecten op de stof (bovenaanzicht)
+  pixTex(scene, 'speld', 40, 10, 3, px => {
+    for (let x = 9; x < 39; x++) px(x + 1, 6, 'rgba(0,0,0,.25)');
+    for (let x = 8; x < 38; x++) { px(x, 4, '#c9ccd6'); px(x, 3, '#f2f3f8'); px(x, 5, '#8a8d9c'); }
+    px(38, 4, '#8a8d9c'); disc(px, 6, 6, 4, 'rgba(0,0,0,.25)'); disc(px, 5, 4, 4, '#8c1328'); disc(px, 5, 4, 3, '#d8263f'); px(3, 2, '#ff9aa8', 2, 1); px(3, 3, '#ff9aa8');
   });
-  T('machine_ph', 200, 110, g => {
-    g.fillStyle(0xf4f1ea); g.fillRoundedRect(0, 70, 200, 40, 10);          // voet
-    g.fillRoundedRect(140, 10, 50, 70, 12);                                // pilaar
-    g.fillRoundedRect(20, 6, 170, 36, 14);                                 // arm
-    g.fillStyle(0x7a3cff); g.fillRect(20, 26, 170, 7);
-    g.fillStyle(0x999999); g.fillRect(36, 40, 8, 32); g.fillStyle(0xcccccc); g.fillRect(38, 70, 4, 10);
-    g.fillStyle(0xff3d7f); g.fillCircle(166, 50, 8);
+  pixTex(scene, 'speldkrom', 40, 16, 3, px => { for (let x = 8; x < 24; x++) px(x, 4 + (x - 8) * .25, '#8a8d9c'); for (let x = 24; x < 38; x++) px(x, 8 + (x - 24) * .5, '#8a8d9c'); disc(px, 5, 4, 3, '#7a3a44'); });
+  pixTex(scene, 'knoop', 17, 17, 3, px => {
+    disc(px, 9, 9, 7, 'rgba(0,0,0,.25)'); disc(px, 8, 8, 7, '#5e3417'); disc(px, 8, 8, 6, '#8d5427'); disc(px, 8, 8, 4, '#a8693a');
+    px(4, 3, '#c98d55', 3, 1); px(3, 4, '#c98d55', 1, 2); [[6, 6], [9, 6], [6, 9], [9, 9]].forEach(([x, y]) => { px(x, y, '#2a1608', 2, 2); });
   });
-  // Oma Vera in haar stoel (placeholder)
-  T('vera_ph', 130, 150, g => {
-    g.fillStyle(0x7a2e3a); g.fillRoundedRect(4, 50, 122, 100, 26);         // stoel
-    g.fillStyle(0x9c3e4c); g.fillRoundedRect(14, 96, 102, 50, 14);
-    g.fillStyle(0x5b8bd9); g.fillRoundedRect(34, 78, 62, 62, 18);          // vest
-    g.fillStyle(0xf2c6a0); g.fillCircle(65, 52, 26);
-    g.fillStyle(0xdddddd); for (let i = 0; i < 7; i++) g.fillCircle(42 + i * 7.6, 30 + Math.sin(i) * 3, 10);
-    g.fillStyle(0x222222); g.fillCircle(56, 54, 3); g.fillCircle(74, 54, 3);
-    g.lineStyle(3, 0x8a2040); g.beginPath(); g.arc(65, 62, 9, .3, Math.PI - .3); g.strokePath();
-    g.fillStyle(0xff9db0, .6); g.fillCircle(50, 64, 5); g.fillCircle(80, 64, 5);
+  pixTex(scene, 'lover', 13, 13, 3, px => {
+    disc(px, 7, 7, 5, 'rgba(0,0,0,.2)'); disc(px, 6, 6, 5, '#a87a10'); disc(px, 6, 6, 4, '#e8b730'); px(3, 3, '#fff2a8', 3, 2); px(3, 5, '#fff2a8', 1, 1); px(8, 8, '#c4911a', 2, 2);
+    px(5, 5, '#5a3e08', 3, 3); px(6, 0, '#ffffff', 1, 2); px(11, 6, '#ffffff', 2, 1);
   });
+  pixTex(scene, 'knoopje', 6, 6, 2, px => { disc(px, 3, 3, 2, '#d8263f'); px(2, 2, '#ff9aa8'); });
+  pixTex(scene, 'hand', 18, 15, 3, (px) => {
+    const s = '#f1c7a1', d = '#d49b7a', n = '#f7dccb';
+    px(3, 6, 'rgba(0,0,0,.18)', 14, 9); px(2, 4, s, 13, 9); px(1, 6, s, 1, 5);
+    for (let i = 0; i < 4; i++) { px(3 + i * 3, 1 + (i === 0 || i === 3 ? 1 : 0), s, 2, 4); px(3 + i * 3, 1 + (i === 0 || i === 3 ? 1 : 0), n, 2, 1); px(5 + i * 3, 3, d, 1, 3); }
+    px(14, 7, s, 3, 3); px(2, 12, d, 13, 1);
+  });
+  pixTex(scene, 'voet', 16, 20, 3, (px) => {
+    px(2, 1, 'rgba(0,0,0,.25)', 14, 19); px(1, 0, '#a7adb5', 14, 18); px(1, 0, '#d7dce2', 14, 2); px(1, 0, '#d7dce2', 1, 18); px(7, 0, '#4a4f58', 2, 18); px(1, 17, '#7b828c', 14, 1);
+    px(5, 6, '#c2c7ce', 1, 8); px(10, 6, '#c2c7ce', 1, 8);
+  });
+  // stoffen als pixel-tegels (16x16, x4), met weefsel-ruis
   for (const f of CONFIG.levels.flatMap(l => l.stoffen)) {
-    const key = 'stof_' + f.naam;
-    T(key, 64, 64, g => {
-      g.fillStyle(f.kleur); g.fillRect(0, 0, 64, 64); g.fillStyle(f.accent, .55);
-      if (f.patroon === 'stip') { g.fillCircle(16, 16, 7); g.fillCircle(48, 48, 7); }
-      else if (f.patroon === 'streep') { g.fillRect(0, 0, 16, 64); g.fillRect(32, 0, 16, 64); }
-      else if (f.patroon === 'ruit') { g.fillStyle(f.accent, .35); g.fillRect(0, 0, 24, 64); g.fillRect(0, 0, 64, 24); g.fillRect(32, 0, 12, 64); g.fillRect(0, 32, 64, 12); }
-      else { g.fillEllipse(14, 18, 22, 14); g.fillEllipse(46, 44, 18, 12); g.fillEllipse(50, 10, 12, 9); g.fillEllipse(16, 52, 12, 10); }
+    pixTex(scene, 'stof_' + f.naam, 16, 16, 4, (px) => {
+      const k = hx(f.kleur), a = hx(f.accent), kd = shade(f.kleur, -12), ad = shade(f.accent, -18), R = rng(f.naam.length * 97 + 13);
+      px(0, 0, k, 16, 16);
+      if (f.patroon === 'stip') { [[4, 4], [12, 12]].forEach(([x, y]) => { disc(px, x, y, 2, ad); disc(px, x - .3, y - .3, 2, a); px(x - 1, y - 1, '#ffffff'); }); }
+      else if (f.patroon === 'streep') { px(0, 0, a, 4, 16); px(8, 0, a, 4, 16); px(3, 0, ad, 1, 16); px(11, 0, ad, 1, 16); }
+      else if (f.patroon === 'ruit') { px(0, 0, ad, 16, 4); px(0, 0, ad, 4, 16); px(0, 0, a, 4, 4); px(8, 0, kd, 2, 16); px(0, 8, kd, 16, 2); }
+      else { [[2, 3, 4, 3], [9, 9, 5, 3], [11, 2, 3, 2], [3, 11, 3, 3]].forEach(([x, y, w, h]) => { px(x, y, a, w, h); px(x + 1, y + 1, shade(f.kleur, 14), w - 2 > 0 ? w - 2 : 1, h - 2 > 0 ? h - 2 : 1); }); }
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { if ((x + y) % 2 === 0 && R() < .35) px(x, y, 'rgba(0,0,0,.07)'); else if (R() < .08) px(x, y, 'rgba(255,255,255,.08)'); }
     });
   }
+  // personages + kamer (reserve)
+  pixTex(scene, 'jopie_naai', 29, 33, 3, px => drawJopie(px, 0, 0, false));
+  pixTex(scene, 'jopie_knipper', 29, 33, 3, px => drawJopie(px, 0, 0, true));
+  pixTex(scene, 'vera_idle', 31, 36, 3, px => { drawWicker(px, 2, 4, 27, 32); drawVera(px, 0, 2, 'idle'); });
+  pixTex(scene, 'vera_juich', 31, 36, 3, px => { drawWicker(px, 2, 4, 27, 32); drawVera(px, 0, 0, 'juich'); });
+  pixTex(scene, 'vera_schrik', 31, 36, 3, px => { drawWicker(px, 2, 4, 27, 32); drawVera(px, 0, 2, 'schrik'); });
+  pixTex(scene, 'machine', 42, 26, 3, px => drawMachine(px, 1, 3));
+  pixTex(scene, 'tafel', 120, 18, 3, px => { px(0, 0, '#a8743f', 120, 6); px(0, 0, '#c58e55', 120, 1); for (let x = 3; x < 120; x += 11) px(x, 2, '#94632f', 6, 1); px(0, 6, '#7d5226', 120, 2); px(6, 8, '#7d5226', 6, 10); px(108, 8, '#7d5226', 6, 10); });
+  pixTex(scene, 'kamer', 170, 100, 2, drawKamer);
+  // paspop (vooraanzicht) 50x112 px, x2 = 100x224 eenheden; romp van y=-88 tot 48
+  const paspop = (px, withStand) => {
+    const b = '#e3cfae', bd = '#c3ab86', bl = '#f3e6cf';
+    disc(px, 25, 3, 3, '#7a5230'); px(21, 6, b, 8, 6);
+    const half = y => y < 16 ? 14 + (y - 12) * 1.8 : y < 45 ? 21 - (y - 16) * .14 : 17 + (y - 45) * .14;
+    for (let y = 12; y < 80; y++) { const hw = Math.min(21, half(y)); px(25 - hw, y, b, hw * 2, 1); px(25 - hw, y, bd, 2, 1); px(25 + hw - 3, y, bl, 1, 1); }
+    px(24, 12, bd, 1, 68); px(9, 78, bd, 32, 2);
+    if (withStand) { px(23, 80, '#7a5230', 4, 26); px(10, 104, '#5e3e22', 30, 4); px(10, 104, '#8a6038', 30, 1); }
+  };
+  pixTex(scene, 'paspop', 50, 112, 2, px => paspop(px, true));
+  pixTex(scene, 'paspop_lijf', 50, 112, 2, px => paspop(px, false));
+  pixTex(scene, 'jopie_hoofd', 29, 21, 2, px => drawJopie(px, 0, 0, false));
+  pixTex(scene, 'benen', 30, 55, 2, px => { px(7, 0, '#e8762b', 7, 46); px(16, 0, '#e8762b', 7, 46); px(8, 4, '#ffb36b', 2, 30); px(17, 4, '#ffb36b', 2, 30); px(5, 46, '#5a3a22', 10, 5); px(15, 46, '#5a3a22', 10, 5); });
 }
 
-// ---------- Oma's tekstballon ----------
-class Oma {
-  constructor(scene, x, y) {
-    this.s = scene; this.t0 = 0;
-    this.box = scene.add.container(x, y).setDepth(50).setAlpha(0);
-    this.bg = scene.add.graphics(); this.tx = scene.add.text(0, 0, '', { fontFamily: 'Arial', fontSize: 17, fontStyle: 'bold', color: '#222', wordWrap: { width: 190 }, align: 'center' }).setOrigin(.5);
-    this.box.add([this.bg, this.tx]);
+// ---------- UI in Octopath-stijl: donkerblauw met gouden rand ----------
+// panelen worden één keer als textuur gebakken (Graphics per frame opnieuw tekenen is traag)
+function panelTex(scene, w, h, alpha = .86, tail = false) {
+  w = Math.round(w); h = Math.round(h);
+  const key = `pnl_${w}_${h}_${alpha}_${tail}`;
+  if (!scene.textures.exists(key)) {
+    const g = scene.make.graphics({ add: false });
+    g.fillStyle(0x0d1530, alpha); g.fillRoundedRect(0, 0, w, h - (tail ? 14 : 0), 6);
+    g.lineStyle(2, 0xd9b45a, 1); g.strokeRoundedRect(1, 1, w - 2, h - 2 - (tail ? 14 : 0), 6);
+    g.lineStyle(1, 0x6b5a2e, 1); g.strokeRoundedRect(5, 5, w - 10, h - 10 - (tail ? 14 : 0), 4);
+    if (tail) { g.fillStyle(0xd9b45a); g.fillTriangle(w - 40, h - 15, w - 22, h - 15, w - 14, h - 1); }
+    g.generateTexture(key, w, h); g.destroy();
   }
-  say(lines, prio = 0) {
+  return key;
+}
+function panel(scene, x, y, w, h, depth = 20, alpha = .86) {
+  return scene.add.image(x, y, panelTex(scene, w, h, alpha)).setOrigin(0).setDepth(depth);
+}
+const TXT = (scene, x, y, s, size = 18, col = '#f4ecd8', font = FONT) => scene.add.text(x, y, s, { fontFamily: font, fontSize: size, color: col, stroke: '#0d1530', strokeThickness: Math.max(3, size / 5) });
+
+// ---------- Oma's tekstvak ----------
+class Oma {
+  constructor(scene, x, y, w = 250) {
+    this.s = scene; this.t0 = 0; this.w = w;
+    this.box = scene.add.container(x, y).setDepth(60).setAlpha(0);
+    this.bg = scene.add.image(-w / 2, -18, '__DEFAULT').setOrigin(0);
+    this.name = scene.add.text(-w / 2 + 14, -14, 'Oma Vera', { fontFamily: FONT_T, fontSize: 14, fontStyle: 'bold', color: '#d9b45a' });
+    this.tx = scene.add.text(-w / 2 + 14, 6, '', { fontFamily: FONT, fontSize: 16, color: '#f4ecd8', wordWrap: { width: w - 28 } });
+    this.box.add([this.bg, this.name, this.tx]);
+    this.onSay = null;
+  }
+  say(lines, prio = 0, mood = 'juich') {
     const t = this.s.time.now; if (prio < 2 && t - this.t0 < (prio ? 1500 : 4000)) return; this.t0 = t;
     this.tx.setText(typeof lines === 'string' ? lines : pick(lines));
-    const w = Math.max(120, this.tx.width + 24), h = this.tx.height + 18;
-    this.bg.clear(); this.bg.fillStyle(0xffffff); this.bg.fillRoundedRect(-w / 2, -h / 2, w, h, 12); this.bg.fillTriangle(w / 2 - 34, h / 2 - 1, w / 2 - 14, h / 2 - 1, w / 2 - 8, h / 2 + 14);
+    const w = this.w, h = this.tx.height + 34;
+    this.bg.setTexture(panelTex(this.s, w, Math.ceil(h / 8) * 8 + 13, .92, true));
     this.s.tweens.killTweensOf(this.box);
-    this.box.setAlpha(1).setScale(.6); this.s.tweens.add({ targets: this.box, scale: 1, duration: 180, ease: 'Back.easeOut' });
-    this.s.tweens.add({ targets: this.box, alpha: 0, delay: 2600, duration: 400 });
+    this.box.setAlpha(1).setScale(.85); this.s.tweens.add({ targets: this.box, scale: 1, duration: 160, ease: 'Back.easeOut' });
+    this.s.tweens.add({ targets: this.box, alpha: 0, delay: 2700, duration: 400 });
+    if (this.onSay) this.onSay(mood);
+  }
+}
+function bokehLayer(scene, n, area, depth = 1) {
+  const arr = [];
+  for (let i = 0; i < n; i++) {
+    const b = scene.add.image(area.x + Math.random() * area.w, area.y + Math.random() * area.h, 'bokeh').setBlendMode(Phaser.BlendModes.ADD).setDepth(depth)
+      .setScale(.25 + Math.random() * .7).setAlpha(.15 + Math.random() * .35);
+    scene.tweens.add({ targets: b, alpha: { from: b.alpha, to: b.alpha * .3 }, yoyo: true, repeat: -1, duration: 1500 + Math.random() * 2500, delay: Math.random() * 2000 });
+    scene.tweens.add({ targets: b, y: b.y - 10 - Math.random() * 20, yoyo: true, repeat: -1, duration: 3000 + Math.random() * 3000, ease: 'Sine.easeInOut' });
+    arr.push(b);
+  }
+  return arr;
+}
+// HD-2D: vignet + warme gloed + diepte-onscherpte. Is de computer te traag, dan gaan de effecten vanzelf uit.
+let LOWFX = /[?&]lowfx/.test(location.search) || !!(window.CONFIG_LOWFX);
+function hd2d(scene, opts = {}) {
+  if (LOWFX) return;
+  let fx;
+  try {
+    fx = scene.cameras.main.postFX;
+    if (opts.tilt) fx.addTiltShift(.5, 1.0, .2, 1, 1, opts.tilt);
+    fx.addVignette(.5, .5, opts.vig || .92, .32);
+    if (opts.bloom) fx.addColorMatrix().saturate(.12);
+  } catch (e) { return; }
+  // waakhond: na de eerste halve seconde 40 frames meten; gemiddeld trager dan ~30 fps = effecten uit
+  let n = 0, t0 = 0, start = performance.now();
+  const watch = () => {
+    const t = performance.now(); if (t - start < 400) return; if (!t0) t0 = t; n++;
+    if (t - t0 > 1200) { scene.events.off('update', watch); if ((t - t0) / n > 34) { LOWFX = true; try { fx.clear(); } catch (e) {} } }
+  };
+  scene.events.on('update', watch);
+}
+function animFromFrames(scene, key, frames, fps) {
+  if (scene.anims.exists(key)) return;
+  scene.anims.create({ key, frames: frames.map(f => typeof f === 'string' ? { key: f } : f), frameRate: fps, repeat: -1 });
+}
+// echte art (sprite sheet) of reserve-pixelart
+function charAnim(scene, base, fallbackFrames, fps) {
+  const k = 'a_' + base;
+  if (scene.anims.exists(k)) return k;
+  const t = scene.textures.exists(base) && scene.textures.get(base).frameTotal > 2 ? scene.anims.generateFrameNumbers(base) : null;
+  scene.anims.create({ key: k, frames: t || fallbackFrames.map(f => ({ key: f })), frameRate: fps, repeat: -1 });
+  return k;
+}
+
+// ---------- reaction corner: Jopie aan de tafel, Oma Vera ernaast ----------
+// width = breedte op het scherm. Met de echte art (kamer_hd, 480x270) of anders de reserve-pixelart (340x200).
+function buildCorner(scene, x, y, width) {
+  const c = scene.add.container(x, y), HD = scene.textures.exists('kamer_hd');
+  if (HD) {
+    const C = CONFIG.hoek, s = width / 480;
+    const bg = scene.add.image(0, 0, 'kamer_hd').setOrigin(0).setScale(s);
+    const gl = scene.add.image((C.jopie.x + 50) * s, (C.jopie.y + 60) * s, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(.9 * s).setAlpha(.35);
+    const jop = scene.add.sprite(C.jopie.x * s, C.jopie.y * s, 'jopie_naai_hd', 0).setOrigin(0).setScale(s);
+    const vera = scene.add.sprite(C.vera.x * s, C.vera.y * s, 'vera_idle_hd').setOrigin(62 / 128, 123 / 128).setScale(s * C.vera.schaal);
+    c.add([bg, gl, jop, vera]);
+    if (!scene.anims.exists('hd_naai')) {
+      scene.anims.create({ key: 'hd_naai', frames: scene.anims.generateFrameNumbers('jopie_naai_hd'), frameRate: 8, repeat: -1 });
+      scene.anims.create({ key: 'hd_juich', frames: scene.anims.generateFrameNumbers('vera_juich_hd'), frameRate: 9, repeat: 1, yoyo: true });
+      scene.anims.create({ key: 'hd_schrik', frames: scene.anims.generateFrameNumbers('vera_schrik_hd'), frameRate: 10, repeat: 0 });
+    }
+    jop.play('hd_naai');
+    let back = null;
+    const setMood = mood => {
+      if (!scene.sys.isActive()) return;
+      if (back) back.remove(false);
+      if (mood === 'juich' || mood === 'schrik') vera.play('hd_' + mood); else { vera.stop(); vera.setTexture('vera_idle_hd'); }
+      back = scene.time.delayedCall(mood === 'schrik' ? 1500 : 1700, () => { vera.stop(); vera.setTexture('vera_idle_hd'); });
+    };
+    return { c, jop, vera, setMood, h: 270 * s, focus: { x: x + (C.jopie.x + 44) * s, y: y + (C.jopie.y + 92) * s },
+      sewing(on) { const a = jop.anims; if (on) { if (a.isPaused) a.resume(); else if (!a.isPlaying) jop.play('hd_naai'); } else if (a.isPlaying) a.pause(); } };
+  }
+  // reserve-pixelart
+  const C = { jopie: { x: 150, y: 120, schaal: 1 }, tafelY: 118, vera: { x: 250, y: 165, schaal: 1 } }, s = width / 340;
+  const bg = scene.add.image(0, 0, 'kamer').setOrigin(0).setScale(s);
+  const gl = scene.add.image(C.jopie.x * s, (C.jopie.y - 10) * s, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(.9 * s).setAlpha(.55);
+  const jop = scene.add.sprite(C.jopie.x * s, C.jopie.y * s, 'jopie_naai').setOrigin(.5, 1).setScale(s / 3 * 2);
+  const mach = scene.add.image(C.jopie.x * s - 4 * s, C.tafelY * s + 2 * s, 'machine').setOrigin(.5, 1).setScale(s / 3 * 2 * .9);
+  const tafel = scene.add.image(C.jopie.x * s - 10 * s, C.tafelY * s, 'tafel').setOrigin(.5, 0).setScale(s / 3 * 2 * .9);
+  const vera = scene.add.sprite(C.vera.x * s, C.vera.y * s, 'vera_idle').setOrigin(.5, 1).setScale(s / 3 * 2);
+  c.add([bg, gl, jop, tafel, mach, vera]);
+  if (!scene.anims.exists('ph_naai')) scene.anims.create({ key: 'ph_naai', frames: ['jopie_naai', 'jopie_naai', 'jopie_naai', 'jopie_knipper'].map(k => ({ key: k })), frameRate: 6, repeat: -1 });
+  jop.play('ph_naai');
+  const setMood = mood => {
+    if (!scene.sys.isActive()) return;
+    vera.setTexture({ juich: 'vera_juich', schrik: 'vera_schrik' }[mood] || 'vera_idle');
+    scene.tweens.killTweensOf(vera); vera.y = C.vera.y * s;
+    if (mood === 'juich') scene.tweens.add({ targets: vera, y: vera.y - 5 * s, yoyo: true, repeat: 3, duration: 140 });
+    if (mood === 'schrik') scene.tweens.add({ targets: vera, x: vera.x + 2, yoyo: true, repeat: 5, duration: 40 });
+    scene.time.delayedCall(1600, () => { if (scene.sys.isActive()) vera.setTexture('vera_idle'); });
+  };
+  return { c, jop, vera, setMood, h: 200 * s, focus: { x: x + (C.jopie.x - 17) * s, y: y + (C.tafelY - 6) * s },
+    sewing(on) { const a = jop.anims; if (on) { if (a.isPaused) a.resume(); else if (!a.isPlaying) jop.play('ph_naai'); } else if (a.isPlaying) a.pause(); } };
+}
+
+// ---------- Boot: fonts + art laden ----------
+class Boot extends Phaser.Scene {
+  constructor() { super('Boot'); }
+  create() {
+    const art = window.NAAI_ART || {}, keys = Object.keys(art);
+    let left = keys.length + 1;
+    const next = () => {
+      if (--left > 0) return;
+      makeTextures(this);
+      // testmodus: ?demo=show of ?demo=result springt direct naar het einde
+      const m = location.search.match(/demo=(\w+)/);
+      if (m) {
+        OUTFIT = [0, 1, 2].map(i => { const g = newGarment(i), st = CONFIG.levels[i].stoffen; st.forEach((f, j) => paintCells(g, j / st.length, (j + 1) / st.length, f, j === 1 ? 1 : 2)); return Object.assign(g, { acc: .82, score: 3200, fails: 0, stats: { p: 150, g: 60, b: 20, hop: 6, au: 2, bling: 8 } }); });
+        this.scene.start(m[1] === 'show' ? 'Show' : 'Result', { level: 2 }); return;
+      }
+      this.scene.start('Intro');
+    };
+    keys.forEach(k => {
+      const a = art[k], img = new Image();
+      img.onload = () => {
+        try {
+          if (a.scale && a.scale !== 1) {
+            const cv = document.createElement('canvas'); cv.width = Math.round(img.width * a.scale); cv.height = Math.round(img.height * a.scale);
+            const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, cv.width, cv.height); this.textures.addCanvas(k, cv);
+          } else if (a.fw) this.textures.addSpriteSheet(k, img, { frameWidth: a.fw, frameHeight: a.fh });
+          else this.textures.addImage(k, img);
+          this.textures.get(k).setFilter(Phaser.Textures.FilterMode.NEAREST);
+        } catch (e) { console.warn('art', k, e); }
+        next();
+      };
+      img.onerror = next; img.src = a.src;
+    });
+    const f = document.fonts ? Promise.race([Promise.all([document.fonts.load('16px "Pixelify Sans"'), document.fonts.load('bold 16px "Cinzel"')]), new Promise(r => setTimeout(r, 1800))]) : Promise.resolve();
+    f.then(next, next);
   }
 }
 
-// ---------- Intro: van de Sint naar het naaiatelier (geen startscherm) ----------
+// ---------- Intro: van de Sint naar het naaiatelier ----------
 class Intro extends Phaser.Scene {
   constructor() { super('Intro'); }
   create() {
     makeTextures(this); audioInit(); OUTFIT = [];
-    this.cameras.main.setBackgroundColor('#000');
-    // 1. rollen stof die over het scherm rollen
-    const cols = [0xff6fa8, 0x3ddc97, 0xffc23d, 0x8e5cff, 0x2ec5ff, 0xff4d4d], strips = [];
-    for (let i = 0; i < 8; i++) {
-      const f = CONFIG.levels.flatMap(l => l.stoffen)[i % 6];
-      const s = this.add.tileSprite(i * (W / 8) + W / 16, -H / 2, W / 8 + 2, H, 'stof_' + f.naam).setDepth(10);
-      strips.push(s);
-      this.tweens.add({ targets: s, y: H / 2, delay: i * 70, duration: 520, ease: 'Cubic.easeOut' });
-    }
-    if (AU.ctx) for (let i = 0; i < 8; i++) noise(.15, .06, now() + i * .07, 2500);
-    const title = this.add.text(W / 2, H / 2 - 20, CONFIG.introTitel, { fontFamily: FONT, fontSize: 52, color: '#fff', stroke: '#2b1640', strokeThickness: 12 }).setOrigin(.5).setDepth(11).setScale(0);
-    const sub = this.add.text(W / 2, H / 2 + 44, CONFIG.introSub, { fontFamily: FONT, fontSize: 24, color: '#ffc23d', stroke: '#2b1640', strokeThickness: 8 }).setOrigin(.5).setDepth(11).setAlpha(0);
-    this.time.delayedCall(800, () => { this.tweens.add({ targets: title, scale: 1, duration: 420, ease: 'Back.easeOut' }); this.tweens.add({ targets: sub, alpha: 1, delay: 300, duration: 300 }); tone(523, .12, 'triangle', .15); tone(784, .25, 'triangle', .15, now() + .12); });
-    // 2. achter de stof: het naaikamertje (wijd shot)
-    const room = this.add.container(0, 0);
-    const bg = this.add.graphics();
-    bg.fillStyle(0xf4d8a8); bg.fillRect(0, 0, W, H); bg.fillStyle(0xe9c48c); for (let x = 0; x < W; x += 48) bg.fillRect(x, 0, 20, H * .62);
-    bg.fillStyle(0x8a5a3c); bg.fillRect(0, H * .62, W, H * .38); bg.fillStyle(0x6b4a2e); bg.fillRect(180, H * .58, 600, 34);
-    bg.fillStyle(0x9fd8ff); bg.fillRect(70, 60, 130, 110); bg.lineStyle(8, 0xffffff); bg.strokeRect(70, 60, 130, 110); bg.lineBetween(135, 60, 135, 170);
-    room.add(bg);
-    const jopie = this.add.image(470, 250, 'jopie_ph').setScale(1.5);
-    const mach = this.add.image(470, 300, 'machine_ph').setScale(1.5);
-    const vera = this.add.image(800, 330, 'vera_ph').setScale(1.4);
-    room.add([jopie, mach, vera]);
-    this.tweens.add({ targets: jopie, y: 244, yoyo: true, repeat: -1, duration: 160 });
-    const oma = new Oma(this, 700, 170);
-    // 3. stof weg, kamer zichtbaar, Oma spreekt, inzoomen op de naald
-    this.time.delayedCall(2600, () => {
-      this.tweens.add({ targets: [title, sub], alpha: 0, duration: 250 });
-      strips.forEach((s, i) => this.tweens.add({ targets: s, y: -H, delay: i * 50, duration: 450, ease: 'Cubic.easeIn' }));
+    this.cameras.main.setBackgroundColor('#07091a');
+    hd2d(this, { tilt: .6, bloom: true });
+    // 1. sterren/bokeh in het donker, hoofdstuk-titel in Octopath-stijl
+    bokehLayer(this, 26, { x: 0, y: 0, w: W, h: H }, 1);
+    const line1 = this.add.rectangle(W / 2, H / 2 - 52, 520, 2, 0xd9b45a).setDepth(12).setScale(0, 1);
+    const line2 = this.add.rectangle(W / 2, H / 2 + 62, 520, 2, 0xd9b45a).setDepth(12).setScale(0, 1);
+    const kap = this.add.text(W / 2, H / 2 - 30, CONFIG.introKop, { fontFamily: FONT_T, fontSize: 18, color: '#d9b45a' }).setOrigin(.5).setDepth(12).setAlpha(0);
+    const title = this.add.text(W / 2, H / 2 + 12, CONFIG.introTitel, { fontFamily: FONT_T, fontSize: 46, fontStyle: 'bold', color: '#f4ecd8', stroke: '#0d1530', strokeThickness: 6 }).setOrigin(.5).setDepth(12).setAlpha(0);
+    const sub = this.add.text(W / 2, H / 2 + 86, CONFIG.introSub, { fontFamily: FONT, fontSize: 20, color: '#f4ecd8' }).setOrigin(.5).setDepth(12).setAlpha(0);
+    this.tweens.add({ targets: [line1, line2], scaleX: 1, duration: 700, ease: 'Cubic.easeOut', delay: 200 });
+    this.tweens.add({ targets: kap, alpha: 1, duration: 500, delay: 500 });
+    this.tweens.add({ targets: title, alpha: 1, duration: 700, delay: 800 });
+    this.tweens.add({ targets: sub, alpha: 1, duration: 600, delay: 1400 });
+    if (AU.ctx) [[523, 0], [659, .18], [784, .36], [1046, .6]].forEach(([f, d]) => tone(f, .5, 'triangle', .09, now() + .5 + d));
+    // 2. stofbanen rollen over het beeld
+    const strips = [];
+    this.time.delayedCall(2700, () => {
+      this.tweens.add({ targets: [line1, line2, kap, title, sub], alpha: 0, duration: 300 });
+      for (let i = 0; i < 8; i++) {
+        const f = CONFIG.levels.flatMap(l => l.stoffen)[i % 6];
+        const s = this.add.tileSprite(i * (W / 8) + W / 16, -H / 2, W / 8 + 2, H, 'stof_' + f.naam).setDepth(10);
+        strips.push(s); this.tweens.add({ targets: s, y: H / 2, delay: i * 60, duration: 420, ease: 'Cubic.easeOut' });
+      }
+      if (AU.ctx) for (let i = 0; i < 8; i++) noise(.15, .05, now() + i * .06, 2500);
     });
-    this.time.delayedCall(3300, () => { oma.say(CONFIG.oma.start, 2); if (AU.ctx) motor(140); });
-    this.time.delayedCall(5600, () => {
+    // 3. de kamer aan de Bakboordstraat: Jopie aan tafel, Oma ernaast
+    const corner = buildCorner(this, 0, 0, W);
+    corner.c.setDepth(2).setAlpha(0);
+    this.oma = new Oma(this, 640, 90, 300); this.oma.onSay = corner.setMood;
+    this.time.delayedCall(3500, () => {
+      corner.c.setAlpha(1);
+      strips.forEach((s, i) => this.tweens.add({ targets: s, y: -H, delay: i * 45, duration: 420, ease: 'Cubic.easeIn' }));
+    });
+    this.time.delayedCall(4200, () => { this.oma.say(CONFIG.oma.start, 2); if (AU.ctx) motor(140); });
+    this.time.delayedCall(6700, () => {
       motor(0);
-      this.cameras.main.pan(470 - 60 * 1.5 + 6, 300 + 6, 900, 'Cubic.easeIn');
-      this.cameras.main.zoomTo(6, 900, 'Cubic.easeIn');
-      this.cameras.main.fadeOut(900, 255, 255, 255);
+      this.cameras.main.pan(corner.focus.x, corner.focus.y, 900, 'Cubic.easeIn');
+      this.cameras.main.zoomTo(7, 900, 'Cubic.easeIn');
+      this.cameras.main.fadeOut(900, 255, 240, 220);
     });
-    this.time.delayedCall(6550, () => this.scene.start('Sew', { level: 0, fromIntro: true }));
-    // toetsenbord-testers: overslaan
+    this.time.delayedCall(7650, () => this.scene.start('Sew', { level: 0, fromIntro: true }));
     this.input.keyboard.once('keydown-ENTER', () => this.scene.start('Sew', { level: 0 }));
   }
 }
+
 
 // ---------- Naaien ----------
 class Sew extends Phaser.Scene {
@@ -333,47 +605,58 @@ class Sew extends Phaser.Scene {
   create() {
     makeTextures(this); audioInit();
     if (this.fromIntro) this.cameras.main.fadeIn(500, 255, 255, 255);
-    this.cameras.main.setBackgroundColor('#5a3b2a');
+    this.cameras.main.setBackgroundColor('#2a1a12');
     this.segs = SEG_LEN[this.li]; this.totalLen = this.segs.reduce((a, b) => a + b, 0);
     OUTFIT[this.li] = newGarment(this.li); this.gm = OUTFIT[this.li];
     Object.assign(this, { score: 0, fails: 0, done: false, tut: {}, zoneT: 0, lastZone: 2 });
     this.stats = { p: 0, g: 0, b: 0, hop: 0, au: 0, bling: 0 };
     // stof-wereld (draait rond de naald)
-    this.fab = this.add.container(0, 0);
-    // naald, voet, handen (vast op het scherm)
-    this.ring = this.add.image(NX, NY, 'ring');
-    this.voet = this.add.image(NX, NY, 'voet').setAlpha(.85);
-    this.needle = this.add.rectangle(NX, NY - 10, 4, 22, 0x666666);
-    this.dot = this.add.circle(NX, NY, 4, 0xffffff);
-    this.add.image(NX - 120, NY + 80, 'hand'); this.add.image(NX + 120, NY + 80, 'hand');
-    this.add.rectangle(NX + 175, NY - 18, 260, 58, 0xeeeeee, .3).setStrokeStyle(2, 0xffffff, .4);
-    // paneel rechts: naaikamertje + paspop
-    this.add.rectangle(PANEL, 0, W - PANEL, H, 0x24123a).setOrigin(0);
-    this.add.rectangle(PANEL, 0, W - PANEL, 200, 0xf4d8a8).setOrigin(0);
-    this.add.rectangle(PANEL, 150, W - PANEL, 50, 0x8a5a3c).setOrigin(0);
-    this.jopie = this.add.image(PANEL + 120, 118, 'jopie_ph').setScale(.78);
-    this.add.image(PANEL + 120, 150, 'machine_ph').setScale(.8);
-    this.vera = this.add.image(PANEL + 262, 140, 'vera_ph').setScale(.72);
-    this.oma = new Oma(this, PANEL + 160, 44);
-    this.garmRT = this.add.renderTexture(PANEL, 200, W - PANEL, H - 200).setOrigin(0);
+    this.fab = this.add.container(0, 0).setDepth(0);
+    // lamplicht van de machine + naald, voet, handen (vast op het scherm)
+    this.add.image(NX, NY - 20, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(2.2).setAlpha(.22).setDepth(4);
+    this.ring = this.add.image(NX, NY, 'ring').setDepth(5);
+    this.voet = this.add.image(NX, NY, 'voet').setAlpha(.9).setDepth(6);
+    this.needle = this.add.rectangle(NX, NY - 10, 4, 22, 0x8a8d9c).setDepth(6);
+    this.dot = this.add.circle(NX, NY, 4, 0xffffff).setDepth(6);
+    if (this.textures.exists('handen')) this.add.image(NX, NY + 92, 'handen').setScale(1.15).setDepth(6);
+    else { this.add.image(NX - 120, NY + 80, 'hand').setDepth(6); this.add.image(NX + 120, NY + 80, 'hand').setFlipX(true).setDepth(6); }
+    { if (!this.textures.exists('arm')) { const arm = this.make.graphics({ add: false }); arm.fillStyle(0xefe6d2, .32); arm.fillRoundedRect(1, 1, 260, 58, 10);
+      arm.fillStyle(0xb03a5b, .35); arm.fillRect(1, 21, 260, 8); arm.lineStyle(2, 0xffffff, .35); arm.strokeRoundedRect(1, 1, 260, 58, 10); arm.generateTexture('arm', 262, 60); arm.destroy(); }
+      this.add.image(NX + 44, NY - 48, 'arm').setOrigin(0).setDepth(5); }
+    // paneel rechts: de kamer aan de Bakboordstraat (Jopie aan tafel, Oma ernaast) + paspop
+    this.add.rectangle(PANEL, 0, W - PANEL, H, 0x1a1020).setOrigin(0).setDepth(9);
+    this.corner = buildCorner(this, PANEL, 0, W - PANEL); this.corner.c.setDepth(10); const RH = Math.round(this.corner.h);
+    { const g = this.make.graphics({ add: false }); for (let y = 0; y < H; y += 14) { g.fillStyle(y % 28 < 14 ? 0x33201a : 0x2e1d16); g.fillRect(0, y, W - PANEL, 14); }
+      if (!this.textures.exists('vloer')) g.generateTexture('vloer', W - PANEL, H); g.destroy();
+      this.add.image(PANEL, RH, 'vloer').setOrigin(0).setDepth(10);
+      this.add.rectangle(PANEL, RH, W - PANEL, 3, 0xd9b45a).setOrigin(0).setDepth(12); }
+    this.add.image(PANEL + 160, 360, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.5).setAlpha(.3).setDepth(10);
+    this.garmRT = this.add.renderTexture(PANEL, RH, W - PANEL, H - RH).setOrigin(0).setDepth(11); this.gcy = Math.round((H - RH) * .44);
     this.redrawGarm();
-    // HUD
-    const T = (x, y, s, size = 18, col = '#fff') => this.add.text(x, y, s, { fontFamily: FONT, fontSize: size, color: col, stroke: '#000', strokeThickness: 4 });
-    this.tScore = T(14, 10, 'Score 0', 22); this.lastScore = 0;
-    this.add.rectangle(14, 44, 160, 10, 0x000000, .5).setOrigin(0);
-    this.speedBar = this.add.rectangle(14, 44, 160, 10, 0x3ddc97).setOrigin(0);
-    this.add.rectangle(24, 290, 34, 230, 0x000000, .5).setOrigin(0);
-    this.rafelBar = this.add.rectangle(24, 520, 34, 230, 0xffcc33).setOrigin(0, 1);
-    T(16, 500 + 22, 'rafel', 12).setOrigin(0, 0).setY(270);
-    this.add.rectangle(200, 12, 380, 10, 0x000000, .5).setOrigin(0);
-    this.progBar = this.add.rectangle(200, 12, 380, 10, 0xffc23d).setOrigin(0);
-    for (let i = 1; i < this.segs.length; i++) this.add.rectangle(200 + 380 * this.segs.slice(0, i).reduce((a, b) => a + b, 0) / this.totalLen, 7, 3, 20, 0xffffff).setOrigin(.5, 0);
-    this.tFab = T(PANEL + 160, 512, '', 14).setOrigin(.5, 0);
-    this.tMsg = T(NX, 120, '', 28).setOrigin(.5).setAlpha(0).setDepth(40).setAlign('center');
-    this.tHint = T(NX, NY - 120, '', 18, '#ffe14d').setOrigin(.5).setAlign('center').setDepth(40);
-    this.tDrift = T(NX, NY + 100, '', 20, '#ff9df5').setOrigin(.5).setVisible(false).setDepth(40);
-    this.warnBox = this.add.rectangle(NX, NY + 52, 150, 30, 0xff2d55).setVisible(false);
-    this.tWarn = T(NX, NY + 52, 'VOET OMHOOG!', 15).setOrigin(.5).setVisible(false);
+    panel(this, PANEL, 0, W - PANEL, H, 12, 0).setDepth(12);
+    this.oma = new Oma(this, PANEL + 150, 30, 280); this.oma.onSay = this.corner.setMood;
+    // HUD in Octopath-stijl
+    const T = (x, y, s, size = 18, col = '#f4ecd8') => TXT(this, x, y, s, size, col).setDepth(22);
+    panel(this, 8, 6, 180, 54, 20);
+    this.tScore = T(20, 12, 'Score 0', 20, '#f4ecd8'); this.lastScore = 0;
+    this.add.rectangle(20, 42, 156, 8, 0x000000, .6).setOrigin(0).setDepth(21);
+    this.speedBar = this.add.rectangle(20, 42, 156, 8, 0x3ddc97).setOrigin(0).setDepth(22);
+    panel(this, 14, 262, 52, 272, 20);
+    T(40, 270, 'rafel', 13, '#d9b45a').setOrigin(.5, 0);
+    this.add.rectangle(26, 292, 28, 230, 0x000000, .6).setOrigin(0).setDepth(21);
+    this.rafelBar = this.add.rectangle(26, 522, 28, 230, 0xffcc33).setOrigin(0, 1).setDepth(22);
+    panel(this, 196, 6, 392, 26, 20);
+    this.add.rectangle(204, 14, 376, 10, 0x000000, .6).setOrigin(0).setDepth(21);
+    this.progBar = this.add.rectangle(204, 14, 376, 10, 0xd9b45a).setOrigin(0).setDepth(22);
+    for (let i = 1; i < this.segs.length; i++) this.add.rectangle(204 + 376 * this.segs.slice(0, i).reduce((a, b) => a + b, 0) / this.totalLen, 10, 3, 18, 0xf4ecd8).setOrigin(.5, 0).setDepth(23);
+    panel(this, PANEL + 20, 500, W - PANEL - 40, 32, 20);
+    this.tFab = T(PANEL + 160, 507, '', 14).setOrigin(.5, 0);
+    this.tMsg = TXT(this, NX, 120, '', 30, '#fff').setOrigin(.5).setAlpha(0).setDepth(40).setAlign('center');
+    this.tHint = TXT(this, NX, NY - 120, '', 18, '#ffe14d').setOrigin(.5).setAlign('center').setDepth(40);
+    this.tDrift = TXT(this, NX, NY + 100, '', 20, '#ff9df5').setOrigin(.5).setVisible(false).setDepth(40);
+    this.warnBox = panel(this, NX - 80, NY + 36, 160, 32, 30, .95).setVisible(false);
+    this.tWarn = TXT(this, NX, NY + 52, 'VOET OMHOOG!', 15, '#ff6b7f').setOrigin(.5).setVisible(false).setDepth(31);
+    hd2d(this, { vig: .95 });
     this.input.addPointer(2);
     this.K = this.input.keyboard.addKeys('SPACE,LEFT,RIGHT,A,D');
     this.sparks = this.add.particles(0, 0, 'vonk', { speed: { min: 60, max: 180 }, lifespan: 500, scale: { start: .8, end: 0 }, tint: [0xffe14d, 0xffffff, 0xff9df5], emitting: false }).setDepth(30);
@@ -435,18 +718,8 @@ class Sew extends Phaser.Scene {
       for (const cy of new Set([Math.floor((y - m) / CH), Math.floor((y + m) / CH)]))
         this.chunk(cx, cy).stamp(key, null, x - cx * CH, y - cy * CH, { rotation: rot, tint, alpha, scaleX: sx, scaleY: sy, originX: .5, originY: .5 });
   }
-  redrawGarm() {
-    const g = this.make.graphics({ add: false }); drawOutfit(g, 160, 125, .95, false, this.li, this.li);
-    this.garmRT.clear(); this.garmRT.draw(g); g.destroy();
-  }
-  paintGarm(cells) {
-    for (const c of cells) {
-      if (!c.s) continue;
-      const s = .95, x = 160 + (c.x + c.s.dx) * s + CELL * s / 2, y = 125 + (c.y + c.s.dy) * s + CELL * s / 2;
-      this.garmRT.stamp('px', null, x, y, { tint: c.s.c, scaleX: CELL * s / 2 + .3, scaleY: CELL * s / 2 + .3 });
-      if (c.s.knot) this.garmRT.stamp('vonk', null, x, y, { tint: 0xff2d55, scale: .7 });
-    }
-  }
+  redrawGarm() { this.garmRT.clear(); drawOutfitRT(this.garmRT, 160, this.gcy, GS, false, this.li, this.li); }
+  paintGarm(cells) { for (const c of cells) if (c.s) stampCell(this.garmRT, c, 160, this.gcy, GS); }
   say(s, col = '#fff', hold = 500) {
     this.tMsg.setText(s).setColor(col).setAlpha(1).setScale(1.15);
     this.tweens.killTweensOf(this.tMsg);
@@ -486,7 +759,7 @@ class Sew extends Phaser.Scene {
     // Oma reageert
     if (zone !== this.lastZone) { this.zoneT = 0; this.lastZone = zone; } else this.zoneT += dt;
     if (!this.lifted && zone === 2 && this.zoneT > 6) { this.oma.say(CONFIG.oma.netjes); this.zoneT = 0; }
-    if (!this.lifted && zone === 0 && this.zoneT > 1) { this.oma.say(CONFIG.oma.ernaast, 1); this.zoneT = -3; }
+    if (!this.lifted && zone === 0 && this.zoneT > 1) { this.oma.say(CONFIG.oma.ernaast, 1, 'schrik'); this.zoneT = -3; }
     // steken stempelen
     this.travel += mv;
     let painted = [];
@@ -507,7 +780,7 @@ class Sew extends Phaser.Scene {
       const look = Math.max(170, this.v * .75);
       if (ahead < look && ahead > 0) {
         if (o.type !== 'lover' && !this.lifted && ahead < look * .65) warn = true;
-        if (o.type !== 'lover' && ahead < look * .9 && !o.warned) { o.warned = true; this.oma.say(CONFIG.oma.speld, 1); }
+        if (o.type !== 'lover' && ahead < look * .9 && !o.warned) { o.warned = true; this.oma.say(CONFIG.oma.speld, 1, 'schrik'); }
         const tk = o.type === 'lover' ? 'lover' : 'speld';
         if (this.li === 0 && !this.tut[tk]) this.tHint.setText(o.type === 'lover' ? 'Lovertje: gewoon eroverheen naaien!' : (o.type === 'speld' ? 'Speld!' : 'Knoop!') + ' Houd de VOET-knop vast');
       }
@@ -523,7 +796,7 @@ class Sew extends Phaser.Scene {
           this.tweens.add({ targets: o.spr, alpha: 0, y: o.spr.y - 30, duration: 400 });
         } else {
           o.res = 'au'; this.stats.au++; this.rafel += .2; this.v = Math.max(VMIN, this.v * .6); tril(300);
-          this.say(o.type === 'speld' ? 'AU! Naald op een speld!' : 'KRAK! Dwars door een knoop!', '#ff2d55'); this.oma.say(CONFIG.oma.au, 2);
+          this.say(o.type === 'speld' ? 'AU! Naald op een speld!' : 'KRAK! Dwars door een knoop!', '#ff2d55'); this.oma.say(CONFIG.oma.au, 2, 'schrik');
           this.cameras.main.shake(220, .01); tone(1200, .1, 'square', .2, 0, 200);
           if (o.type === 'speld') o.spr.setTexture('speldkrom'); else o.spr.setTint(0x666666).setAlpha(.6);
         }
@@ -533,7 +806,7 @@ class Sew extends Phaser.Scene {
     if (this.rafel >= 1) {
       this.rafel = 1; this.fails++; this.failT = 1.2; tril(500); this.score = Math.max(0, this.score - 150);
       { const p = this.pts[Math.min(this.cur + 6, this.pts.length - 1)]; this.px = p.x; this.py = p.y; this.th = this.md = p.h; this.om = 0; this.v = VMIN; }
-      this.say('RAFEL! Draad opnieuw inrijgen...', '#ff2d55', 900); this.oma.say(CONFIG.oma.rafel, 2); this.cameras.main.shake(350, .012); tone(200, .5, 'sawtooth', .25, 0, 50);
+      this.say('RAFEL! Draad opnieuw inrijgen...', '#ff2d55', 900); this.oma.say(CONFIG.oma.rafel, 2, 'schrik'); this.cameras.main.shake(350, .012); tone(200, .5, 'sawtooth', .25, 0, 50);
     }
     if (this.cur >= this.pts.length - 4) this.segDone();
     motor(this.failT > 0 ? 0 : this.lifted ? this.v * .3 : this.v);
@@ -572,7 +845,7 @@ class Sew extends Phaser.Scene {
     const running = this.pause <= 0 && this.failT <= 0 && !this.done;
     const up = this.lifted ? 12 : 0, vib = running && !this.lifted ? Math.sin(time / 22) * 2 : 0;
     this.voet.y = NY - up; this.needle.y = NY - 12 - up + vib; this.dot.setFillStyle(this.lifted ? 0xaaaaaa : 0xffffff);
-    this.jopie.y = 118 + (running && !this.lifted ? Math.sin(time / 70) * 1.5 : 0);
+    this.corner.sewing(running && !this.lifted);
     this.rafelBar.height = 230 * this.rafel; this.rafelBar.fillColor = Phaser.Display.Color.GetColor(255, Math.floor(220 * (1 - this.rafel)), 40);
     this.speedBar.width = 160 * (this.v - VMIN) / (VMAX - VMIN);
     this.progBar.width = 380 * (this.segFrom + (this.segTo - this.segFrom) * (this.cur / this.pts.length));
@@ -589,69 +862,127 @@ class Result extends Phaser.Scene {
   create() {
     const gm = OUTFIT[this.li], LV = CONFIG.levels[this.li], last = this.li === CONFIG.levels.length - 1, s = gm.stats;
     const stars = gm.acc > .85 && gm.fails === 0 ? 3 : gm.acc > .65 ? 2 : 1; gm.stars = stars;
-    this.cameras.main.setBackgroundColor('#2b1640');
-    this.add.text(270, 60, `${LV.kledingstuk} is af!`, { fontFamily: FONT, fontSize: 40, color: '#fff', stroke: '#000', strokeThickness: 8 }).setOrigin(.5);
-    this.add.text(270, 128, '★'.repeat(stars) + '☆'.repeat(3 - stars), { fontFamily: 'Arial', fontSize: 64, color: '#ffe14d', stroke: '#000', strokeThickness: 6 }).setOrigin(.5);
-    this.add.text(270, 300,
-      `Score: ${gm.score}\nNauwkeurig: ${Math.round(gm.acc * 100)}%\nPerfect: ${s.p}   goed: ${s.g}   slecht: ${s.b}\n` +
-      `Gesprongen: ${s.hop}   AU!: ${s.au}   Bling: ${s.bling}\nDraad geknapt: ${gm.fails}`,
-      { fontFamily: 'Arial', fontSize: 21, color: '#fff', align: 'center', lineSpacing: 9, backgroundColor: '#00000088', padding: { x: 18, y: 14 } }).setOrigin(.5);
-    bake(this, 300, 440, g => drawOutfit(g, 150, 210, 1.3, false, this.li)).setPosition(600, 40);
-    this.add.image(860, 440, 'vera_ph').setScale(.8);
-    new Oma(this, 820, 330).say(CONFIG.oma.klaar, 2);
-    const t = this.add.text(W / 2, 500, last ? 'Naar de MODESHOW →' : 'Volgend kledingstuk →', { fontFamily: FONT, fontSize: 26, color: '#fff', stroke: '#000', strokeThickness: 6 }).setOrigin(.5);
-    this.tweens.add({ targets: t, scale: 1.08, yoyo: true, repeat: -1, duration: 450 });
+    this.cameras.main.setBackgroundColor('#07091a').fadeIn(400, 255, 240, 220);
+    const bk = this.textures.exists('kamer_hd') ? 'kamer_hd' : 'kamer';
+    this.add.image(0, 0, bk).setOrigin(0).setTint(0x8a7a90).setScale(W / this.textures.get(bk).source[0].width);
+    bokehLayer(this, 16, { x: 0, y: 0, w: W, h: H }, 2);
+    hd2d(this, { tilt: .35, bloom: true });
+    panel(this, 40, 36, 500, 456, 10);
+    TXT(this, 290, 64, LV.kledingstuk, 40, '#f4ecd8', FONT_T).setOrigin(.5, 0).setDepth(11);
+    TXT(this, 290, 114, 'is af!', 20, '#d9b45a', FONT_T).setOrigin(.5, 0).setDepth(11);
+    this.add.rectangle(290, 146, 380, 2, 0xd9b45a).setDepth(11);
+    const st = TXT(this, 290, 152, '★'.repeat(stars) + '☆'.repeat(3 - stars), 60, '#ffd75e', 'Georgia, serif').setOrigin(.5, 0).setDepth(11);
+    this.tweens.add({ targets: st, scale: 1.06, yoyo: true, repeat: -1, duration: 600 });
+    const rows = [['Score', gm.score], ['Nauwkeurig', Math.round(gm.acc * 100) + '%'], ['Perfect / goed / slecht', `${s.p} / ${s.g} / ${s.b}`], ['Gesprongen', s.hop], ['AU!', s.au], ['Bling', s.bling], ['Draad geknapt', gm.fails]];
+    rows.forEach(([k, v], i) => { TXT(this, 90, 244 + i * 30, k, 19, '#f4ecd8').setDepth(11); TXT(this, 490, 244 + i * 30, String(v), 19, '#ffd75e').setOrigin(1, 0).setDepth(11); });
+    this.add.image(720, 260, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.8).setAlpha(.5).setDepth(3);
+    outfitRT(this, 300, 460, 150, 200, 1.15, false, this.li).setOrigin(0).setPosition(570, 30).setDepth(4);
+    if (this.textures.exists('vera_juich_hd')) {
+      if (!this.anims.exists('hd_juich_loop')) this.anims.create({ key: 'hd_juich_loop', frames: this.anims.generateFrameNumbers('vera_juich_hd'), frameRate: 9, repeat: -1, yoyo: true });
+      this.add.sprite(880, 540, 'vera_juich_hd').setOrigin(.5, 1).setScale(1.8).setDepth(5).play('hd_juich_loop');
+    } else {
+      const vera = this.add.image(880, 520, 'vera_juich').setOrigin(.5, 1).setScale(2.2).setDepth(5);
+      this.tweens.add({ targets: vera, y: 510, yoyo: true, repeat: -1, duration: 260 });
+    }
+    const oma = new Oma(this, 800, 300, 240); oma.say(CONFIG.oma.klaar, 2);
+    const t = TXT(this, 290, 512, last ? 'Op naar de MODESHOW ▸' : 'Volgend kledingstuk ▸', 24, '#f4ecd8', FONT_T).setOrigin(.5).setDepth(12);
+    this.tweens.add({ targets: t, alpha: .45, yoyo: true, repeat: -1, duration: 600 });
     if (AU.ctx) [0, 4, 7, 12].forEach((n, i) => tone(mtof(72 + n), .2, 'triangle', .12, now() + i * .1));
     // geen knop nodig op de telefoon: na een paar tellen vanzelf door (of eerder met voet-knop)
-    const go = () => { if (this.gone) return; this.gone = true; last ? this.scene.start('Show') : this.scene.start('Sew', { level: this.li + 1 }); };
+    const go = () => { if (this.gone) return; this.gone = true; this.cameras.main.fadeOut(350, 7, 9, 26); this.time.delayedCall(360, () => last ? this.scene.start('Show') : this.scene.start('Sew', { level: this.li + 1 })); };
+    this.go = go;
     this.time.delayedCall(6500, go);
     this.time.delayedCall(1500, () => { this.input.keyboard.once('keydown-SPACE', go); this.input.once('pointerdown', go); this.armed = true; });
   }
-  update() { if (this.armed && Ctrl.lift) { this.armed = false; this.time.delayedCall(10, () => { if (!this.gone) { this.gone = true; const last = this.li === CONFIG.levels.length - 1; last ? this.scene.start('Show') : this.scene.start('Sew', { level: this.li + 1 }); } }); } }
+  update() { if (this.armed && Ctrl.lift) { this.armed = false; this.go(); } }
 }
 
 // ---------- Modeshow ----------
 class Show extends Phaser.Scene {
   constructor() { super('Show'); }
   create() {
-    this.cameras.main.setBackgroundColor('#1a0b2e');
+    this.cameras.main.setBackgroundColor('#07091a').fadeIn(500);
     const total = OUTFIT.reduce((a, o) => a + (o.score || 0), 0), stars = OUTFIT.reduce((a, o) => a + (o.stars || 0), 0);
-    const g = this.add.graphics();
-    for (let i = 0; i < 7; i++) { g.fillStyle(0xffffff, .05); g.fillTriangle(120 + i * 120, 0, 60 + i * 120, H, 180 + i * 120, H); }
-    g.fillStyle(0xc9c3d6); g.fillPoints([{ x: W / 2 - 70, y: 110 }, { x: W / 2 + 70, y: 110 }, { x: W / 2 + 300, y: H }, { x: W / 2 - 300, y: H }], true);
-    this.add.text(W / 2, 40, CONFIG.showTitel, { fontFamily: FONT, fontSize: 38, color: '#fff', stroke: '#ff3d7f', strokeThickness: 8 }).setOrigin(.5);
-    this.crowd = [];
-    for (let i = 0; i < 26; i++) {
-      const left = i % 2 === 0, row = Math.floor(i / 2);
-      const x = left ? 50 + (row % 4) * 60 : W - 50 - (row % 4) * 60, y = 200 + Math.floor(row / 4) * 80;
-      const c = this.add.circle(x, y, 20, [0x3ddc97, 0xffc23d, 0x7a3cff, 0x55ccff][i % 4]); c.baseY = y; this.crowd.push(c);
+    hd2d(this, { tilt: .55, bloom: true });
+    // achterwand met gordijn, spots, catwalk
+    this.HD = this.textures.exists('catwalk_hd');
+    if (this.HD) this.add.image(0, 0, 'catwalk_hd').setOrigin(0).setScale(2);
+    else {
+      const g = this.add.graphics();
+      for (let x = 0; x < W; x += 24) { g.fillStyle(x % 48 ? 0x4a1030 : 0x5c1a3c); g.fillRect(x, 0, 24, 150); g.fillStyle(0x320a22); g.fillRect(x + 20, 0, 4, 150); }
+      g.fillStyle(0xd9b45a); g.fillRect(0, 148, W, 4);
+      g.fillStyle(0x141830); g.fillRect(0, 152, W, H - 152);
+      g.fillStyle(0xe9dfcf); g.fillPoints([{ x: W / 2 - 70, y: 150 }, { x: W / 2 + 70, y: 150 }, { x: W / 2 + 260, y: H }, { x: W / 2 - 260, y: H }], true);
+      g.fillStyle(0xcfc3ae); for (let i = 1; i < 8; i++) { const t = i / 8, y = 150 + (H - 150) * t * t, hw = 70 + 190 * t * t; g.fillRect(W / 2 - hw, y, hw * 2, 2); }
+      g.fillStyle(0xd9b45a); g.fillPoints([{ x: W / 2 - 70, y: 150 }, { x: W / 2 - 66, y: 150 }, { x: W / 2 - 254, y: H }, { x: W / 2 - 260, y: H }], true);
+      g.fillPoints([{ x: W / 2 + 66, y: 150 }, { x: W / 2 + 70, y: 150 }, { x: W / 2 + 260, y: H }, { x: W / 2 + 254, y: H }], true);
+      const spots = this.add.graphics().setBlendMode(Phaser.BlendModes.ADD).setDepth(6);
+      this.spotsG = spots;
     }
+    TXT(this, W / 2, 44, CONFIG.showTitel, 40, '#f4ecd8', FONT_T).setOrigin(.5).setDepth(20);
+    this.add.rectangle(W / 2, 74, 420, 2, 0xd9b45a).setDepth(20);
+    bokehLayer(this, 22, { x: 0, y: 0, w: W, h: 150 }, 2);
+    // publiek: silhouetten met flitsende camera's
+    this.crowd = [];
+    for (let i = 0; i < (this.HD ? 0 : 24); i++) {
+      const left = i % 2 === 0, row = Math.floor(i / 2), col = row % 4, rr = Math.floor(row / 4);
+      const x = left ? 40 + col * 52 + rr * 14 : W - 40 - col * 52 - rr * 14, y = 230 + rr * 90;
+      const c = this.add.container(x, y).setDepth(8 + rr);
+      const body = this.add.ellipse(0, 26, 46, 40, [0x232845, 0x2b2140, 0x1d2a3a][i % 3]), head = this.add.circle(0, 0, 14, [0x2e3456, 0x3a2b52, 0x26364a][i % 3]);
+      c.add([body, head]); c.baseY = y; this.crowd.push(c);
+    }
+    this.flashT = 0;
     // Oma Vera op de eerste rij
-    this.vera = this.add.image(150, 440, 'vera_ph').setScale(1.0); this.oma = new Oma(this, 220, 320);
-    // model één keer bakken, daarna alleen verschuiven/schalen
-    this.model = bake(this, 220, 420, gg => drawOutfit(gg, 110, 200, 1, true)).setOrigin(.5, .5);
-    this.model.setPosition(W / 2, 150).setScale(.35);
-    this.tweens.add({ targets: this.model, y: 270, scale: .95, duration: 4200, ease: 'Sine.easeOut', onComplete: () => this.pose(total, stars) });
-    this.tweens.add({ targets: this.model, angle: { from: -3, to: 3 }, yoyo: true, repeat: 15, duration: 140 });
+    this.VH = this.textures.exists('vera_juich_hd');
+    this.vera = this.add.sprite(130, 540, this.VH ? 'vera_idle_hd' : 'vera_idle').setOrigin(.5, 1).setScale(this.VH ? 1.9 : 2.6).setDepth(14); this.oma = new Oma(this, 230, 300, 260);
+    if (this.VH && !this.anims.exists('hd_juich_loop')) this.anims.create({ key: 'hd_juich_loop', frames: this.anims.generateFrameNumbers('vera_juich_hd'), frameRate: 9, repeat: -1, yoyo: true });
+    this.oma.onSay = () => { if (this.VH) this.vera.play('hd_juich_loop'); else this.vera.setTexture('vera_juich'); };
+    // de collectie op de paspop (spotlicht), Jopie loopt over de catwalk
+    this.model = outfitRT(this, 220, 460, 110, 236, 1, false).setOrigin(.5, .5).setDepth(12);
+    if (this.HD && this.textures.exists('jopie_loop_hd')) {
+      this.model.setPosition(W - 170, 300).setScale(.8).setAlpha(0);
+      this.add.image(W - 170, 300, 'gloed').setBlendMode(Phaser.BlendModes.ADD).setScale(1.6).setAlpha(.45).setDepth(11);
+      this.tweens.add({ targets: this.model, alpha: 1, duration: 800, delay: 600 });
+      if (!this.anims.exists('hd_loop')) this.anims.create({ key: 'hd_loop', frames: this.anims.generateFrameNumbers('jopie_loop_hd'), frameRate: 8, repeat: -1 });
+      this.jop = this.add.sprite(W / 2, 335, 'jopie_loop_hd').setOrigin(67 / 128, 118 / 128).setScale(.9).setDepth(13).play('hd_loop');
+      this.tweens.add({ targets: this.jop, y: 480, scale: 3, duration: 4200, ease: 'Sine.easeIn', onComplete: () => { this.jop.stop(); this.jop.setFrame(0); this.pose(total, stars); } });
+      this.model.setVisible(true);
+    } else {
+      this.model.setPosition(W / 2, 200).setScale(.35);
+      this.tweens.add({ targets: this.model, y: 300, scale: .95, duration: 4200, ease: 'Sine.easeOut', onComplete: () => this.pose(total, stars) });
+      this.tweens.add({ targets: this.model, angle: { from: -3, to: 3 }, yoyo: true, repeat: 15, duration: 140 });
+    }
     if (AU.ctx) [60, 64, 67, 72, 67, 72, 76].forEach((n, i) => tone(mtof(n), .25, 'square', .12, now() + i * .3));
     this.cheer = 0;
     this.time.delayedCall(1200, () => this.oma.say('Kijk, kijk! Dat is mijn Jopie!', 2));
   }
   pose(total, stars) {
     this.cheer = 1; this.model.setAngle(0);
-    const flash = this.add.rectangle(W / 2, H / 2, W, H, 0xffffff).setAlpha(0);
-    this.time.addEvent({ delay: 250, repeat: 10, callback: () => { flash.setAlpha(.7); this.tweens.add({ targets: flash, alpha: 0, duration: 180 }); noise(.08, .15, 0, 3000); } });
+    const flash = this.add.rectangle(W / 2, H / 2, W, H, 0xffffff).setAlpha(0).setDepth(50);
+    this.time.addEvent({ delay: 250, repeat: 10, callback: () => { flash.setAlpha(.55); this.tweens.add({ targets: flash, alpha: 0, duration: 180 }); noise(.08, .15, 0, 3000); } });
     if (AU.ctx) for (let i = 0; i < 50; i++) noise(.06, .08, now() + Math.random() * 2.5, 2000);
-    const title = stars >= 8 ? 'Couture-koningin van Nederland 👑' : stars >= 6 ? 'Hippe naaister van het jaar' : 'Lappendeken-diva (maar wel funky)';
-    this.add.text(W / 2, 455, `${title}\nTotaalscore: ${total}  ·  ${stars}/9 ★`, { fontFamily: FONT, fontSize: 22, color: '#fff', align: 'center', stroke: '#000', strokeThickness: 6, backgroundColor: '#ff3d7fcc', padding: { x: 14, y: 8 } }).setOrigin(.5);
+    const title = stars >= 8 ? 'Couture-koningin van Nederland' : stars >= 6 ? 'Hippe naaister van het jaar' : 'Lappendeken-diva (maar wel funky)';
+    panel(this, W / 2 - 250, 432, 500, 74, 30, .92);
+    TXT(this, W / 2, 442, title, 22, '#ffd75e', FONT_T).setOrigin(.5, 0).setDepth(31);
+    TXT(this, W / 2, 474, `Totaalscore ${total}  ·  ${stars}/9 ★`, 18, '#f4ecd8').setOrigin(.5, 0).setDepth(31);
     this.oma.say('Bravo! Bravo!', 2);
-    this.time.delayedCall(2200, () => this.add.text(W / 2, 520, CONFIG.slotBericht, { fontFamily: 'Arial', fontSize: 17, color: '#fff', backgroundColor: '#000000aa', padding: { x: 12, y: 6 } }).setOrigin(.5));
+    this.time.delayedCall(2200, () => { panel(this, W / 2 - 200, 510, 400, 26, 30, .9); TXT(this, W / 2, 523, CONFIG.slotBericht, 15, '#f4ecd8').setOrigin(.5).setDepth(31); });
     this.time.delayedCall(7000, done);
     this.time.delayedCall(2500, () => { this.input.keyboard.once('keydown-SPACE', done); this.input.once('pointerdown', done); });
   }
-  update(time) {
-    for (let i = 0; i < this.crowd.length; i++) { const c = this.crowd[i]; c.y = c.baseY + Math.sin(time / (this.cheer ? 70 : 300) + i) * (this.cheer ? 12 : 3); }
-    this.vera.y = 440 - (this.cheer ? Math.abs(Math.sin(time / 120)) * 14 : 0);
+  update(time, dms) {
+    for (let i = 0; i < this.crowd.length; i++) { const c = this.crowd[i]; c.y = c.baseY + Math.sin(time / (this.cheer ? 70 : 300) + i) * (this.cheer ? 10 : 2); }
+    this.vera.y = 540 - (this.cheer && !this.VH ? Math.abs(Math.sin(time / 120)) * 14 : 0);
+    if (this.cheer && !this.VH && this.vera.texture.key !== 'vera_juich') this.vera.setTexture('vera_juich');
+    // zwaaiende spots
+    const s = this.spotsG; if (s) s.clear();
+    if (s) for (const [x0, ph] of [[180, 0], [W - 180, 1.7]]) {
+      const a = Math.sin(time / 900 + ph) * .35, tx = W / 2 + Math.sin(a) * 300 + (x0 < W / 2 ? -40 : 40);
+      s.fillStyle(0xfff0c8, .10); s.fillTriangle(x0, 0, tx - 90, H, tx + 90, H);
+      s.fillStyle(0xfff0c8, .08); s.fillTriangle(x0, 0, tx - 45, H, tx + 45, H);
+    }
+    // camera-flitsjes in het publiek
+    if ((this.flashT -= dms) < 0) { this.flashT = this.cheer ? 60 : 400 + Math.random() * 500; const c = this.crowd.length ? pick(this.crowd) : { x: Math.random() < .5 ? 20 + Math.random() * 230 : W - 250 + Math.random() * 230, y: 250 + Math.random() * 260 }; const f = this.add.image(c.x + 8, c.y - 4, 'vonk').setScale(2.5).setBlendMode(Phaser.BlendModes.ADD).setDepth(15); this.tweens.add({ targets: f, alpha: 0, scale: 4, duration: 220, onComplete: () => f.destroy() }); }
   }
 }
 
@@ -659,12 +990,12 @@ const loadEl = document.getElementById('load');
 if (!window.Phaser) { loadEl.textContent = 'Phaser kon niet laden. Herlaad de pagina even.'; }
 else {
   window.__game = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'game', width: W, height: H, backgroundColor: '#1a0b2e',
+    type: Phaser.AUTO, parent: 'game', width: W, height: H, backgroundColor: '#07091a',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    render: { antialias: true, powerPreference: 'high-performance' },
+    render: { antialias: true, roundPixels: true, powerPreference: 'high-performance' },
     fps: { target: 60, smoothStep: true },
     input: { activePointers: 3 },
-    scene: [Intro, Sew, Result, Show]
+    scene: [Boot, Intro, Sew, Result, Show]
   });
   loadEl.remove();
 }
