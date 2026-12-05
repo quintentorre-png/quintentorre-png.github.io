@@ -917,9 +917,9 @@ class Sew extends Phaser.Scene {
     steer = Phaser.Math.Clamp(steer, -1, 1);
     if (steer) this.tut.stuur = 1;
     const press = lift && !this.liftPrev; this.liftPrev = lift;
-    if (this.popup) { if (press) this.closeUitleg(); motor(0); this.render(time); return; }
-    if (this.failT > 0) { this.failT -= dt; motor(0); if (this.failT <= 0) { this.rafel = 0; this.say('Nieuwe poging!', '#3ddc97'); } this.render(time); return; }
-    if (this.pause > 0) { this.pause -= dt; motor(0); this.steerPhys(steer, dt, 0); this.md = this.th; this.render(time); return; }
+    if (this.popup) { if (press) this.closeUitleg(); motor(0); this.recht(dt); this.render(time); return; }
+    if (this.failT > 0) { this.failT -= dt; motor(0); this.recht(dt); if (this.failT <= 0) { this.rafel = 0; this.say('Nieuwe poging!', '#3ddc97'); } this.render(time); return; }
+    if (this.pause > 0) { this.pause -= dt; motor(0); this.recht(dt); this.render(time); return; }
     // springen: één tik = even de voet omhoog (vasthouden mag ook)
     if (press) { this.jumpT = SPRONG; tone(520, .08, 'triangle', .08, 0, 760); }
     this.jumpT = Math.max(0, this.jumpT - dt);
@@ -996,8 +996,8 @@ class Sew extends Phaser.Scene {
       this.restartLevel();
       this.say('RAFEL!\nHelemaal opnieuw beginnen...', '#ff2d55', 1300); this.oma.say(CONFIG.oma.rafel, 2, 'schrik'); this.cameras.main.shake(350, .012); tone(200, .5, 'sawtooth', .25, 0, 50);
     }
-    if (this.cur >= this.pts.length - 4) this.levelDone();
-    motor(this.failT > 0 ? 0 : this.lifted ? this.v * .3 : this.v);
+    if (this.cur >= this.pts.length - 4) { this.levelDone(); return; }   // klaar: motor blijft uit
+    motor(this.failT > 0 || this.done ? 0 : this.lifted ? this.v * .3 : this.v);
     this.render(time);
   }
   restartLevel() {
@@ -1028,6 +1028,12 @@ class Sew extends Phaser.Scene {
     const d = angDiff(want, this.th);                       // hoeveel de stof van de naad af wijst
     const pull = Phaser.Math.Clamp(d * 1.6 - this.om * .35, -.45, .45) * (1 - .7 * a);
     return Phaser.Math.Clamp(steer + pull, -1, 1);
+  }
+  // stilstand/uitleg: geen stuurinvoer, de stof draait vanzelf recht op de naad
+  recht(dt) {
+    const q = this.pts[Math.min(this.pts.length - 1, this.cur + 16)]; if (!q) return;
+    const want = Math.atan2(q.x - this.px, -(q.y - this.py));
+    this.th += angDiff(want, this.th) * Math.min(1, 8 * dt); this.md = this.th; this.base = this.th; this.om = 0;
   }
   steerPhys(steer, dt, v) {
     const k = v / VMAX, C = this.ctl || 1;
@@ -1079,7 +1085,7 @@ function springVerder(scene, fn, na) {
 }
 class Result extends Phaser.Scene {
   constructor() { super('Result'); }
-  init(d) { this.li = d.level; this.gone = false; this.armed = false; }
+  init(d) { motor(0); this.li = d.level; this.gone = false; this.armed = false; }
   create() {
     const gm = OUTFIT[this.li], LV = CONFIG.levels[this.li], last = this.li === CONFIG.levels.length - 1;
     const stars = gm.acc > .85 && gm.fails === 0 ? 3 : gm.acc > .65 ? 2 : 1; gm.stars = stars;
