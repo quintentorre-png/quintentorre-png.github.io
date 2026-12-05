@@ -808,6 +808,10 @@
   let ytPlayer = null;
   if (/^https?:/.test(location.protocol)) { const t = document.createElement('script'); t.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(t); }
   const ytIdFrom = l => { if (!l) return null; const m = l.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(l) ? l : null); };
+  // echt vuurgeluid: YouTube nooit gedempt laten staan. Opnieuw aanzetten zodra het kan (en bij elke klik/toets op de laptop).
+  function ytGeluidAan() { try { if (ytPlayer && ytPlayer.isMuted && ytPlayer.isMuted() && phase === 'vuur') { ytPlayer.unMute(); ytPlayer.setVolume(70); } else if (ytPlayer && phase === 'vuur') ytPlayer.setVolume(70); } catch (e) {} }
+  ['pointerdown', 'keydown'].forEach(ev => window.addEventListener(ev, ytGeluidAan, true));
+  setInterval(ytGeluidAan, 3000);
   function startYT(ids) {
     return new Promise(res => {
       if (!window.YT || !YT.Player) { const t0 = Date.now(); const wacht = () => { if (window.YT && YT.Player) startYT(ids).then(res); else if (Date.now() - t0 > 15000) res(false); else setTimeout(wacht, 250); }; return wacht(); }   // API nog aan het laden: even wachten i.p.v. meteen het nepvuur
@@ -818,14 +822,15 @@
         if (ytPlayer) { try { ytPlayer.destroy(); } catch (e) {} }
         $('#yt').innerHTML = '<div id="ytp"></div>';
         let done = false; const fin = ok => { if (done) return; done = true; clearTimeout(to); ok ? res(true) : tryNext(); };
-        const to = setTimeout(() => fin(false), 9000);
+        let to = setTimeout(() => fin(false), 20000);   // ruim: naar een willekeurig punt in een lange video springen kan even bufferen
         ytPlayer = new YT.Player('ytp', {
           videoId: id, width: '100%', height: '100%',
           playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, modestbranding: 1, rel: 0, playsinline: 1, loop: 1, playlist: id, start: 300 + Math.floor(Math.random() * 1500) },
           events: {
             onReady: e => { try { e.target.unMute(); e.target.setVolume(70); e.target.playVideo(); } catch (x) {}
-              setTimeout(() => { try { if (!done && e.target.getPlayerState() !== 1) { e.target.mute(); e.target.playVideo(); } } catch (x) {} }, 2500); },
-            onStateChange: e => { if (e.data === 1) fin(true); if (e.data === 0) { try { e.target.seekTo(60); e.target.playVideo(); } catch (x) {} } },
+              // alleen dempen als de browser autoplay met geluid echt blokkeert (nog niet gestart); bufferen (3) is géén blokkade
+              setTimeout(() => { try { const st = e.target.getPlayerState(); if (!done && (st === -1 || st === 5)) { e.target.mute(); e.target.playVideo(); } } catch (x) {} }, 4000); },
+            onStateChange: e => { if (e.data === 1) { fin(true); ytGeluidAan(); } if (e.data === 0) { try { e.target.seekTo(60); e.target.playVideo(); } catch (x) {} } },
             onError: () => fin(false)
           }
         });
@@ -887,7 +892,7 @@
       kp.className = 'close'; sprite(kp, E.has('pieture_tik') ? 'pieture_tik' : 'pieture', null, 1); void kp.offsetWidth; kp.classList.add('in'); SND.fx('fx_overgang_whoosh', .35);
       await say(...TXT.lens[1]);
       await say(...TXT.lens[2]);
-      ui.classList.add('rec'); $('#camStat').textContent = 'REC'; SND.camPiep && SND.camPiep(.55); { const t0 = Date.now(); clearInterval(ui._t); ui._t = setInterval(() => { const sc = (Date.now() - t0) / 1000 | 0; $('#camTc').textContent = `00:${String(sc / 60 | 0).padStart(2, '0')}:${String(sc % 60).padStart(2, '0')}`; }, 250); } SND.ting(2093);
+      ui.classList.add('rec'); $('#camStat').textContent = 'REC';  { const t0 = Date.now(); clearInterval(ui._t); ui._t = setInterval(() => { const sc = (Date.now() - t0) / 1000 | 0; $('#camTc').textContent = `00:${String(sc / 60 | 0).padStart(2, '0')}:${String(sc % 60).padStart(2, '0')}`; }, 250); } SND.ting(2093);
       await say(...TXT.lens[3]);
       await say(...TXT.lens[4]);
       await say(...TXT.lens[5]);

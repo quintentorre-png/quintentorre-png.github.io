@@ -102,7 +102,7 @@
     const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     buf = new Uint8Array(FW * FH); off = document.createElement('canvas'); off.width = FW; off.height = FH; offx = off.getContext('2d'); pix = offx.createImageData(FW, FH);
     run = true; raf = requestAnimationFrame(loop);
-    if (actx && !audio) { V.gain = actx.createGain(); V.gain.gain.value = .6; V.gain.connect(actx.destination); audio = crackle(actx, V.gain); }
+    if (false && actx && !audio) { V.gain = actx.createGain(); V.gain.gain.value = .6; V.gain.connect(actx.destination); audio = crackle(actx, V.gain); }
   };
   V.fadeOut = function (ms = 2500) {
     if (V.gain) { const t = V.gain.context.currentTime; V.gain.gain.setValueAtTime(V.gain.gain.value, t); V.gain.gain.linearRampToValueAtTime(0, t + ms / 1000); }
