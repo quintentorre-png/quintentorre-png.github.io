@@ -92,11 +92,12 @@ const SLEUTEL = 'kd-loper-' + code;
 const id = localStorage.getItem('kd-loper-id') || Math.random().toString(36).slice(2, 8); localStorage.setItem('kd-loper-id', id);
 let st = JSON.parse(localStorage.getItem(SLEUTEL) || 'null');
 const WS = K.wezenSoorten || {};
-const nieuweWezens = () => (K.wezens || []).map(([x, y, s, wacht]) => ({ x, y, s, tegoed: 0, stil: 0, wacht: wacht || 0 }));
-const nieuw = () => ({ x: drop.x, y: drop.y, dir: RICHTING[drop.kijk] ?? 0, pad: [[drop.x, drop.y]], gezien: [], vallen: [], stappen: 0, wezens: nieuweWezens(), aanvallen: [], doden: (st && st.doden) || [], reset: st && st.reset });
+const nieuweWezens = () => (K.wezens || []).map(([x, y, s, wacht]) => ({ x, y, vx: x, vy: y, f: 1, s, wachtTot: (wacht || 0) * 1000, stilTot: 0 }));
+const nieuw = () => ({ x: drop.x, y: drop.y, dir: RICHTING[drop.kijk] ?? 0, pad: [[drop.x, drop.y]], gezien: [], vallen: [], stappen: 0, klok: 0, wezens: nieuweWezens(), aanvallen: [], doden: (st && st.doden) || [], reset: st && st.reset });
 if (!st) st = nieuw();
 if (!st.vallen) st.vallen = [];
-if (!st.wezens || st.wezens.length !== (K.wezens || []).length) st.wezens = nieuweWezens();
+if (!st.wezens || st.wezens.length !== (K.wezens || []).length || st.wezens.some(w => w.f == null)) st.wezens = nieuweWezens();
+if (st.klok == null) st.klok = 0;
 if (!st.aanvallen) st.aanvallen = []; if (!st.doden) st.doden = [];
 let naam = localStorage.getItem('kd-naam') || '';
 const bewaar = () => localStorage.setItem(SLEUTEL, JSON.stringify(st));
@@ -104,14 +105,14 @@ let px = st.x + .5, py = st.y + .5, ang = HOEK[st.dir], bob = 0, bezig = false, 
 
 // ---------- verbinding (positie naar de DM) ----------
 let net = null;
-function meld() { if (net) net.stuur('loper/' + id, { naam: naam || 'Fakkel', x: st.x, y: st.y, dir: st.dir, pad: st.pad.slice(-300), stappen: st.stappen, vallen: st.vallen, wezens: st.wezens.map(w => [w.x, w.y, w.stil ? 1 : w.wacht ? 2 : 0]), aanvallen: st.aanvallen.slice(-8), t: Date.now() }); }
+function meld() { if (net) net.stuur('loper/' + id, { naam: naam || 'Fakkel', x: st.x, y: st.y, dir: st.dir, pad: st.pad.slice(-300), stappen: st.stappen, vallen: st.vallen, wezens: st.wezens.map(w => [w.x, w.y, st.klok < w.stilTot ? 1 : st.klok < w.wachtTot ? 2 : 0]), aanvallen: st.aanvallen.slice(-8), t: Date.now() }); }
 function verbind() {
   net = maakNet(code, { status: ok => $('#dot').classList.toggle('ok', ok), verbonden: meld, wil: null });
   net.on('reset', m => { if (m && m.id && m.id !== st.reset) { st = nieuw(); st.reset = m.id; px = st.x + .5; py = st.y + .5; ang = HOEK[st.dir]; bewaar(); meld(); $('#winst').classList.remove('aan'); toonKnoppen(); vertel('De grond kantelt. Jullie vallen opnieuw…'); } });
   net.on('dood', m => {
     if (!m || !m.id || st.doden.includes(m.id)) return; st.doden.push(m.id); st.doden = st.doden.slice(-50);
     const w = st.wezens[m.w]; if (!w) return; const [x, y] = K.wezens[m.w];
-    Object.assign(w, { x, y, tegoed: 0, stil: 0, wacht: 0 }); bewaar(); meld();
+    Object.assign(w, { x, y, vx: x, vy: y, f: 1, wachtTot: 0, stilTot: 0 }); bewaar(); meld();
   });
   setInterval(meld, 30000);
 }
@@ -228,9 +229,10 @@ function teken(t) {
   const lijst = [];
   for (const w of st.wezens.concat(lantaarns)) {
     const plaatje = beelden[w.s]; if (!plaatje || !plaatje.klaar) continue;
-    const ex = w.x + .5 - px, ey = w.y + .5 - py, inv = 1 / (plX * dY - dX * plY);
+    const [wx, wy] = w.f == null ? [w.x, w.y] : wezenPos(w);
+    const ex = wx + .5 - px, ey = wy + .5 - py, inv = 1 / (plX * dY - dX * plY);
     const tx = inv * (dY * ex - dX * ey), tz = inv * (-plY * ex + plX * ey);
-    if (tz > .3) lijst.push({ w, plaatje, tx, tz });
+    if (tz > .5) lijst.push({ w, plaatje, tx, tz });
   }
   lijst.sort((a, b) => b.tz - a.tz);
   for (const { w, plaatje, tx, tz } of lijst) {
@@ -279,7 +281,8 @@ function teken(t) {
   ctx.restore();
   if (donker > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, donker)})`; ctx.fillRect(0, 0, Wc, Hc); }
 }
-function lus(t) { teken(t); requestAnimationFrame(lus); }
+let vorigeT = 0;
+function lus(t) { const dt = Math.min(100, vorigeT ? t - vorigeT : 0); vorigeT = t; tik(dt); teken(t); requestAnimationFrame(lus); }
 requestAnimationFrame(lus);
 
 // ---------- bewegen ----------
@@ -302,30 +305,50 @@ async function stapVooruit() {
   const nx = st.x + DX[st.dir], ny = st.y + DY[st.dir], vx = px, vy = py;
   voetstap();
   await anim(430, (e, u) => { px = vx + DX[st.dir] * e; py = vy + DY[st.dir] * e; bob = u * Math.PI; });
-  const ox = st.x, oy = st.y;
   st.x = nx; st.y = ny; px = nx + .5; py = ny + .5; st.pad.push([nx, ny]); st.stappen++; bob = 0;
-  return beweegWezens(ox, oy);
 }
-// de wezens zetten hun stap(pen): kortste weg naar de speler
-let bevroren = new Set(), laatsteGrom = 0;
-function beweegWezens(ox, oy) {
-  const af = {}, q = [[st.x, st.y]]; af[st.x + ',' + st.y] = 0;
-  while (q.length) { const [x, y] = q.shift(); for (let d = 0; d < 4; d++) { const nx = x + DX[d], ny = y + DY[d], k = nx + ',' + ny; if (open(nx, ny) && af[k] == null) { af[k] = af[x + ',' + y] + 1; q.push([nx, ny]); } } }
-  let raak = -1, dichtst = 99, dichtstSoort = null;
+// ---------- de wezens: real time, kortste weg naar de speler ----------
+let gestart = false, aanvalBezig = false, wachtendeAanval = -1, laatsteGrom = 0, laatsteMeld = 0, laatsteBewaar = 0, afCache = null;
+const wezenPos = w => { const f = Math.min(1, w.f); return [w.vx + (w.x - w.vx) * f, w.vy + (w.y - w.vy) * f]; };
+function afstanden() {
+  const k = st.x + ',' + st.y; if (afCache && afCache.k === k) return afCache.af;
+  const af = {}, q = [[st.x, st.y]]; af[k] = 0;
+  while (q.length) { const [x, y] = q.shift(); for (let d = 0; d < 4; d++) { const nx = x + DX[d], ny = y + DY[d], kk = nx + ',' + ny; if (open(nx, ny) && af[kk] == null) { af[kk] = af[x + ',' + y] + 1; q.push([nx, ny]); } } }
+  afCache = { k, af }; return af;
+}
+function tik(dt) {
+  const pauze = !gestart || aanvalBezig || document.hidden || $('#valkaart').classList.contains('aan') || $('#winst').classList.contains('aan');
+  if (pauze || !dt) return;
+  st.klok += dt;
+  const af = afstanden(); let dichtst = 99, dichtstSoort = null, raak = -1;
   st.wezens.forEach((w, i) => {
-    if (bevroren.has(i)) return;
-    const vx = w.x, vy = w.y;
-    w.tegoed += (WS[w.s] || {}).snelheid || 1;
-    while (w.tegoed >= 1) {
-      w.tegoed -= 1; const hier = af[w.x + ',' + w.y]; if (!hier) break;
-      for (let d = 0; d < 4; d++) { const nx = w.x + DX[d], ny = w.y + DY[d]; if (af[nx + ',' + ny] === hier - 1) { w.x = nx; w.y = ny; break; } }
+    const actief = st.klok >= w.wachtTot && st.klok >= w.stilTot;
+    if (actief) {
+      w.f += dt / (((WS[w.s] || {}).secPerVak || .6) * 1000);
+      if (w.f >= 1) {
+        const hier = af[w.x + ',' + w.y];
+        let volgende = null;
+        if (hier) for (let d = 0; d < 4; d++) { const nx = w.x + DX[d], ny = w.y + DY[d]; if (af[nx + ',' + ny] === hier - 1) { volgende = [nx, ny]; break; } }
+        if (volgende) { w.vx = w.x; w.vy = w.y; [w.x, w.y] = volgende; w.f -= 1; } else w.f = 1;
+      }
+      const [wx, wy] = wezenPos(w);
+      if (Math.hypot(wx + .5 - px, wy + .5 - py) < .6 && raak < 0) raak = i;
     }
-    const op = w.x === st.x && w.y === st.y, gekruist = vx === st.x && vy === st.y && w.x === ox && w.y === oy;
-    if ((op || gekruist) && raak < 0) raak = i;
     const a = af[w.x + ',' + w.y]; if (a != null && a < dichtst) { dichtst = a; dichtstSoort = w.s; }
   });
-  if (raak < 0 && dichtst <= 8 && performance.now() - laatsteGrom > 2600) { laatsteGrom = performance.now(); grom(dichtstSoort, 1 - dichtst / 9); }
-  return raak;
+  const nu = performance.now();
+  if (dichtst <= 8 && nu - laatsteGrom > 2600) { laatsteGrom = nu; grom(dichtstSoort, 1 - dichtst / 9); }
+  if (nu - laatsteMeld > 1500) { laatsteMeld = nu; meld(); }
+  if (nu - laatsteBewaar > 2000) { laatsteBewaar = nu; bewaar(); }
+  if (raak >= 0) {
+    const w = st.wezens[raak]; w.stilTot = st.klok + (K.stilNaAanval || 6) * 1000;
+    // hij wankelt een vak terug, weg van de speler
+    let terug = (w.vx !== st.x || w.vy !== st.y) && open(w.vx, w.vy) ? [w.vx, w.vy] : null;
+    if (!terug) for (let d = 0; d < 4; d++) { const nx = st.x + DX[d], ny = st.y + DY[d]; if (open(nx, ny) && (d !== st.dir || !terug)) terug = [nx, ny]; }
+    if (terug) { w.x = terug[0]; w.y = terug[1]; } w.vx = w.x; w.vy = w.y; w.f = 1;
+    if (bezig) wachtendeAanval = raak;
+    else { bezig = true; verbergKnoppen(); aanval(raak).then(() => { bezig = false; toonKnoppen(); }); }
+  }
 }
 function grom(soort, sterk) {
   if (!audio) return;
@@ -334,7 +357,7 @@ function grom(soort, sterk) {
 }
 async function aanval(i) {
   const w = st.wezens[i], v = WS[w.s] || {}, b = beelden[w.s];
-  w.stil = (K.stilNaAanval || 2); st.aanvallen.push([i, Date.now()]); bewaar(); meld();
+  aanvalBezig = true; st.aanvallen.push([i, Date.now()]); bewaar(); meld();
   const img = document.createElement('img'); img.src = v.beeld; img.className = 'aanvalbeeld'; schrik.appendChild(img);
   if (b && b.muur) {
     Object.assign(img.style, { height: '120vh', marginLeft: '-41vh', marginTop: '-60vh' });
@@ -355,18 +378,17 @@ async function aanval(i) {
     await wacht(650);
     await beweeg(img, [{ opacity: 1 }, { opacity: 0, transform: 'scale(2.2) rotate(-30deg)' }], 450);
   }
-  schrik.innerHTML = '';
+  schrik.innerHTML = ''; aanvalBezig = false;
   vertel(v.muur ? 'De muur grijpt je. En laat dan, grommend, weer los.' : 'De ' + (v.naam || 'brute').toLowerCase() + ' slaat toe. Hij wankelt, en blijft even staan.');
 }
 const opties = () => [0, 1, 2, 3].filter(d => open(st.x + DX[d], st.y + DY[d]));
 async function ga(dir) {
   if (bezig) return; bezig = true; verbergKnoppen(); $('#tekst').classList.remove('aan');
-  bevroren = new Set(st.wezens.map((w, i) => (w.stil > 0 ? i : -1)).filter(i => i >= 0)); st.wezens.forEach(w => { if (w.stil > 0) w.stil--; });
-  st.wezens.forEach((w, i) => { if (w.wacht > 0) { w.wacht--; bevroren.add(i); } });
+  wachtendeAanval = -1;
   await draai(dir);
   for (let n = 0; n < 200; n++) {
-    const raak = await stapVooruit();
-    if (raak >= 0) { await aanval(raak); break; }
+    await stapVooruit();
+    if (wachtendeAanval >= 0) { const r = wachtendeAanval; wachtendeAanval = -1; await aanval(r); break; }
     const v = valOp(st.x, st.y);
     if (v >= 0 && !st.vallen.includes(v)) { st.vallen.push(v); bewaar(); meld(); await valstrik(v); break; }
     const h = halVan(st.x, st.y);
@@ -376,6 +398,7 @@ async function ga(dir) {
     if (vooruit[0] !== st.dir) await draai(vooruit[0], true);   // de gang buigt: je loopt de bocht mee
     if (n % 3 === 2) meld();
   }
+  if (wachtendeAanval >= 0) { const r = wachtendeAanval; wachtendeAanval = -1; await aanval(r); }
   bewaar(); meld(); bezig = false;
   if (halVan(st.x, st.y) === K.uitgang) return gewonnen();
   toonKnoppen();
@@ -548,7 +571,7 @@ async function begin(n) {
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
   $('#startScherm').classList.remove('aan');
-  verbind();
+  verbind(); gestart = true;
   if (st.stappen === 0) vertel('Jullie vallen. Water, steen, donker. Een fakkel sist, en brandt. Ergens in het midden klopt iets.');
   if (halVan(st.x, st.y) === K.uitgang) gewonnen(); else toonKnoppen();
 }

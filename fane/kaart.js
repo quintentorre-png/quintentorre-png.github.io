@@ -42,14 +42,15 @@ window.KAART = {
     boven:   { naam: 'Hinderlaag van boven', schreeuw: 'Ze springen van het plafond!', tekst: 'Twee gestalten laten zich van het plafond vallen, schubben en tanden, recht op de fakkel.',
                save: 'WIS save DC 14 (anders surprised)', schade: '2d6 knuppel bij falen (iemand landt op je)', extra: 'Gevecht: 2 yuan-ti broodguards. Ze vluchten bij de helft van hun HP terug naar boven.' },
   },
-  // Achtervolgers: lopen elke stap van de party mee (snelheid 1 = even snel), via de kortste weg naar de spelers.
-  // Loop je erdoorheen: aanvalsanimatie en het wezen staat twee loopacties stil. De DM kan ze doden; ze komen terug op hun startplek.
-  // [x, y, soort, wacht]: wacht = aantal beurten (bewegingskeuzes) voordat hij gaat volgen. Na een respawn gaan ze meteen.
-  wezens: [[27, 1, 'brute', 0], [1, 21, 'brute', 2], [23, 7, 'brute', 4], [1, 1, 'muur', 0]],
+  // Achtervolgers: bewegen in real time (secPerVak = seconden per vak; de spelers lopen ~0,45 s per vak), via de kortste weg naar de speler.
+  // Raken ze je: aanvalsanimatie en het wezen staat stilNaAanval seconden stil. De DM kan ze doden; ze komen terug op hun startplek.
+  // Real time. [x, y, soort, wacht]: wacht = seconden na de start voordat hij gaat volgen. Na een respawn gaan ze meteen.
+  wezens: [[27, 1, 'brute', 0], [1, 21, 'brute', 10], [23, 7, 'brute', 20], [1, 1, 'muur', 0]],
+  stilNaAanval: 6,   // seconden dat een wezen stilstaat nadat het iemand aanviel
   wezenSoorten: {
-    brute: { naam: 'Vleesbrute', beeld: 'brute.png', snelheid: 1,
+    brute: { naam: 'Vleesbrute', beeld: 'brute.png', secPerVak: 0.6,
              dm: 'Gebruik Flesh Golem (CR 5, 93 HP). Morgenster: +7, 2d8+4. Komt na zijn dood terug in zijn hoek.' },
-    muur:  { naam: 'Muurvreter', beeld: 'muurwezen.jpg', snelheid: 0.5, muur: true,
+    muur:  { naam: 'Muurvreter', beeld: 'muurwezen.jpg', secPerVak: 1.2, muur: true,
              dm: 'Breekt uit de stenen. Gebruik Earth Elemental (CR 5, 126 HP) met Earth Glide. Half zo snel als de party.' },
   },
   drop: { x: 25, y: 21, kijk: 'noord' },

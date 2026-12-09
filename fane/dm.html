@@ -93,7 +93,7 @@
     <h2>Achtervolgers <span class="r">B = brute · M = muur</span></h2>
     <div id="aanvalalarm"></div>
     <div id="wezenlijst"></div>
-    <div class="hint">Ze lopen alleen als de spelers lopen: brutes even snel, de muurvreter half zo snel, steeds via de kortste weg. Loopt een speler erdoorheen, dan volgt een aanval en staat het wezen twee loopacties stil. Gedood? Dan begint het opnieuw op zijn startplek.</div>
+    <div class="hint">Ze bewegen in real time via de kortste weg: brutes 0,6 s per vak (spelers lopen 0,45 s per vak), de muurvreter half zo snel. Brute 2 en 3 beginnen na 10 en 20 seconden. Raakt een wezen een speler, dan volgt een aanval en staat het 6 seconden stil. De klok pauzeert tijdens valstrikken en aanvallen. Gedood? Dan begint het opnieuw op zijn startplek.</div>
   </section>
 
   <section>
@@ -320,7 +320,7 @@ function wezenPaneel() {
   const hits = [];
   for (const [k, m] of Object.entries(lopers)) (m.aanvallen || []).forEach(([j, t]) => hits.push({ k, j, t, naam: m.naam || '?', nieuw: !(gezienAanval[k] || []).includes(t) }));
   hits.sort((a, b) => b.t - a.t);
-  $('#aanvalalarm').innerHTML = hits.slice(0, 6).map(h => `<div class="valhit ${h.nieuw ? 'nieuw' : ''}">🩸 <b>${esc(wezenNaam(h.j))}</b> viel <b>${esc(h.naam)}</b> aan<small>${new Date(h.t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })} · staat nu twee loopacties stil</small></div>`).join('');
+  $('#aanvalalarm').innerHTML = hits.slice(0, 6).map(h => `<div class="valhit ${h.nieuw ? 'nieuw' : ''}">🩸 <b>${esc(wezenNaam(h.j))}</b> viel <b>${esc(h.naam)}</b> aan<small>${new Date(h.t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })} · staat nu 6 seconden stil</small></div>`).join('');
   for (const [k, m] of Object.entries(lopers)) gezienAanval[k] = (m.aanvallen || []).map(a => a[1]);
   $('#wezenlijst').innerHTML = (K.wezens || []).map((w, j) => {
     const v = WZ[w[2]] || {};
