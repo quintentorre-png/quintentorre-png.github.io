@@ -11,7 +11,7 @@
   html, body { background: #000; overflow: hidden; touch-action: manipulation; }
   canvas { image-rendering: pixelated; image-rendering: crisp-edges; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
   #knoppen { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto;
-    gap: 10px; padding: 0 14px; pointer-events: none; }
+    gap: 10px; padding: 0 14px; pointer-events: none; max-width: 560px; margin: 0 auto; }
   .rk { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 0; font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; font-size: 13px; letter-spacing: .04em; text-transform: uppercase;
     color: #ffcf6a; text-shadow: 2px 2px 0 #000; background: #3a3128; border: 3px solid; border-color: #6e604f #1c1712 #1c1712 #6e604f; box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #2a231c;
     opacity: 0; transform: translateY(8px); transition: opacity .15s steps(3), transform .15s steps(3); }
@@ -68,8 +68,7 @@
 <div class="scherm aan" id="startScherm">
   <h1>De Kronkels</h1>
   <p>Jullie vallen. Water, donker, steen. Ergens in het midden klopt iets.</p>
-  <div class="namen" id="namen"></div>
-  <p style="font-size:14px;opacity:.6">Kies wie de fakkel draagt</p>
+  <div class="namen" id="namen"><button class="knop" id="beginKnop" style="grid-column:span 2">Daal af</button></div>
 </div>
 <div class="scherm" id="winst">
   <h1>Het Hart</h1>
@@ -160,8 +159,10 @@ const beelden = {};
 })();
 // welke textuur een muurvlak krijgt: vaste "willekeur" per vlak
 function texVan(mx, my, kant) {
+  // rustig: overal dezelfde steen, alleen hier en daar een accent (fresco, offernis, slang)
   let h = Math.imul(mx, 73856093) ^ Math.imul(my, 19349663) ^ Math.imul(kant + 1, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); h = ((h ^ (h >>> 16)) >>> 0) % 100;
-  return h < 60 ? 0 : h < 74 ? 1 : h < 84 ? 2 : h < 93 ? 3 : 4;
+  if ((mx * 3 + my * 5) % 7 !== 0 || h >= 40) return 0;
+  return h < 20 ? 2 : h < 32 ? 3 : 1;
 }
 
 // herkenningspunt: hangende lantaarn met blauw vuur (pixelig, licht zelf op)
@@ -634,11 +635,9 @@ addEventListener('keydown', e => {
 });
 
 // ---------- start ----------
-const namen = $('#namen');
-K.spelers.concat(['Samen']).forEach(n => { const b = document.createElement('button'); b.className = 'knop'; b.textContent = n; b.onclick = () => begin(n); namen.appendChild(b); });
-if (K.spelers.length % 2 === 0) namen.lastChild.style.gridColumn = 'span 2';
+$('#beginKnop').onclick = () => begin('Samen');
 async function begin(n) {
-  naam = n; localStorage.setItem('kd-naam', n); $('#wie').textContent = 'fakkel: ' + n;
+  naam = n; localStorage.setItem('kd-naam', n);
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
   $('#startScherm').classList.remove('aan');
