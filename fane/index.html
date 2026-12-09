@@ -108,11 +108,16 @@ let naam = opslag('kd-naam') || '';
 let net = null, vraag = null, mijnKeuze = null, laatsteBericht = sessionStorage.getItem('kd-bericht') || '';
 
 // kaart
-$('#kaartvak').innerHTML = tekenKaart({ dm: false });
-const zoom = maakZoombaar($('#kaartvak svg'));
-$('#zoomIn').onclick = () => zoom.zoom(1 / 1.35);
-$('#zoomUit').onclick = () => zoom.zoom(1.35);
-$('#titel').textContent = K.titel;
+let zoom = null, draai = null;
+$('#kaartvak').innerHTML = '<p style="text-align:center;margin-top:40vh;opacity:.6;font-style:italic">De kaart wordt uitgerold…</p>';
+function tekenKaartOpnieuw(d) {
+  if (d === draai) return; draai = d;
+  $('#kaartvak').innerHTML = tekenKaart({ dm: false, draai: d });
+  zoom = maakZoombaar($('#kaartvak svg'));
+}
+$('#zoomIn').onclick = () => zoom && zoom.zoom(1 / 1.35);
+$('#zoomUit').onclick = () => zoom && zoom.zoom(1.35);
+$('#titel').textContent = K.spelerTitel || K.titel;
 
 // code en naam
 function vraagCode() { $('#codeScherm').classList.add('aan'); $('#codeIn').focus(); }
@@ -164,6 +169,7 @@ function stem(k) {
 
 // status van de DM
 function toonStatus(st) {
+  if (st) tekenKaartOpnieuw(st.draai || 0);
   const kv = $('#klokvak');
   if (st && st.toonKlok) {
     kv.style.display = 'block';

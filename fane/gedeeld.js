@@ -162,7 +162,7 @@ function steen(dm) {
       const gr = g.createRadialGradient(cx - 6, cy - 10, 2, cx, cy, 30); gr.addColorStop(0, '#9fd8ff'); gr.addColorStop(.35, '#2a4a7a'); gr.addColorStop(1, '#0a0a10');
       g.save(); g.shadowColor = '#4aa3ff'; g.shadowBlur = 26; g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, 24, 32, 0, 0, 7); g.fill(); g.restore();
     }
-    if (startHal && h.id === startHal.id) {
+    if (dm && startHal && h.id === startHal.id) {
       g.save(); g.shadowColor = '#c0201a'; g.shadowBlur = 18; g.fillStyle = 'rgba(140,16,12,.85)'; g.beginPath(); g.ellipse(cx, cy, 34, 22, 0, 0, 7); g.fill(); g.restore();
       g.fillStyle = 'rgba(255,120,100,.35)'; g.beginPath(); g.ellipse(cx - 9, cy - 6, 10, 4, -.3, 0, 7); g.fill();
     }
@@ -172,22 +172,26 @@ function steen(dm) {
 
 const M = 60, TOP = 130;   // marge rond het doolhof
 function tekenKaart(opt = {}) {
-  const dm = !!opt.dm, st = opt.st, BW = W * C, BH = H * C, VW = BW + 2 * M, VH = BH + TOP + M;
+  const dm = !!opt.dm, st = opt.st, BW = W * C, BH = H * C;
+  const draai = dm ? 0 : ((opt.draai || 0) % 360 + 360) % 360, staand = draai % 180 === 0;
+  const KW = staand ? BW : BH, KH = staand ? BH : BW, VW = KW + 2 * M, VH = KH + TOP + M;
+  const rot = { 0: '', 90: `translate(${BH},0) rotate(90)`, 180: `translate(${BW},${BH}) rotate(180)`, 270: `translate(0,${BW}) rotate(270)` }[draai];
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}" class="kaart" preserveAspectRatio="xMidYMid meet">
   <defs><filter id="gloed" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
   <linearGradient id="lijst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4a4f"/><stop offset=".5" stop-color="#2b2b2f"/><stop offset="1" stop-color="#3e3e43"/></linearGradient></defs>
   <rect width="${VW}" height="${VH}" fill="url(#lijst)"/>
   <rect x="14" y="14" width="${VW - 28}" height="${VH - 28}" fill="none" stroke="#b9b4a6" stroke-width="2" opacity=".6"/>
   <rect x="22" y="22" width="${VW - 44}" height="${VH - 44}" fill="none" stroke="#b9b4a6" stroke-width="1" opacity=".35"/>
-  <text x="${VW / 2}" y="78" text-anchor="middle" class="titel">${esc(K.titel)}</text>
-  <text x="${VW / 2}" y="108" text-anchor="middle" class="sub">${esc(K.ondertitel)} · 1 vak = 5 voet</text>
-  <g transform="translate(${M},${TOP})">
+  <text x="${VW / 2}" y="78" text-anchor="middle" class="titel">${esc(dm ? K.titel : (K.spelerTitel || K.titel))}</text>
+  <text x="${VW / 2}" y="108" text-anchor="middle" class="sub">${dm ? esc(K.ondertitel) + ' · ' : ''}1 vak = 5 voet</text>
+  <g transform="translate(${M},${TOP})"><g transform="${rot}">
   <image href="${steen(dm)}" width="${BW}" height="${BH}"/>`;
+  if (!dm) return s + '</g></g></svg>';
   if (!startHal) s += `<g transform="translate(${(startCel[0] + .5) * C},${(startCel[1] + .5) * C})"><circle r="11" fill="none" stroke="#5ff0e6" stroke-width="3"/><text y="${C - 2}" text-anchor="middle" class="klein lab">ingang</text></g>`;
   for (const h of Object.values(hallen)) {
     if (!dm && h.verborgen) continue;
     const ys = h.cellen.map(c => c[1]);
-    s += `<text x="${(h.cx + .5) * C}" y="${(Math.max(...ys) + 1) * C - 10}" text-anchor="middle" class="halnaam">${esc(dm ? h.naam : (h.spelerNaam || h.naam))}</text>`;
+    s += `<text x="${(h.cx + .5) * C}" y="${(Math.max(...ys) + 1) * C - 10}" text-anchor="middle" class="halnaam">${esc((h.nr ? h.nr + ' · ' : '') + h.naam)}</text>`;
     if (dm && h.verborgen) s += `<text x="${(h.cx + .5) * C}" y="${Math.min(...ys) * C + 26}" text-anchor="middle" class="klein rood">niet op hun kaart</text>`;
   }
   if (dm && st) {
@@ -202,7 +206,7 @@ function tekenKaart(opt = {}) {
     s += `<circle cx="${px}" cy="${py}" r="34" fill="#ffb12e" opacity=".75" filter="url(#gloed)" class="puls"/>
       <g transform="translate(${px},${py}) rotate(${st.kijk * 90})"><path d="M0,-32 L12,-9 L-12,-9Z" fill="#b5212a" stroke="#111" stroke-width="3"/><circle r="13" fill="#b5212a" stroke="#fff3d6" stroke-width="4"/></g>`;
   }
-  s += `</g><g transform="translate(${VW - 100},${TOP + BH - 80})" opacity=".85"><circle r="44" fill="rgba(20,20,22,.55)" stroke="#b9b4a6" stroke-width="1.5"/>
+  s += `</g></g><g transform="translate(${VW - 100},${TOP + KH - 80})" opacity=".85"><circle r="44" fill="rgba(20,20,22,.55)" stroke="#b9b4a6" stroke-width="1.5"/>
     <path d="M0,-52 L8,0 L0,52 L-8,0Z" fill="#d8d3c4"/><path d="M-52,0 L0,-8 L52,0 L0,8Z" fill="#8f8a7c"/><text y="-58" text-anchor="middle" class="klein lab">N</text></g>`;
   return s + '</svg>';
 }
@@ -303,5 +307,5 @@ function maakNet(code, opts = {}) {
 }
 
 const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 20) || 'speler';
-window.KD = { K, W, H, C, hallen, startCel, esc, keuzes, stap, nieuweStaat, plekNaam, routeTekst, tekenKaart, tekenZicht, pijl, maakZoombaar, maakNet, slug, key, open, halVan };
+window.KD = { K, W, H, C, M, TOP, hallen, startCel, esc, keuzes, stap, nieuweStaat, plekNaam, routeTekst, tekenKaart, tekenZicht, pijl, maakZoombaar, maakNet, slug, key, open, halVan };
 })();

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Spelerskaart</title>
+<link rel="stylesheet" href="stijl.css">
+<style>
+  @page { size: A4 portrait; margin: 8mm; }
+  html, body { background: #fff; height: auto; }
+  #vak { width: 194mm; height: 281mm; margin: 0 auto; }
+  #vak svg { width: 100%; height: 100%; }
+  .knoppen { position: fixed; top: 10px; right: 10px; display: flex; gap: 6px; }
+  @media print { .knoppen { display: none; } }
+</style>
+</head>
+<body>
+<div class="knoppen"><button class="knop" onclick="print()">🖨 Printen</button></div>
+<div id="vak"></div>
+<script src="kaart.js"></script>
+<script src="gedeeld.js"></script>
+<script>
+const d = +(new URLSearchParams(location.search).get('draai') || 0);
+if (d % 180) { const st = document.createElement('style'); st.textContent = '@page { size: A4 landscape; } #vak { width: 281mm; height: 194mm; }'; document.head.appendChild(st); }
+document.getElementById('vak').innerHTML = KD.tekenKaart({ dm: false, draai: d });
+</script>
+</body>
+</html>

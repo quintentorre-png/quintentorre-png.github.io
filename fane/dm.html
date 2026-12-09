@@ -17,6 +17,15 @@
   #kamernaam { font-family: 'Cinzel', serif; font-weight: 900; font-size: 22px; color: var(--goud); margin: 0; }
   #kamersub { font-size: 14px; opacity: .7; margin: 2px 0 8px; }
   .voorlees { font-style: italic; background: #d9d4c5; color: #1d1c1a; border-radius: 10px; padding: 10px 12px; font-size: 16px; line-height: 1.35; }
+  .halkaart { margin-top: 10px; font-size: 14.5px; line-height: 1.4; }
+  .halkaart .zintuig { display: grid; grid-template-columns: 22px 1fr; gap: 3px 6px; margin-bottom: 8px; }
+  .halkaart h3 { font-family: 'Cinzel'; font-size: 12px; letter-spacing: 1px; color: #8fd9d2; margin: 10px 0 3px; text-transform: uppercase; }
+  .halkaart ul { margin: 0; padding-left: 18px; }
+  .halkaart .geheim { border-left: 3px solid var(--bloed); padding: 4px 10px; margin-top: 8px; background: rgba(181,33,42,.08); }
+  #allehallen details { border-top: 1px dashed #2f2f34; padding: 6px 0; }
+  #allehallen summary { cursor: pointer; font-family: 'Cinzel'; font-weight: 700; font-size: 14px; }
+  #allehallen summary small { font-family: inherit; opacity: .6; font-weight: 400; }
+  select { font: inherit; background: #18181b; color: #e6e1d3; border: 1px solid #55555c; border-radius: 8px; padding: 4px 6px; }
   .dmnotitie { margin-top: 8px; border-left: 3px solid var(--bloed); padding: 4px 10px; font-size: 15px; line-height: 1.35; color: #f0dcc0; }
   .slangregel { margin-top: 8px; font-size: 15px; color: #a9d08e; }
   .uitgang { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px dashed #3b2814; }
@@ -75,8 +84,8 @@
     <p id="kamersub"></p>
     <div class="voorlees" id="voorlees"></div>
     <div class="rij" style="margin-top:6px"><button class="knop klein" id="voorleesStuur">📣 Tekst naar telefoons</button></div>
-    <div class="dmnotitie" id="dmnotitie"></div>
     <div class="slangregel" id="slangregel"></div>
+    <div id="halkaart"></div>
   </section>
 
   <section>
@@ -98,6 +107,18 @@
     </details>
     <div class="resultaat" id="resultaat"></div>
     <div class="rij" id="stemknoppen" style="margin-top:6px"></div>
+  </section>
+
+  <section>
+    <h2>Spelerskaart</h2>
+    <div class="rij"><label class="schakel" style="margin:0">Gedraaid <select id="draai"><option value="0">niet</option><option value="90">¼ slag rechtsom</option><option value="180">ondersteboven</option><option value="270">¼ slag linksom</option></select></label>
+      <a class="knop klein" id="printLink" target="_blank">🖨 Print spelerskaart</a></div>
+    <div class="hint">Spelers krijgen de kaart zonder noordpijl, zonder namen en zonder de verborgen hallen. Ze weten dus niet hoe hij ligt.</div>
+  </section>
+
+  <section>
+    <h2>Alle hallen</h2>
+    <div id="allehallen"></div>
   </section>
 
   <section class="klokgroot">
@@ -150,8 +171,9 @@ $('#toonQr').onclick = () => {
 
 // ---------- toestand ----------
 const SLEUTEL = 'kd-dm-doolhof-' + code;
-const nieuw = () => Object.assign(nieuweStaat(), { spoor: [], klok: K.klokMax, toonKlok: false, toonSpoor: true, routeAuto: true, terug: [] });
+const nieuw = () => Object.assign(nieuweStaat(), { spoor: [], klok: K.klokMax, toonKlok: false, toonSpoor: true, routeAuto: false, draai: [90, 180, 270][Math.random() * 3 | 0], terug: [] });
 let st = JSON.parse(localStorage.getItem(SLEUTEL) || 'null') || nieuw();
+if (st.draai == null) st.draai = 180;
 let vraag = null, stemmen = {}, aanwezig = {}, spelerkaart = false, slangpad = false;
 const bewaar = () => localStorage.setItem(SLEUTEL, JSON.stringify(st));
 const momentopname = () => { const { terug, ...rest } = st; return JSON.parse(JSON.stringify(rest)); };
@@ -160,7 +182,7 @@ const momentopname = () => { const { terug, ...rest } = st; return JSON.parse(JS
 let zoom = null, vbBewaard = null;
 function tekenOpnieuw() {
   const vak = $('#kaartvak'), oud = vak.querySelector('svg.kaart'); if (oud && zoom) vbBewaard = zoom.vb.slice(); if (oud) oud.remove();
-  vak.insertAdjacentHTML('beforeend', tekenKaart({ dm: !spelerkaart, st: spelerkaart ? null : st, slangpad }));
+  vak.insertAdjacentHTML('beforeend', tekenKaart({ dm: !spelerkaart, st: spelerkaart ? null : st, slangpad, draai: st.draai }));
   const svg = vak.querySelector('svg.kaart'); zoom = maakZoombaar(svg); if (vbBewaard) zoom.vb = vbBewaard;
   let neer; svg.addEventListener('pointerdown', e => (neer = [e.clientX, e.clientY]));
   svg.addEventListener('click', e => {
@@ -197,12 +219,12 @@ const hash = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0))
 function verder() { bewaar(); tekenOpnieuw(); paneel(); stuurStatus(); }
 function paneel() {
   const lijst = keuzes(st), h = st.hal ? hallen[st.hal] : null;
-  $('#kamernaam').textContent = plekNaam(st, true);
-  $('#kamersub').textContent = h ? (h.verborgen ? 'Staat niet op hun kaart' : 'Op hun kaart: “' + (h.spelerNaam || h.naam) + '”') : 'vak ' + st.x + ', ' + st.y + ' · ' + ['noord', 'oost', 'zuid', 'west'][st.kijk] + 'waarts gelopen';
+  $('#kamernaam').textContent = (h && h.nr ? h.nr + ' · ' : '') + plekNaam(st, true);
+  $('#kamersub').textContent = h ? halMaat(h) + (h.verborgen ? ' · staat niet op hun kaart' : '') : 'vak ' + st.x + ', ' + st.y + ' · ' + ['noord', 'oost', 'zuid', 'west'][st.kijk] + 'waarts gelopen';
   const dood = !h && lijst.length <= 1;
   const tekst = h ? h.voorlezen : dood ? K.doodTekst : K.splitsingTekst[hash(st.x + ',' + st.y) % K.splitsingTekst.length];
   $('#voorlees').textContent = tekst || '';
-  $('#dmnotitie').textContent = h ? (h.dm || '') : ''; $('#dmnotitie').style.display = h && h.dm ? '' : 'none';
+  $('#halkaart').innerHTML = h ? halKaart(h) : '';
   const sl = lijst.find(u => u.slang);
   $('#slangregel').innerHTML = sl && lijst.length > 1 ? `🐍 De slangenkop kijkt: <b>${esc(sl.label)}</b> (de kortste weg naar ${esc(hallen[K.uitgang].naam)})` : '';
   const vak = $('#uitgangen'); vak.innerHTML = '';
@@ -215,12 +237,35 @@ function paneel() {
   });
   let kh = ''; for (let i = 0; i < K.klokMax; i++) kh += `<i class="${i < st.klok ? '' : 'weg'}"></i>`;
   $('#klok').innerHTML = kh + '<span class="kop"></span><b>' + st.klok + ' / ' + K.klokMax + '</b>';
+  $('#draai').value = String(st.draai); $('#printLink').href = 'print.html?draai=' + st.draai;
   $('#toonKlok').checked = st.toonKlok; $('#toonSpoor').checked = st.toonSpoor; $('#routeAuto').checked = st.routeAuto;
   $('#geschiedenis').innerHTML = st.spoor.length ? st.spoor.map((s, i) => (i + 1) + '. ' + esc(s.label)).join(' · ') : 'Nog niet gelopen.';
   $('#ongedaan').disabled = !st.terug.length;
   $('#vraagRichting').disabled = !lijst.length;
   stemPaneel();
 }
+function halMaat(h) { const xs = h.cellen.map(c => c[0]), ys = h.cellen.map(c => c[1]); return ((Math.max(...xs) - Math.min(...xs) + 1) * 5) + ' × ' + ((Math.max(...ys) - Math.min(...ys) + 1) * 5) + ' voet, ' + h.deuren.length + ' uitgangen'; }
+function halKaart(h, metVoorlezen) {
+  const lijst = a => a && a.length ? '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+  let t = '<div class="halkaart">';
+  if (metVoorlezen && h.voorlezen) t += `<div class="voorlees" style="font-size:14.5px;margin-bottom:8px">${esc(h.voorlezen)}</div>`;
+  t += '<div class="zintuig">' + [['👁', h.zien], ['👂', h.horen], ['👃', h.ruiken]].filter(z => z[1]).map(z => `<span>${z[0]}</span><span>${esc(z[1])}</span>`).join('') + '</div>';
+  if (h.inhoud) t += '<h3>Wat er is</h3>' + lijst(h.inhoud);
+  if (h.wezens) t += '<h3>Wie er is</h3><div>' + esc(h.wezens) + '</div>';
+  if (h.checks) t += '<h3>Checks</h3>' + lijst(h.checks);
+  if (h.buit) t += '<h3>Buit</h3><div>' + esc(h.buit) + '</div>';
+  if (h.dm) t += '<div class="geheim">' + esc(h.dm) + '</div>';
+  return t + '</div>';
+}
+function alleHallen() {
+  const vak = $('#allehallen'); vak.innerHTML = '';
+  Object.values(hallen).sort((a, b) => String(a.nr || a.id).localeCompare(String(b.nr || b.id), 'nl', { numeric: true })).forEach(h => {
+    const d = document.createElement('details');
+    d.innerHTML = `<summary>${esc((h.nr ? h.nr + ' · ' : '') + h.naam)} <small>${esc(halMaat(h))}${h.verborgen ? ' · geheim' : ''}</small></summary>` + halKaart(h, true);
+    vak.appendChild(d);
+  });
+}
+$('#draai').onchange = e => { st.draai = +e.target.value; verder(); };
 $('#klokMin').onclick = () => { st.klok = Math.max(0, st.klok - 1); verder(); };
 $('#klokPlus').onclick = () => { st.klok = Math.min(K.klokMax, st.klok + 1); verder(); };
 $('#klokReset').onclick = () => { st.klok = K.klokMax; verder(); };
@@ -231,7 +276,7 @@ $('#routeAuto').onchange = e => { st.routeAuto = e.target.checked; bewaar(); };
 // ---------- verbinding ----------
 const net = maakNet(code, { status: ok => $('#dot').classList.toggle('ok', ok), verbonden: () => stuurStatus() });
 function stuur(t, m) { net.stuur(t, m); }
-function stuurStatus() { stuur('status', { klok: st.klok, klokMax: K.klokMax, toonKlok: st.toonKlok, spoor: st.toonSpoor ? st.spoor : null }); }
+function stuurStatus() { stuur('status', { klok: st.klok, klokMax: K.klokMax, toonKlok: st.toonKlok, spoor: st.toonSpoor ? st.spoor : null, draai: st.draai }); }
 net.on('hier/+', (m, r) => { if (m) aanwezig[r[1]] = m; else delete aanwezig[r[1]]; spelersPaneel(); });
 net.on('stem/+', (m, r) => { if (m && vraag && m.vraag === vraag.id) stemmen[r[1]] = m; else delete stemmen[r[1]]; stemPaneel(); spelersPaneel(); });
 net.on('vraag', m => { if (!vraag && m && m.open) { vraag = m; stemPaneel(); } });
@@ -289,7 +334,7 @@ $('#berichtStuur').onclick = () => { zend($('#bericht').value.trim()); $('#beric
 $('#voorleesStuur').onclick = () => zend($('#voorlees').textContent);
 let mt; function melding(t) { const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(mt); mt = setTimeout(() => el.classList.remove('aan'), 1800); }
 
-tekenOpnieuw(); paneel(); spelersPaneel();
+tekenOpnieuw(); paneel(); spelersPaneel(); alleHallen();
 })();
 </script>
 </body>
