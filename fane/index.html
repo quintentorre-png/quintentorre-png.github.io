@@ -3,60 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0f0b08">
+<meta name="theme-color" content="#0e0e10">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>De Ader van de Nachtslang</title>
+<title>De Kronkels van Ubtao</title>
 <link rel="stylesheet" href="stijl.css">
 <style>
   body { overflow: hidden; }
   #kaartvak { position: fixed; inset: 0; padding: calc(env(safe-area-inset-top) + 46px) 0 calc(env(safe-area-inset-bottom) + 54px); }
   #boven { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
-    background: linear-gradient(#0f0b08 60%, rgba(15, 11, 8, 0)); font-family: 'Cinzel', serif; font-size: 14px; }
+    background: linear-gradient(#0e0e10 60%, rgba(14, 14, 16, 0)); font-family: 'Cinzel', serif; font-size: 14px; }
   #boven .naam { margin-left: auto; opacity: .85; }
   #boven .naam button { background: none; border: 0; text-decoration: underline dotted; padding: 0; }
-  #klokvak { position: fixed; top: calc(env(safe-area-inset-top) + 42px); left: 50%; transform: translateX(-50%); z-index: 9; background: rgba(15, 11, 8, .85);
-    border: 1px solid #3b2814; border-radius: 20px; padding: 6px 12px; display: none; }
+  #klokvak { position: fixed; top: calc(env(safe-area-inset-top) + 42px); left: 50%; transform: translateX(-50%); z-index: 9; background: rgba(14, 14, 16, .85);
+    border: 1px solid #33333a; border-radius: 20px; padding: 6px 12px; display: none; }
   #onder { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 8px 10px calc(env(safe-area-inset-bottom) + 8px); display: flex; gap: 8px; align-items: center;
-    background: linear-gradient(rgba(15, 11, 8, 0), #0f0b08 40%); }
+    background: linear-gradient(rgba(14, 14, 16, 0), #0e0e10 40%); }
   #spoor { flex: 1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; font-family: 'Cinzel'; font-size: 12px; align-items: center; min-height: 36px; }
   #spoor::-webkit-scrollbar { display: none; }
-  #spoor .stap { flex: none; display: flex; align-items: center; gap: 2px; background: #24170d; border: 1px solid #4a321b; border-radius: 16px; padding: 3px 9px 3px 4px; }
+  #spoor .stap { flex: none; display: flex; align-items: center; gap: 2px; background: #222226; border: 1px solid #3a3a40; border-radius: 16px; padding: 3px 9px 3px 4px; }
   #spoor .leeg { opacity: .45; font-style: italic; font-family: 'IM Fell English'; font-size: 14px; }
   .zoom { width: 40px; height: 40px; border-radius: 50%; padding: 0; font-size: 22px; line-height: 1; }
 
   /* stemvel */
   #vel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; transform: translateY(105%); transition: transform .45s cubic-bezier(.2, .9, .25, 1);
-    background: linear-gradient(#2a1c10, #150e08); border-top: 2px solid #8a6331; border-radius: 22px 22px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
+    background: linear-gradient(#1f1f23, #111113); border-top: 2px solid #5ff0e6; border-radius: 22px 22px 0 0; padding: 18px 16px calc(env(safe-area-inset-bottom) + 18px);
     box-shadow: 0 -20px 60px rgba(0, 0, 0, .8); max-height: 78vh; overflow: auto; }
   #vel.open { transform: none; }
-  #vel h2 { font-family: 'Cinzel', serif; font-weight: 900; margin: 0 0 4px; font-size: 22px; text-align: center; color: var(--goud); }
+  #zicht { margin: -4px 0 12px; }
+  #vel h2 { font-family: 'Cinzel', serif; font-weight: 900; margin: 0 0 4px; font-size: 22px; text-align: center; color: #e9fffd; text-shadow: 0 0 18px rgba(95,240,230,.5); }
   #vel .sub { text-align: center; font-style: italic; opacity: .85; margin: 0 0 14px; font-size: 17px; }
   #opties { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   #opties.een { grid-template-columns: 1fr; }
-  .optie { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border-radius: 16px; border: 2px solid #5a3f22;
-    background: radial-gradient(circle at 50% 30%, #3a2717, #1e140b); font-family: 'Cinzel', serif; font-weight: 700; font-size: 17px; color: var(--perk); transition: all .2s; }
+  .optie { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; border-radius: 16px; border: 2px solid #44444a;
+    background: radial-gradient(circle at 50% 30%, #303036, #17171a); font-family: 'Cinzel', serif; font-weight: 700; font-size: 17px; color: var(--perk); transition: all .2s; }
   .optie svg { color: var(--perk); }
-  .optie.gekozen { border-color: var(--goud); background: radial-gradient(circle at 50% 30%, #6b4a17, #2c1d0a); box-shadow: 0 0 24px rgba(242, 182, 50, .35); color: #fff3d6; }
-  .optie.gekozen svg { color: var(--goud); }
+  .optie.gekozen { border-color: #5ff0e6; background: radial-gradient(circle at 50% 30%, #1f4c49, #10201f); box-shadow: 0 0 24px rgba(95, 240, 230, .35); color: #f2fffe; }
+  .optie.gekozen svg { color: #5ff0e6; }
   #velstatus { text-align: center; margin-top: 12px; font-size: 15px; opacity: .8; min-height: 20px; }
   #geheim { text-align: center; font-size: 13px; opacity: .6; margin-top: 4px; }
 
   /* intro / naam */
   .scherm { position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
-    background: radial-gradient(ellipse at 50% 35%, #2a1c10, #0b0805 75%); }
+    background: radial-gradient(ellipse at 50% 35%, #232327, #0b0b0d 75%); }
   .scherm.aan { display: flex; }
   .scherm h1 { font-family: 'Cinzel', serif; font-weight: 900; font-size: 30px; margin: 0; color: var(--goud); text-shadow: 0 0 30px rgba(242, 182, 50, .3); }
   .scherm p { margin: 0; font-size: 18px; opacity: .85; max-width: 420px; }
   .namen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(360px, 90vw); }
   .namen .knop { padding: 16px; font-size: 18px; }
-  .scherm input { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 1px solid #6b4b26; background: #1d140d; color: var(--perk); width: min(360px, 90vw); text-align: center; }
+  .scherm input { font: inherit; font-size: 18px; padding: 12px 14px; border-radius: 12px; border: 1px solid #55555c; background: #18181b; color: var(--perk); width: min(360px, 90vw); text-align: center; }
   .slangicoon { width: 120px; height: 120px; }
 </style>
 </head>
 <body>
 <div id="kaartvak"></div>
 
-<div id="boven"><span class="dot" id="dot"></span><span id="titel">De Ader van de Nachtslang</span><span class="naam"><button id="wieBtn"></button></span></div>
+<div id="boven"><span class="dot" id="dot"></span><span id="titel"></span><span class="naam"><button id="wieBtn"></button></span></div>
 <div id="klokvak"><div class="klok" id="klok"></div></div>
 <div id="onder">
   <div id="spoor"></div>
@@ -65,6 +66,7 @@
 </div>
 
 <div id="vel" role="dialog" aria-live="polite">
+  <div id="zicht"></div>
   <h2 id="vraagtekst">Welke kant op?</h2>
   <p class="sub" id="vraagsub"></p>
   <div id="opties"></div>
@@ -76,7 +78,7 @@
 
 <div class="scherm" id="codeScherm">
   <svg class="slangicoon" viewBox="-60 -60 120 120"><circle r="56" fill="none" stroke="#6b4b26" stroke-width="2"/><path d="M-30,30 C-50,0 -10,-10 0,-20 S40,-40 20,-45" fill="none" stroke="#4f7a3a" stroke-width="12" stroke-linecap="round"/><circle cx="20" cy="-45" r="9" fill="#4f7a3a"/></svg>
-  <h1>De Ader van de Nachtslang</h1>
+  <h1>De Kronkels van Ubtao</h1>
   <p>Typ de code die de DM je geeft.</p>
   <input id="codeIn" autocomplete="off" autocapitalize="off" placeholder="code">
   <button class="knop goud" id="codeOk">Verder</button>
@@ -95,7 +97,7 @@
 <script src="gedeeld.js"></script>
 <script>
 (() => {
-const { K, esc, pijl, tekenKaart, maakZoombaar, maakNet, slug } = KD;
+const { K, esc, pijl, tekenKaart, tekenZicht, maakZoombaar, maakNet, slug } = KD;
 const $ = s => document.querySelector(s);
 const P = new URLSearchParams(location.search);
 const opslag = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
@@ -138,6 +140,7 @@ function toonVraag() {
   const open = vraag && vraag.open;
   $('#vel').classList.toggle('open', !!open);
   if (!open) return;
+  $('#zicht').innerHTML = vraag.zicht ? tekenZicht(vraag.opties, vraag.hal) : '';
   $('#vraagtekst').textContent = vraag.tekst || 'Welke kant op?';
   $('#vraagsub').textContent = vraag.sub || '';
   $('#vraagsub').style.display = vraag.sub ? '' : 'none';
