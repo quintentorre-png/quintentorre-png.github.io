@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>De Kronkels</title>
+<link rel="stylesheet" href="stijl.css">
+<style>
+  html, body { background: #000; overflow: hidden; touch-action: manipulation; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+  #knoppen { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto;
+    gap: 10px; padding: 0 14px; pointer-events: none; }
+  .rk { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; border-radius: 16px; font-family: 'Cinzel', serif; font-weight: 700; font-size: 14px;
+    color: #e9fffd; background: rgba(10, 14, 16, .62); border: 1.5px solid rgba(95, 240, 230, .55); box-shadow: 0 0 18px rgba(95, 240, 230, .18), inset 0 0 12px rgba(95, 240, 230, .08);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+  .rk.aan { opacity: 1; transform: none; }
+  .rk.uit { visibility: hidden; }
+  .rk svg { color: #5ff0e6; filter: drop-shadow(0 0 6px rgba(95, 240, 230, .7)); }
+  #k-links { grid-column: 1; grid-row: 1; } #k-rechtdoor { grid-column: 2; grid-row: 1; } #k-rechts { grid-column: 3; grid-row: 1; } #k-terug { grid-column: 2; grid-row: 2; padding: 8px 6px; font-size: 12px; }
+  #tekst { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 16%); transform: translate(-50%, -10px); width: min(88vw, 460px); text-align: center; font-style: italic; font-size: 19px; line-height: 1.35;
+    color: #efe6d2; text-shadow: 0 2px 8px #000, 0 0 2px #000; opacity: 0; transition: opacity .8s, transform .8s; pointer-events: none; }
+  #tekst.aan { opacity: 1; transform: translate(-50%, 0); }
+  #boven { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; font-family: 'Cinzel'; font-size: 12px; color: rgba(233, 255, 253, .6); }
+  #boven .r { margin-left: auto; }
+  .scherm { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
+    background: radial-gradient(ellipse at 50% 60%, #241a10, #000 70%); }
+  .scherm.aan { display: flex; }
+  .scherm h1 { font-family: 'Cinzel', serif; font-weight: 900; font-size: 30px; margin: 0; color: #f6e7c4; text-shadow: 0 0 30px rgba(255, 160, 60, .4); }
+  .scherm p { margin: 0; font-size: 18px; opacity: .85; max-width: 420px; color: #e6dcc6; }
+  .namen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(340px, 88vw); }
+  .namen .knop { padding: 14px; font-size: 17px; }
+  #winst { background: radial-gradient(ellipse at 50% 50%, rgba(40, 90, 160, .55), rgba(0, 0, 0, .92) 70%); }
+  #winst h1 { color: #cfe8ff; text-shadow: 0 0 30px rgba(80, 160, 255, .8); }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="boven"><span class="dot" id="dot"></span><span id="wie"></span><span class="r" id="stappen"></span></div>
+<div id="tekst"></div>
+<div id="knoppen">
+  <button class="rk uit" id="k-links"></button>
+  <button class="rk uit" id="k-rechtdoor"></button>
+  <button class="rk uit" id="k-rechts"></button>
+  <button class="rk uit" id="k-terug"></button>
+</div>
+
+<div class="scherm aan" id="startScherm">
+  <h1>De Kronkels</h1>
+  <p>Jullie vallen. Water, donker, steen. Ergens in het midden klopt iets.</p>
+  <div class="namen" id="namen"></div>
+  <p style="font-size:14px;opacity:.6">Kies wie de fakkel draagt</p>
+</div>
+<div class="scherm" id="winst">
+  <h1>Het Hart</h1>
+  <p id="winsttekst"></p>
+</div>
+
+<script src="mqtt.min.js"></script>
+<script src="kaart.js"></script>
+<script src="gedeeld.js"></script>
+<script>
+(() => {
+const { K, G, W: MW, H: MH, DX, DY, RICHTING, hallen, open, halVan, maakNet, slug, esc, rng } = KD;
+const $ = s => document.querySelector(s);
+const P = new URLSearchParams(location.search);
+const code = (P.get('k') || 'ubtao').toLowerCase().replace(/[^a-z0-9]/g, '');
+const drop = K.drop || { x: 1, y: 1, kijk: 'noord' };
+const HOEK = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
+
+// ---------- toestand ----------
+const SLEUTEL = 'kd-loper-' + code;
+const id = localStorage.getItem('kd-loper-id') || Math.random().toString(36).slice(2, 8); localStorage.setItem('kd-loper-id', id);
+let st = JSON.parse(localStorage.getItem(SLEUTEL) || 'null');
+const nieuw = () => ({ x: drop.x, y: drop.y, dir: RICHTING[drop.kijk] ?? 0, pad: [[drop.x, drop.y]], gezien: [], stappen: 0, reset: st && st.reset });
+if (!st) st = nieuw();
+let naam = localStorage.getItem('kd-naam') || '';
+const bewaar = () => localStorage.setItem(SLEUTEL, JSON.stringify(st));
+let px = st.x + .5, py = st.y + .5, ang = HOEK[st.dir], bob = 0, bezig = false;
+
+// ---------- verbinding (positie naar de DM) ----------
+let net = null;
+function meld() { if (net) net.stuur('loper/' + id, { naam: naam || 'Fakkel', x: st.x, y: st.y, dir: st.dir, pad: st.pad.slice(-300), stappen: st.stappen, t: Date.now() }); }
+function verbind() {
+  net = maakNet(code, { status: ok => $('#dot').classList.toggle('ok', ok), verbonden: meld, wil: null });
+  net.on('reset', m => { if (m && m.id && m.id !== st.reset) { st = nieuw(); st.reset = m.id; px = st.x + .5; py = st.y + .5; ang = HOEK[st.dir]; bewaar(); meld(); $('#winst').classList.remove('aan'); toonKnoppen(); vertel('De grond kantelt. Jullie vallen opnieuw…'); } });
+  setInterval(meld, 30000);
+}
+
+// ---------- textuur ----------
+const TEX = 128;
+const tex = document.createElement('canvas'); tex.width = tex.height = TEX;
+(() => {
+  const g = tex.getContext('2d'), R = rng(3);
+  g.fillStyle = '#2a2724'; g.fillRect(0, 0, TEX, TEX);
+  const rij = 22;
+  for (let y = 0, r = 0; y < TEX; y += rij, r++) {
+    const off = r % 2 ? 0 : 22;
+    for (let x = -off; x < TEX; x += 44) {
+      const v = 70 + R() * 30;
+      g.fillStyle = `rgb(${v + 6},${v + 2},${v - 6})`; g.fillRect(x + 2, y + 2, 40, rij - 4);
+      for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${R() < .5 ? '0,0,0' : '255,240,220'},${R() * .12})`; g.fillRect(x + 2 + R() * 38, y + 2 + R() * (rij - 6), 1 + R() * 4, 1 + R() * 3); }
+      g.fillStyle = 'rgba(255,240,220,.08)'; g.fillRect(x + 2, y + 2, 40, 2);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 2, y + rij - 4, 40, 2);
+    }
+  }
+  // gebeitelde slang hier en daar
+  g.strokeStyle = 'rgba(20,18,16,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(20, 96); g.bezierCurveTo(40, 70, 60, 120, 84, 90); g.bezierCurveTo(96, 76, 104, 84, 108, 78); g.stroke();
+})();
+
+// ---------- tekenen (raycaster) ----------
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let Wc = 0, Hc = 0;
+function maat() { const dpr = Math.min(2, devicePixelRatio || 1); const sch = Math.min(1, 520 / innerWidth); Wc = cv.width = Math.round(innerWidth * dpr * sch); Hc = cv.height = Math.round(innerHeight * dpr * sch); }
+addEventListener('resize', maat); maat();
+const muur = (x, y) => !open(x, y);
+const zbuf = [];
+function teken(t) {
+  const flik = 1 + Math.sin(t / 90) * .04 + Math.sin(t / 37) * .03 + (Math.random() - .5) * .03;
+  const hor = Hc * .5 + Math.sin(bob) * Hc * .012;
+  const dX = Math.cos(ang), dY = Math.sin(ang), fov = .62 * Math.max(1, Wc / Hc * 1.25);
+  const plX = -dY * fov, plY = dX * fov;
+  // plafond en vloer
+  let g = ctx.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, '#000'); g.addColorStop(1, '#15110d'); ctx.fillStyle = g; ctx.fillRect(0, 0, Wc, hor);
+  g = ctx.createLinearGradient(0, hor, 0, Hc); g.addColorStop(0, '#060504'); g.addColorStop(.6, '#1d1813'); g.addColorStop(1, `rgb(${Math.round(88 * flik)},${Math.round(68 * flik)},${Math.round(48 * flik)})`); ctx.fillStyle = g; ctx.fillRect(0, hor, Wc, Hc - hor);
+  // muren
+  const kol = 2;
+  for (let x = 0; x < Wc; x += kol) {
+    const cam = 2 * x / Wc - 1, rx = dX + plX * cam, ry = dY + plY * cam;
+    let mx = Math.floor(px), my = Math.floor(py);
+    const ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry);
+    let sx, sy, sdx, sdy, kant = 0;
+    if (rx < 0) { sx = -1; sdx = (px - mx) * ddx; } else { sx = 1; sdx = (mx + 1 - px) * ddx; }
+    if (ry < 0) { sy = -1; sdy = (py - my) * ddy; } else { sy = 1; sdy = (my + 1 - py) * ddy; }
+    for (let n = 0; n < 64; n++) { if (sdx < sdy) { sdx += ddx; mx += sx; kant = 0; } else { sdy += ddy; my += sy; kant = 1; } if (muur(mx, my)) break; }
+    const dist = Math.max(.05, kant === 0 ? sdx - ddx : sdy - ddy);
+    zbuf[x] = dist;
+    const h = Math.min(Hc, Wc * 1.15) / dist, top = hor - h / 2;
+    let wx = kant === 0 ? py + dist * ry : px + dist * rx; wx -= Math.floor(wx);
+    ctx.drawImage(tex, Math.min(TEX - 1, wx * TEX | 0), 0, 1, TEX, x, top, kol, h);
+    const licht = Math.min(1, 1.15 * flik / (1 + dist * dist * .75)) * (kant ? .75 : 1);
+    ctx.fillStyle = `rgba(4,2,1,${(1 - licht).toFixed(3)})`; ctx.fillRect(x, top, kol, h);
+    ctx.fillStyle = `rgba(255,150,70,${(licht * .16).toFixed(3)})`; ctx.fillRect(x, top, kol, h);
+    ctx.fillStyle = `rgba(95,240,230,${(licht * .5).toFixed(3)})`; ctx.fillRect(x, top + h - 2, kol, 2);   // blauwe gloed onderaan de muur
+  }
+  // het ei (als je het kunt zien)
+  const E = hallen[K.uitgang];
+  if (E) {
+    const ex = E.cx + .5 - px, ey = E.cy + .5 - py, inv = 1 / (plX * dY - dX * plY);
+    const tx = inv * (dY * ex - dX * ey), tz = inv * (-plY * ex + plX * ey);
+    if (tz > .2) {
+      const sxp = Wc / 2 * (1 + tx / tz), sh = Math.min(Hc, Wc * 1.15) / tz * .9, sw = sh * .62;
+      const zicht = zbuf[Math.max(0, Math.min(Wc - 2, Math.round(sxp / kol) * kol))] > tz - .5;
+      if (zicht) {
+        const gl = ctx.createRadialGradient(sxp, hor + sh * .1, 0, sxp, hor + sh * .1, sw * 1.6);
+        gl.addColorStop(0, `rgba(120,190,255,${(.55 * flik).toFixed(2)})`); gl.addColorStop(1, 'rgba(40,90,200,0)');
+        ctx.fillStyle = gl; ctx.fillRect(sxp - sw * 2, hor - sh, sw * 4, sh * 2);
+        const eg = ctx.createRadialGradient(sxp - sw * .12, hor - sh * .05, 1, sxp, hor + sh * .1, sw * .6);
+        eg.addColorStop(0, '#bfe6ff'); eg.addColorStop(.3, '#2f5f9c'); eg.addColorStop(1, '#05070c');
+        ctx.fillStyle = eg; ctx.beginPath(); ctx.ellipse(sxp, hor + sh * .12, sw * .38, sh * .34, 0, 0, 7); ctx.fill();
+      }
+    }
+  }
+  // fakkellicht en vignet
+  const fx = Wc * .82, fy = Hc * .78 + Math.sin(bob) * Hc * .01;
+  g = ctx.createRadialGradient(Wc * .55, Hc * .62, Hc * .12 * flik, Wc * .5, Hc * .55, Hc * .85);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.93)'); ctx.fillStyle = g; ctx.fillRect(0, 0, Wc, Hc);
+  ctx.globalCompositeOperation = 'lighter';
+  g = ctx.createRadialGradient(fx, fy - Hc * .1, 0, fx, fy - Hc * .1, Hc * .5 * flik); g.addColorStop(0, 'rgba(255,140,50,.22)'); g.addColorStop(1, 'rgba(255,120,40,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, Wc, Hc);
+  ctx.globalCompositeOperation = 'source-over';
+  // de fakkel zelf
+  const s = Hc / 900;
+  ctx.save(); ctx.translate(fx, fy); ctx.rotate(-.18 + Math.sin(bob * .5) * .03);
+  let hg = ctx.createLinearGradient(-14 * s, 0, 14 * s, 0); hg.addColorStop(0, '#2a1a0e'); hg.addColorStop(.5, '#5a3a20'); hg.addColorStop(1, '#22150b');
+  ctx.fillStyle = hg; ctx.fillRect(-13 * s, -40 * s, 26 * s, 320 * s);
+  ctx.fillStyle = '#3b3b3e'; ctx.fillRect(-18 * s, -52 * s, 36 * s, 22 * s); ctx.fillRect(-16 * s, -10 * s, 32 * s, 10 * s);
+  for (let i = 0; i < 3; i++) {
+    const w = (46 - i * 13) * s * flik, hh = (120 - i * 30) * s * (flik + Math.sin(t / (60 + i * 17)) * .08);
+    const fg = ctx.createRadialGradient(0, -60 * s, 0, 0, -70 * s, hh);
+    fg.addColorStop(0, ['rgba(255,240,200,.95)', 'rgba(255,220,120,.95)', 'rgba(255,255,230,1)'][i]); fg.addColorStop(1, ['rgba(255,90,20,0)', 'rgba(255,140,40,0)', 'rgba(255,200,120,0)'][i]);
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-w, -50 * s); ctx.quadraticCurveTo(-w * .9, -50 * s - hh * .6, Math.sin(t / 70 + i) * 8 * s, -50 * s - hh); ctx.quadraticCurveTo(w * .9, -50 * s - hh * .6, w, -50 * s); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+function lus(t) { teken(t); requestAnimationFrame(lus); }
+requestAnimationFrame(lus);
+
+// ---------- bewegen ----------
+const wacht = ms => new Promise(r => setTimeout(r, ms));
+const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+function anim(ms, f) { return new Promise(res => { const t0 = performance.now(); const stap = t => { const u = Math.min(1, (t - t0) / ms); f(ease(u), u); if (u < 1) requestAnimationFrame(stap); else res(); }; requestAnimationFrame(stap); }); }
+async function draai(naar) {
+  const van = ang; let d = HOEK[naar] - van; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  if (Math.abs(d) < .01) { st.dir = naar; return; }
+  await anim(Math.abs(d) > 2 ? 620 : 380, e => (ang = van + d * e)); ang = HOEK[naar]; st.dir = naar;
+}
+let audio = null;
+function voetstap() {
+  if (!audio) return; const n = audio.createBufferSource(), b = audio.createBuffer(1, audio.sampleRate * .12, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const f = audio.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380 + Math.random() * 120; const v = audio.createGain(); v.gain.value = .35;
+  n.buffer = b; n.connect(f); f.connect(v); v.connect(audio.destination); n.start();
+}
+async function stapVooruit() {
+  const nx = st.x + DX[st.dir], ny = st.y + DY[st.dir], vx = px, vy = py;
+  voetstap();
+  await anim(430, (e, u) => { px = vx + DX[st.dir] * e; py = vy + DY[st.dir] * e; bob = u * Math.PI; });
+  st.x = nx; st.y = ny; px = nx + .5; py = ny + .5; st.pad.push([nx, ny]); st.stappen++; bob = 0;
+}
+const opties = () => [0, 1, 2, 3].filter(d => open(st.x + DX[d], st.y + DY[d]));
+async function ga(dir) {
+  if (bezig) return; bezig = true; verbergKnoppen(); $('#tekst').classList.remove('aan');
+  await draai(dir);
+  for (let n = 0; n < 200; n++) {
+    await stapVooruit();
+    const h = halVan(st.x, st.y);
+    if (h) { await binnenHal(h); break; }
+    const vooruit = opties().filter(d => d !== (st.dir + 2) % 4);
+    if (vooruit.length !== 1) break;              // splitsing of doodlopend: stoppen
+    if (vooruit[0] !== st.dir) await draai(vooruit[0]);
+    if (n % 3 === 2) meld();
+  }
+  bewaar(); meld(); bezig = false;
+  if (halVan(st.x, st.y) === K.uitgang) return gewonnen();
+  toonKnoppen();
+}
+async function binnenHal(h) {
+  if (st.gezien.includes(h)) return;
+  st.gezien.push(h);
+  const hal = hallen[h]; if (hal && hal.voorlezen && h !== K.uitgang) vertel(hal.voorlezen);
+}
+let tekstTimer;
+function vertel(t) { const el = $('#tekst'); el.textContent = t; el.classList.add('aan'); clearTimeout(tekstTimer); tekstTimer = setTimeout(() => el.classList.remove('aan'), 6000 + t.length * 45); }
+function gewonnen() { $('#winsttekst').textContent = hallen[K.uitgang].voorlezen || ''; $('#winst').classList.add('aan'); }
+
+// ---------- knoppen ----------
+const NAAM = ['rechtdoor', 'rechts', 'terug', 'links'], LABEL = { rechtdoor: 'Rechtdoor', rechts: 'Rechts', links: 'Links', terug: 'Omdraaien' }, PIJL = { rechtdoor: 0, rechts: 90, terug: 180, links: -90 };
+for (const k of NAAM) $('#k-' + k).innerHTML = KD.pijl(PIJL[k], k === 'terug' ? 22 : 34) + `<span>${LABEL[k]}</span>`;
+function toonKnoppen() {
+  const kan = {}; for (const d of opties()) kan[NAAM[(d - st.dir + 4) % 4]] = d;
+  for (const k of NAAM) {
+    const b = $('#k-' + k); b.classList.toggle('uit', kan[k] == null); b.classList.remove('aan');
+    b.onclick = kan[k] == null ? null : () => ga(kan[k]);
+  }
+  requestAnimationFrame(() => NAAM.forEach(k => kan[k] != null && $('#k-' + k).classList.add('aan')));
+  $('#stappen').textContent = st.stappen ? st.stappen * 5 + ' voet gelopen' : '';
+}
+function verbergKnoppen() { NAAM.forEach(k => $('#k-' + k).classList.remove('aan')); }
+
+// ---------- start ----------
+const namen = $('#namen');
+K.spelers.concat(['Samen']).forEach(n => { const b = document.createElement('button'); b.className = 'knop'; b.textContent = n; b.onclick = () => begin(n); namen.appendChild(b); });
+if (K.spelers.length % 2 === 0) namen.lastChild.style.gridColumn = 'span 2';
+async function begin(n) {
+  naam = n; localStorage.setItem('kd-naam', n); $('#wie').textContent = 'fakkel: ' + n;
+  try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
+  $('#startScherm').classList.remove('aan');
+  verbind();
+  if (st.stappen === 0) vertel('Jullie vallen. Water, steen, donker. Een fakkel sist, en brandt. Ergens in het midden klopt iets.');
+  if (halVan(st.x, st.y) === K.uitgang) gewonnen(); else toonKnoppen();
+}
+})();
+</script>
+</body>
+</html>
