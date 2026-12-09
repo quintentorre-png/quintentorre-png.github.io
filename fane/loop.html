@@ -191,10 +191,10 @@ requestAnimationFrame(lus);
 const wacht = ms => new Promise(r => setTimeout(r, ms));
 const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 function anim(ms, f) { return new Promise(res => { const t0 = performance.now(); const stap = t => { const u = Math.min(1, (t - t0) / ms); f(ease(u), u); if (u < 1) requestAnimationFrame(stap); else res(); }; requestAnimationFrame(stap); }); }
-async function draai(naar) {
+async function draai(naar, snel) {
   const van = ang; let d = HOEK[naar] - van; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
   if (Math.abs(d) < .01) { st.dir = naar; return; }
-  await anim(Math.abs(d) > 2 ? 620 : 380, e => (ang = van + d * e)); ang = HOEK[naar]; st.dir = naar;
+  await anim(snel ? 240 : Math.abs(d) > 2 ? 620 : 380, e => (ang = van + d * e)); ang = HOEK[naar]; st.dir = naar;
 }
 let audio = null;
 function voetstap() {
@@ -219,7 +219,7 @@ async function ga(dir) {
     if (h) { await binnenHal(h); break; }
     const vooruit = opties().filter(d => d !== (st.dir + 2) % 4);
     if (vooruit.length !== 1) break;              // splitsing of doodlopend: stoppen
-    if (vooruit[0] !== st.dir) await draai(vooruit[0]);
+    if (vooruit[0] !== st.dir) await draai(vooruit[0], true);   // de gang buigt: je loopt de bocht mee
     if (n % 3 === 2) meld();
   }
   bewaar(); meld(); bezig = false;
