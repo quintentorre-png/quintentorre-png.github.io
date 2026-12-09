@@ -20,7 +20,8 @@ window.KAART = {
   spelerTitel: 'Wat Ubtao verbergt',   // titel boven de spelerskaart
   spelerDraai: 90,               // hoe de spelerskaart gedraaid is (0, 90, 180, 270): zo weten ze het noorden niet
   // Verscheurde stukken op de spelerskaart: [x, y, grootte] in vakken van het tekenraster
-  scheuren: [[4, 3, 2.2], [19, 5, 1.8], [7, 12, 1.6], [21, 13, 2.0], [15, 1, 1.4], [2, 16, 1.7]],
+  // Ze liggen over beslissende kruisingen (2 van de 3 op de kortste weg vanaf de drop), het ei blijft zichtbaar.
+  scheuren: [[5, 12, 1.6], [13.5, 15, 1.3], [16, 10, 1.8], [18, 1, 1.5], [2, 10, 1.7], [22, 8, 1.6]],
   // Link B (zelf lopen): hier wordt de groep gedropt, altijd op dezelfde plek
   drop: { x: 13, y: 17, kijk: 'west' },
   startHal: 'Z',                 // waar de groep binnenkomt (of zet een S in het doolhof)
