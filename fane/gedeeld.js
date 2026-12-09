@@ -172,6 +172,10 @@ function steen(dm) {
 
 const M = 60, TOP = 130;   // marge rond het doolhof
 function tekenKaart(opt = {}) {
+  if (!opt.dm && K.spelerAfbeelding) {   // eigen (gescheurde) spelerskaart als plaatje
+    const [iw, ih] = K.spelerAfbeeldingMaat || [1000, 1400];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${iw} ${ih}" class="kaart" preserveAspectRatio="xMidYMid meet"><image href="${esc(K.spelerAfbeelding)}" width="${iw}" height="${ih}"/></svg>`;
+  }
   const dm = !!opt.dm, st = opt.st, BW = W * C, BH = H * C;
   const draai = dm ? 0 : ((opt.draai || 0) % 360 + 360) % 360, staand = draai % 180 === 0;
   const KW = staand ? BW : BH, KH = staand ? BH : BW, VW = KW + 2 * M, VH = KH + TOP + M;

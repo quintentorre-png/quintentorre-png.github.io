@@ -237,6 +237,7 @@ function paneel() {
   });
   let kh = ''; for (let i = 0; i < K.klokMax; i++) kh += `<i class="${i < st.klok ? '' : 'weg'}"></i>`;
   $('#klok').innerHTML = kh + '<span class="kop"></span><b>' + st.klok + ' / ' + K.klokMax + '</b>';
+  $('#draai').parentElement.style.display = K.spelerAfbeelding ? 'none' : '';
   $('#draai').value = String(st.draai); $('#printLink').href = 'print.html?draai=' + st.draai;
   $('#toonKlok').checked = st.toonKlok; $('#toonSpoor').checked = st.toonSpoor; $('#routeAuto').checked = st.routeAuto;
   $('#geschiedenis').innerHTML = st.spoor.length ? st.spoor.map((s, i) => (i + 1) + '. ' + esc(s.label)).join(' · ') : 'Nog niet gelopen.';

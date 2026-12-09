@@ -18,6 +18,8 @@ window.KAART = {
   titel: 'De Kronkels van Ubtao',
   ondertitel: '30 · onder de bloedpoel van de Fane',
   spelerTitel: 'Wat Ubtao verbergt',   // titel boven de spelerskaart
+  spelerAfbeelding: 'spelerskaart.jpg',  // de gescheurde kaart uit het finale-doc (kwartslag rechtsom, met 3 nep-openingen)
+  spelerAfbeeldingMaat: [624, 792],      // laat deze twee regels weg om de kaart door de app te laten tekenen
   startHal: 'Z',                 // waar de groep binnenkomt (of zet een S in het doolhof)
   startKijkrichting: 'zuid',
   slangLiegt: 'Rol een d6: bij 1-2 wijst de slangenkop de verkeerde kant op.',     // noord, oost, zuid of west
@@ -26,35 +28,25 @@ window.KAART = {
   spelers: ['Mel', 'Billy', 'Ozzy', 'Doris'],
 
   doolhof: [
-    '#####################################',
-    '#.....#.........#.#Z#.............#.#',
-    '#.#.#.#.###.###.#.#.###.#########.#.#',
-    '#.#...#...#...#.#.#.....#.#.....#...#',
-    '#.###.#######.#.#.#######.#.#.#####.#',
-    '#...#.....#...#.........#...#C......#',
-    '#.#.#####.#.###.#######.#.###C#######',
-    '#.#...#GGG..#.#.#.......#.#..C..#...#',
-    '#.###.#.#####.#.#.#.#####.###.#.#.#.#',
-    '#...#.#.....#...#.#.......#...#...#.#',
-    '#.###.#.#.#.#.###.#########.#########',
-    '#.#...#.#.#.#.#.#.....#.....#.......#',
-    '#.#.###.#.#.#.#.#####.#####.#.#####.#',
-    '#.#.#...#.#.#.#..EEE#.....#...#.....#',
-    '#.#.#.###.###.#.#EEE#####.#####.###.#',
-    '#...#...#.....#.#EEE....#...#...#F#.#',
-    '#.#####.#########.#####.###.#.###F#.#',
-    '#.#...............#.....#...#...#F#.#',
-    '#.###.#############.#####.###.#.#.#.#',
-    '#...#.#.#...#.....#.#...#...#.#.#.#.#',
-    '###.#.#.#.#.#####.#.#.#####.#.#.#.#.#',
-    '#...#...#.#.....#...#.....#HHH#.#.#.#',
-    '#.#####.#.#####.#.#####.#.#.###.#.#.#',
-    '#...#DDD#...#.#.#.......#.#...#.#...#',
-    '#.#.#######.#.#.#############.#.#.###',
-    '#.#.......#..BBB....#.......#...#...#',
-    '#.#######.###.#####.#.###.#########.#',
-    '#.......#.........#.....#...........#',
-    '#####################################'
+    '#########################',
+    '#...........#Z#.........#',
+    '#######.###.#.###.#.###.#',
+    '#...#...#.#.#.....#C#...#',
+    '#.#.#.###.#.#######C#.###',
+    '#.#..GGG..#.#......C#...#',
+    '#.#.#####.#.#.###.#####.#',
+    '#.#.#...#...#.#.#.......#',
+    '#.#.#.#.#####.#.#######.#',
+    '#...#.#....EEE#........F#',
+    '#.#.#.#####EEE#.#.###.#F#',
+    '#.#.......#EEE..#.....#F#',
+    '#.#.#####.#####.#######.#',
+    '#.#.....#.....#....HHH#.#',
+    '#.###.#######.#####.###.#',
+    '#.#DDD......#...#...#...#',
+    '#.#.#####.###.#.#####.#.#',
+    '#.......#BBB..........#.#',
+    '#########################'
   ],
 
   // Per hal: wat je ziet/hoort/ruikt, voorleestekst, wat er staat, wie er is, checks, buit en jouw notities.
@@ -137,7 +129,7 @@ window.KAART = {
       buit: 'De gebroken schaal (wie hem pakt, heeft 8 boze Godzoekers achter zich aan).',
       dm: 'Waarschuwing voor later: bij klok 5 komen ze de finale binnen. Hun blik wijst naar het Hart: een hint voor wie goed oplet.' },
 
-    E: { nr: '31', naam: 'Het Hart', finale: true,
+    E: { nr: '31', naam: 'Het Ei van Dendar', finale: true,
       zien: 'Een ronde zaal. In het midden, op een sokkel van zwarte schubben: een ei zo groot als een kar, met blauw licht erin.',
       horen: 'Het kloppen van het ei. Duizenden stemmen zingen ergens boven je.',
       ruiken: 'Ozon, als vlak voor onweer.',
