@@ -507,6 +507,16 @@ function toonKnoppen() {
 }
 function verbergKnoppen() { NAAM.forEach(k => $('#k-' + k).classList.remove('aan')); $('#k-kijk').classList.remove('aan'); }
 
+// ---------- toetsenbord: pijltjes (of WASD), spatie = kijk achter je, Enter = verder ----------
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if ($('#valkaart').classList.contains('aan')) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#vVerder').click(); } return; }
+  const k = { ArrowUp: 'rechtdoor', w: 'rechtdoor', W: 'rechtdoor', ArrowLeft: 'links', a: 'links', A: 'links', ArrowRight: 'rechts', d: 'rechts', D: 'rechts',
+    ArrowDown: 'terug', s: 'terug', S: 'terug', ' ': 'kijk', k: 'kijk', K: 'kijk' }[e.key];
+  if (!k) return; e.preventDefault();
+  const b = $('#k-' + k); if (b && !b.classList.contains('uit') && b.onclick) b.onclick();
+});
+
 // ---------- start ----------
 const namen = $('#namen');
 K.spelers.concat(['Samen']).forEach(n => { const b = document.createElement('button'); b.className = 'knop'; b.textContent = n; b.onclick = () => begin(n); namen.appendChild(b); });
