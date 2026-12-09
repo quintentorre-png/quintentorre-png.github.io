@@ -155,6 +155,22 @@ for (const [k, v] of Object.entries(WS)) {
   };
 }
 
+// herkenningspunt: hangende lantaarn met blauw vuur (zelf getekend, licht zelf op)
+(() => {
+  const c = document.createElement('canvas'); c.width = 120; c.height = 300; const g = c.getContext('2d');
+  g.strokeStyle = '#4a443c'; g.lineWidth = 5;
+  for (let y = 0; y < 130; y += 18) { g.beginPath(); g.ellipse(60, y + 9, y / 18 % 2 ? 3 : 6, 9, 0, 0, 7); g.stroke(); }
+  const vlam = g.createRadialGradient(60, 225, 2, 60, 215, 42); vlam.addColorStop(0, '#f2ffff'); vlam.addColorStop(.35, '#6ff6ff'); vlam.addColorStop(1, 'rgba(20,120,200,0)');
+  g.fillStyle = 'rgba(40,140,160,.35)'; g.fillRect(28, 160, 64, 110);
+  g.fillStyle = vlam; g.beginPath(); g.moveTo(60, 262); g.bezierCurveTo(30, 240, 40, 205, 60, 172); g.bezierCurveTo(80, 205, 90, 240, 60, 262); g.fill();
+  g.fillStyle = '#2b2724'; g.beginPath(); g.moveTo(20, 160); g.lineTo(100, 160); g.lineTo(80, 136); g.lineTo(40, 136); g.closePath(); g.fill();
+  g.fillRect(22, 266, 76, 14); g.fillStyle = '#3a3530'; g.fillRect(54, 124, 12, 14);
+  g.strokeStyle = '#2b2724'; g.lineWidth = 6; for (const x of [28, 49, 71, 92]) { g.beginPath(); g.moveTo(x, 160); g.lineTo(x, 268); g.stroke(); }
+  g.fillStyle = '#d8d2c4'; g.beginPath(); g.ellipse(60, 286, 13, 10, 0, 0, 7); g.fill(); g.fillStyle = '#111'; g.fillRect(53, 283, 5, 5); g.fillRect(63, 283, 5, 5);
+  beelden.lantaarn = { klaar: true, w: c.width, h: c.height, lagen: [c], plafond: true };
+})();
+const lantaarns = ((K.herkenning || {}).cellen || []).map(([x, y]) => ({ x, y, s: 'lantaarn' }));
+
 // ---------- tekenen (raycaster) ----------
 const cv = $('#cv'), ctx = cv.getContext('2d');
 let Wc = 0, Hc = 0;
@@ -210,7 +226,7 @@ function teken(t) {
   }
   // achtervolgers (ver naar dichtbij)
   const lijst = [];
-  for (const w of st.wezens) {
+  for (const w of st.wezens.concat(lantaarns)) {
     const plaatje = beelden[w.s]; if (!plaatje || !plaatje.klaar) continue;
     const ex = w.x + .5 - px, ey = w.y + .5 - py, inv = 1 / (plX * dY - dX * plY);
     const tx = inv * (dY * ex - dX * ey), tz = inv * (-plY * ex + plX * ey);
@@ -221,12 +237,18 @@ function teken(t) {
     const wh = Math.min(Hc, Wc * 1.15) / tz, sxp = Wc / 2 * (1 + tx / tz);
     let sw, sh, top;
     if (plaatje.muur) { sw = Wc / (2 * fov * tz); sh = wh; top = hor - wh / 2; }
+    else if (plaatje.plafond) { sh = wh * .62; sw = sh * plaatje.w / plaatje.h; top = hor - wh / 2 + Math.sin(t / 700) * sh * .01; }
     else { sh = wh * .92; sw = sh * plaatje.w / plaatje.h; top = hor + wh / 2 - sh + Math.sin(t / 260 + tz) * sh * .006; }
     const licht = Math.min(1, 1.25 * flik / (1 + tz * tz * (plaatje.muur ? .22 : .3))), niveau = plaatje.lagen[Math.max(0, Math.min(plaatje.lagen.length - 1, Math.round(licht * (plaatje.lagen.length - 1))))];
     const x0 = sxp - sw / 2;
     for (let x = Math.max(0, Math.floor(x0 / kol) * kol); x < Math.min(Wc, x0 + sw); x += kol) {
       if (zbuf[x] < tz - .45) continue;
       const u = (x - x0) / sw; ctx.drawImage(niveau, Math.max(0, u * plaatje.w), 0, Math.max(1, plaatje.w * kol / sw), plaatje.h, x, top, kol, sh);
+    }
+    if (plaatje.plafond && zbuf[Math.max(0, Math.min(Wc - 2, Math.round(sxp / kol) * kol))] > tz - .45) {
+      ctx.globalCompositeOperation = 'lighter'; const gy = top + sh * .72, r = sh * .55;
+      const gg = ctx.createRadialGradient(sxp, gy, 0, sxp, gy, r); gg.addColorStop(0, `rgba(110,240,255,${(.55 * flik).toFixed(2)})`); gg.addColorStop(1, 'rgba(30,120,200,0)');
+      ctx.fillStyle = gg; ctx.fillRect(sxp - r, gy - r, 2 * r, 2 * r); ctx.globalCompositeOperation = 'source-over';
     }
     if (plaatje.muur && zbuf[Math.max(0, Math.min(Wc - 2, Math.round(sxp / kol) * kol))] > tz - .45) {
       ctx.globalCompositeOperation = 'lighter';

@@ -21,7 +21,9 @@ window.KAART = {
   spelerDraai: 90,               // hoe de spelerskaart gedraaid is (0, 90, 180, 270): zo weten ze het noorden niet
   // Verscheurde stukken op de spelerskaart: [x, y, grootte] in vakken van het tekenraster
   // Ze liggen over beslissende kruisingen (2 van de 3 op de kortste weg vanaf de drop), het ei blijft zichtbaar.
-  scheuren: [[19, 21, 1.6], [19, 9, 1.5], [13, 1, 1.7], [9, 7, 1.7], [11, 17, 1.4], [23, 1, 1.5], [27, 7, 1.5], [27, 17, 1.9]],
+  scheuren: [[6, 5, 4.4], [23, 4, 4.2], [6, 16, 4.4], [18, 17, 4.2]],
+  // Herkenningspunt: hangt 4x in het doolhof, staat 4x op de kaart (allemaal gelijk: de spelers moeten uitzoeken welke het is).
+  herkenning: { naam: 'Blauwe lantaarn', cellen: [[13, 1], [19, 9], [27, 17], [5, 21]] },
   // Link B (zelf lopen): hier wordt de groep gedropt, altijd op dezelfde plek
   // Valstrikken: X op de spelerskaart, onzichtbaar in de gang (link B). Er is altijd een route zonder X naar het Hart.
   // [x, y, soort] in tekenraster-coördinaten. Elke val gaat per loper één keer af.

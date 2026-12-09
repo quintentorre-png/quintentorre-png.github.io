@@ -212,6 +212,12 @@ function tekenKaart(opt = {}) {
   <g transform="translate(${M},${TOP})"><g transform="${rot}">
   <image href="${steen(dm)}" width="${BW}" height="${BH}"/>`;
   s += tekenVallen(dm, opt.lopers);
+  ((K.herkenning || {}).cellen || []).forEach(([x, y]) => {
+    const cx = (x + .5) * C, cy = (y + .5) * C;
+    s += `<g transform="translate(${cx},${cy}) rotate(${-draai}) scale(1.45)"><circle r="20" fill="#5ff0e6" opacity=".45" filter="url(#gloed)"/>
+      <path d="M-9,-8 L9,-8 L7,10 L-7,10Z" fill="#1d2a2c" stroke="#d8fffb" stroke-width="2.2"/><path d="M-11,-8 L11,-8 M-6,-8 L0,-15 L6,-8 M-6,10 L6,10" stroke="#d8fffb" stroke-width="2.2" fill="none"/>
+      <path d="M0,7 C-5,3 -4,-1 0,-6 C4,-1 5,3 0,7Z" fill="#7ff8ff"/></g>`;
+  });
   if (!dm) {
     // verscheurde stukken: gekartelde gaten met een verbrand randje
     const R = rng(42);
