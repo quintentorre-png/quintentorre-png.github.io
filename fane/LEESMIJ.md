@@ -14,3 +14,6 @@ Extra: `index.html` is de oude stemversie (spelers stemmen, de DM loopt), `print
 
 ## Techniek
 Koppeling via de publieke MQTT-broker van HiveMQ (zoals de Sint-show), standaardcode `ubtao` (andere code: `?k=...` op alle links). Testen zonder internet: `?lokaal=1`.
+
+## Valstrikken
+`vallen` in kaart.js: `[x, y, soort]` in tekenraster-coördinaten, `valSoorten` beschrijft save, schade en tekst. De X staat op de spelerskaart (link A), niet in de gang (link B). Loop je erop, dan volgt een jumpscare en een kaartje met de save; de DM ziet op link C wie in welke val liep. Elke val gaat per loper één keer af. Houd altijd een route zonder X naar het Hart open.

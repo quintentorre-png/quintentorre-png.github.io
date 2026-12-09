@@ -23,6 +23,23 @@ window.KAART = {
   // Ze liggen over beslissende kruisingen (2 van de 3 op de kortste weg vanaf de drop), het ei blijft zichtbaar.
   scheuren: [[19, 21, 1.6], [19, 9, 1.5], [13, 1, 1.7], [9, 7, 1.7], [11, 17, 1.4], [23, 1, 1.5], [27, 7, 1.5], [27, 17, 1.9]],
   // Link B (zelf lopen): hier wordt de groep gedropt, altijd op dezelfde plek
+  // Valstrikken: X op de spelerskaart, onzichtbaar in de gang (link B). Er is altijd een route zonder X naar het Hart.
+  // [x, y, soort] in tekenraster-coördinaten. Elke val gaat per loper één keer af.
+  vallen: [[17, 18, 'kuil'], [19, 6, 'plafond'], [10, 11, 'slangen'], [23, 14, 'pijlen'], [13, 4, 'bijl'], [16, 1, 'boven'], [4, 19, 'kuil'], [5, 4, 'slangen'], [26, 9, 'plafond']],
+  valSoorten: {
+    kuil:    { naam: 'Valdeur met spikes', schreeuw: 'De vloer klapt weg!', tekst: 'Een klik. De vloer klapt open en jullie vallen tien voet diep, recht op roestige spijlen.',
+               save: 'DEX save DC 15', schade: '3d10 stekend (half bij save)', extra: 'Wie faalt ligt in de kuil: Athletics DC 12 om eruit te klimmen.' },
+    plafond: { naam: 'Vallend plafond', schreeuw: 'Het plafond komt naar beneden!', tekst: 'Gruis regent naar beneden. Dan komt het hele plafond.',
+               save: 'DEX save DC 15', schade: '4d10 knuppel (half bij save)', extra: 'De gang ligt vol puin: moeilijk terrein, de weg blijft open.' },
+    slangen: { naam: 'Slangennest van boven', schreeuw: 'Iets valt in je nek!', tekst: 'Uit spleten in het plafond regenen slangen. Koud, nat, en ze bijten.',
+               save: 'CON save DC 14', schade: '3d8 gif (half bij save)', extra: 'Wie faalt is 1 uur poisoned.' },
+    pijlen:  { naam: 'Gifpijlen uit de muur', schreeuw: 'Pijlen!', tekst: 'Een tegel zakt een vinger diep. Uit de slangenmonden in de muur schieten pijltjes.',
+               save: 'DEX save DC 15', schade: '2d10 stekend + 2d6 gif (half bij save)', extra: 'Bij een 1 op de save: ook poisoned tot een long rest.' },
+    bijl:    { naam: 'Slingerbijl', schreeuw: 'Bukken!', tekst: 'Uit de muur zwaait een maanvormig blad, laag en snel.',
+               save: 'DEX save DC 16', schade: '4d8 snijdend (half bij save)', extra: 'Het blad blijft daarna stil hangen. Een prima souvenir, zegt Mel vast.' },
+    boven:   { naam: 'Hinderlaag van boven', schreeuw: 'Ze springen van het plafond!', tekst: 'Twee gestalten laten zich van het plafond vallen, schubben en tanden, recht op de fakkel.',
+               save: 'WIS save DC 14 (anders surprised)', schade: '2d6 knuppel bij falen (iemand landt op je)', extra: 'Gevecht: 2 yuan-ti broodguards. Ze vluchten bij de helft van hun HP terug naar boven.' },
+  },
   drop: { x: 25, y: 21, kijk: 'noord' },
   startHal: 'Z',                 // waar de groep binnenkomt (of zet een S in het doolhof)
   startKijkrichting: 'zuid',

@@ -56,6 +56,11 @@
   .klokgroot .klok i { width: 28px; height: 18px; }
   .hint { font-size: 12px; opacity: .6; margin-top: 6px; }
   @media (max-width: 900px) { body { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; } #paneel { border-left: 0; border-top: 1px solid #3b2814; } }
+  .valhit { padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; background: rgba(255, 70, 40, .14); border: 1px solid rgba(255, 90, 60, .55); }
+  .valhit.nieuw { animation: valpuls 1s ease-in-out 6; }
+  @keyframes valpuls { 50% { background: rgba(255, 70, 40, .45); } }
+  .valhit b { color: #ff7a5a; }
+  .valhit small { display: block; opacity: .8; margin-top: 3px; }
 </style>
 </head>
 <body class="dm">
@@ -82,6 +87,13 @@
     <h2>Waar ze lopen <span class="r">link B</span></h2>
     <div id="loperslijst"></div>
     <div class="rij" style="margin-top:8px"><button class="knop klein rood" id="resetLopers">Terug naar de dropplek</button></div>
+  </section>
+
+  <section>
+    <h2>Valstrikken <span class="r">X op de kaart</span></h2>
+    <div id="valalarm"></div>
+    <div id="allevallen"></div>
+    <div class="hint">De X staat op de spelerskaart, maar in de gang (link B) zien ze niks. Er is altijd een route zonder X naar het Hart. Elke val gaat per loper één keer af.</div>
   </section>
 
   <section>
@@ -284,7 +296,19 @@ const net = maakNet(code, { status: ok => $('#dot').classList.toggle('ok', ok), 
 function stuur(t, m) { net.stuur(t, m); }
 function stuurStatus() { stuur('status', { klok: st.klok, klokMax: K.klokMax, toonKlok: st.toonKlok, spoor: st.toonSpoor ? st.spoor : null, draai: st.draai }); }
 net.on('loper/+', (m, r) => { if (m) lopers[r[1]] = m; else delete lopers[r[1]]; lopersPaneel(); clearTimeout(window.__lt); window.__lt = setTimeout(tekenOpnieuw, 150); });
+const VS = K.valSoorten || {}, gezienVal = {};
+function valRegel(i) { const [x, y, soort] = K.vallen[i], v = VS[soort] || {}; return { v, plek: 'vak ' + x + ', ' + y }; }
+function valPaneel() {
+  const hits = [];
+  for (const [k, m] of Object.entries(lopers)) (m.vallen || []).forEach((i, n) => hits.push({ k, i, naam: m.naam || '?', nieuw: !(gezienVal[k] || []).includes(i) }));
+  $('#valalarm').innerHTML = hits.length ? hits.reverse().map(h => { const { v } = valRegel(h.i); return `<div class="valhit ${h.nieuw ? 'nieuw' : ''}">💥 <b>${esc(h.naam)}</b> liep in: <b>${esc(v.naam || 'val')}</b><small>Iedereen: ${esc(v.save || '')} · ${esc(v.schade || '')}</small>${v.extra ? `<small>${esc(v.extra)}</small>` : ''}</div>`; }).join('') : '<span style="opacity:.6;font-size:14px">Nog niemand in een val gelopen.</span>';
+  for (const [k, m] of Object.entries(lopers)) gezienVal[k] = (m.vallen || []).slice();
+}
+function alleVallen() {
+  $('#allevallen').innerHTML = (K.vallen || []).map((_, i) => { const { v, plek } = valRegel(i); return `<details><summary>✕ ${esc(v.naam || '?')} <small>${plek}</small></summary><div class="halkaart"><p><i>${esc(v.tekst || '')}</i></p><div><b>${esc(v.save || '')}</b> · ${esc(v.schade || '')}</div>${v.extra ? `<div class="geheim">${esc(v.extra)}</div>` : ''}</div></details>`; }).join('');
+}
 function lopersPaneel() {
+  valPaneel();
   const vak = $('#loperslijst'); const l = Object.entries(lopers);
   if (!l.length) { vak.innerHTML = '<span style="opacity:.6;font-size:14px">Nog niemand loopt. Link B: loop.html</span>'; return; }
   vak.innerHTML = l.map(([k, m]) => { const h = halVan(m.x, m.y); const oud = Date.now() - (m.t || 0) > 3 * 60000; return `<div class="uitgang"><span class="dot ${oud ? '' : 'ok'}"></span><span class="lbl">${esc(m.naam || '?')}</span><span class="naar">${h ? esc(hallen[h].naam) : 'vak ' + m.x + ', ' + m.y} · ${(m.stappen || 0) * 5} voet</span><button class="knop klein" data-weg="${esc(k)}">×</button></div>`; }).join('');
@@ -348,7 +372,7 @@ $('#berichtStuur').onclick = () => { zend($('#bericht').value.trim()); $('#beric
 $('#voorleesStuur').onclick = () => zend($('#voorlees').textContent);
 let mt; function melding(t) { const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(mt); mt = setTimeout(() => el.classList.remove('aan'), 1800); }
 
-tekenOpnieuw(); paneel(); spelersPaneel(); alleHallen(); lopersPaneel();
+tekenOpnieuw(); paneel(); spelersPaneel(); alleHallen(); alleVallen(); lopersPaneel();
 })();
 </script>
 </body>

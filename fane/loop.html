@@ -33,12 +33,28 @@
   .namen .knop { padding: 14px; font-size: 17px; }
   #winst { background: radial-gradient(ellipse at 50% 50%, rgba(40, 90, 160, .55), rgba(0, 0, 0, .92) 70%); }
   #winst h1 { color: #cfe8ff; text-shadow: 0 0 30px rgba(80, 160, 255, .8); }
+  /* valstrikken */
+  #schrik { position: fixed; inset: 0; z-index: 15; pointer-events: none; overflow: hidden; }
+  #schrik svg { position: absolute; }
+  #flits { position: fixed; inset: 0; z-index: 16; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, rgba(255, 40, 20, .25), rgba(160, 0, 0, .85)); opacity: 0; }
+  .schud { animation: schud .45s linear 2; }
+  @keyframes schud { 0%,100% { transform: none } 15% { transform: translate(-14px, 9px) rotate(-1.2deg) } 30% { transform: translate(12px, -11px) rotate(1deg) } 45% { transform: translate(-9px, -6px) } 60% { transform: translate(10px, 8px) rotate(.6deg) } 80% { transform: translate(-5px, 4px) } }
+  #valkaart { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translate(-50%, 30px); z-index: 18; width: min(92vw, 440px); padding: 18px 18px 14px; border-radius: 18px;
+    background: rgba(18, 8, 6, .92); border: 1.5px solid rgba(255, 90, 60, .7); box-shadow: 0 0 40px rgba(255, 40, 20, .35); color: #f3e3d3; text-align: center; opacity: 0; pointer-events: none; transition: opacity .4s, transform .4s; }
+  #valkaart.aan { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  #valkaart h2 { margin: 0 0 4px; font-family: 'Cinzel', serif; font-weight: 900; font-size: 26px; color: #ff6a4a; text-shadow: 0 0 18px rgba(255, 60, 30, .7); }
+  #valkaart .soort { font-family: 'Cinzel', serif; font-size: 13px; letter-spacing: .08em; opacity: .7; text-transform: uppercase; }
+  #valkaart p { margin: 10px 0; font-style: italic; font-size: 16px; line-height: 1.35; }
+  #valkaart .save { display: inline-block; margin: 4px 0 12px; padding: 8px 12px; border-radius: 10px; background: rgba(255, 90, 60, .14); border: 1px solid rgba(255, 90, 60, .4); font-weight: 700; font-size: 15px; }
+  #valkaart button { width: 100%; padding: 12px; font-size: 16px; }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="boven"><span class="dot" id="dot"></span><span id="wie"></span><span class="r" id="stappen"></span></div>
 <div id="tekst"></div>
+<div id="schrik"></div><div id="flits"></div>
+<div id="valkaart"><div class="soort" id="vSoort"></div><h2 id="vSchreeuw"></h2><p id="vTekst"></p><div class="save" id="vSave"></div><button class="knop" id="vVerder">Verder</button></div>
 <div id="knoppen">
   <button class="rk uit" id="k-links"></button>
   <button class="rk uit" id="k-rechtdoor"></button>
@@ -62,7 +78,7 @@
 <script src="gedeeld.js"></script>
 <script>
 (() => {
-const { K, G, W: MW, H: MH, DX, DY, RICHTING, hallen, open, halVan, maakNet, slug, esc, rng } = KD;
+const { K, G, W: MW, H: MH, DX, DY, RICHTING, hallen, open, halVan, maakNet, slug, esc, rng, valOp } = KD;
 const $ = s => document.querySelector(s);
 const P = new URLSearchParams(location.search);
 const code = (P.get('k') || 'ubtao').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -73,15 +89,16 @@ const HOEK = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
 const SLEUTEL = 'kd-loper-' + code;
 const id = localStorage.getItem('kd-loper-id') || Math.random().toString(36).slice(2, 8); localStorage.setItem('kd-loper-id', id);
 let st = JSON.parse(localStorage.getItem(SLEUTEL) || 'null');
-const nieuw = () => ({ x: drop.x, y: drop.y, dir: RICHTING[drop.kijk] ?? 0, pad: [[drop.x, drop.y]], gezien: [], stappen: 0, reset: st && st.reset });
+const nieuw = () => ({ x: drop.x, y: drop.y, dir: RICHTING[drop.kijk] ?? 0, pad: [[drop.x, drop.y]], gezien: [], vallen: [], stappen: 0, reset: st && st.reset });
 if (!st) st = nieuw();
+if (!st.vallen) st.vallen = [];
 let naam = localStorage.getItem('kd-naam') || '';
 const bewaar = () => localStorage.setItem(SLEUTEL, JSON.stringify(st));
-let px = st.x + .5, py = st.y + .5, ang = HOEK[st.dir], bob = 0, bezig = false;
+let px = st.x + .5, py = st.y + .5, ang = HOEK[st.dir], bob = 0, bezig = false, zak = 0, donker = 0;
 
 // ---------- verbinding (positie naar de DM) ----------
 let net = null;
-function meld() { if (net) net.stuur('loper/' + id, { naam: naam || 'Fakkel', x: st.x, y: st.y, dir: st.dir, pad: st.pad.slice(-300), stappen: st.stappen, t: Date.now() }); }
+function meld() { if (net) net.stuur('loper/' + id, { naam: naam || 'Fakkel', x: st.x, y: st.y, dir: st.dir, pad: st.pad.slice(-300), stappen: st.stappen, vallen: st.vallen, t: Date.now() }); }
 function verbind() {
   net = maakNet(code, { status: ok => $('#dot').classList.toggle('ok', ok), verbonden: meld, wil: null });
   net.on('reset', m => { if (m && m.id && m.id !== st.reset) { st = nieuw(); st.reset = m.id; px = st.x + .5; py = st.y + .5; ang = HOEK[st.dir]; bewaar(); meld(); $('#winst').classList.remove('aan'); toonKnoppen(); vertel('De grond kantelt. Jullie vallen opnieuw…'); } });
@@ -118,7 +135,7 @@ const muur = (x, y) => !open(x, y);
 const zbuf = [];
 function teken(t) {
   const flik = 1 + Math.sin(t / 90) * .04 + Math.sin(t / 37) * .03 + (Math.random() - .5) * .03;
-  const hor = Hc * .5 + Math.sin(bob) * Hc * .012;
+  const hor = Hc * .5 + Math.sin(bob) * Hc * .012 - zak * Hc * 1.1;
   const dX = Math.cos(ang), dY = Math.sin(ang), fov = .62 * Math.max(1, Wc / Hc * 1.25);
   const plX = -dY * fov, plY = dX * fov;
   // plafond en vloer
@@ -183,6 +200,7 @@ function teken(t) {
     ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-w, -50 * s); ctx.quadraticCurveTo(-w * .9, -50 * s - hh * .6, Math.sin(t / 70 + i) * 8 * s, -50 * s - hh); ctx.quadraticCurveTo(w * .9, -50 * s - hh * .6, w, -50 * s); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
+  if (donker > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, donker)})`; ctx.fillRect(0, 0, Wc, Hc); }
 }
 function lus(t) { teken(t); requestAnimationFrame(lus); }
 requestAnimationFrame(lus);
@@ -215,6 +233,8 @@ async function ga(dir) {
   await draai(dir);
   for (let n = 0; n < 200; n++) {
     await stapVooruit();
+    const v = valOp(st.x, st.y);
+    if (v >= 0 && !st.vallen.includes(v)) { st.vallen.push(v); bewaar(); meld(); await valstrik(v); break; }
     const h = halVan(st.x, st.y);
     if (h) { await binnenHal(h); break; }
     const vooruit = opties().filter(d => d !== (st.dir + 2) % 4);
@@ -225,6 +245,125 @@ async function ga(dir) {
   bewaar(); meld(); bezig = false;
   if (halVan(st.x, st.y) === K.uitgang) return gewonnen();
   toonKnoppen();
+}
+
+// ---------- valstrikken (jumpscares) ----------
+const SVGNS = 'http://www.w3.org/2000/svg';
+const schrik = $('#schrik');
+function svg(html, css) { const el = document.createElement('div'); el.innerHTML = `<svg xmlns="${SVGNS}" ${html}</svg>`; const s = el.firstChild; Object.assign(s.style, css || {}); schrik.appendChild(s); return s; }
+function beweeg(el, frames, ms, easing = 'cubic-bezier(.2,.7,.2,1)', delay = 0) { return el.animate(frames, { duration: ms, easing, delay, fill: 'forwards' }).finished.catch(() => {}); }
+function flits(sterk = 1) { $('#flits').animate([{ opacity: sterk }, { opacity: 0 }], { duration: 700, easing: 'ease-out' }); }
+function schud() { cv.classList.remove('schud'); void cv.offsetWidth; cv.classList.add('schud'); try { navigator.vibrate && navigator.vibrate([90, 40, 180, 60, 120]); } catch (e) {} }
+function ruis(sec, filt, freq, vol, sweepNaar) {
+  if (!audio) return; const n = audio.createBufferSource(), b = audio.createBuffer(1, audio.sampleRate * sec, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 1.6);
+  const f = audio.createBiquadFilter(); f.type = filt; f.frequency.value = freq; if (sweepNaar) f.frequency.exponentialRampToValueAtTime(sweepNaar, audio.currentTime + sec);
+  const v = audio.createGain(); v.gain.value = vol; n.buffer = b; n.connect(f); f.connect(v); v.connect(audio.destination); n.start();
+}
+function toon(type, van, naar, sec, vol) {
+  if (!audio) return; const o = audio.createOscillator(), v = audio.createGain(), t = audio.currentTime;
+  o.type = type; o.frequency.setValueAtTime(van, t); o.frequency.exponentialRampToValueAtTime(naar, t + sec);
+  v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.001, t + sec); o.connect(v); v.connect(audio.destination); o.start(); o.stop(t + sec);
+}
+const geluid = {
+  boem: () => { toon('sine', 90, 28, 1.1, .9); ruis(1.2, 'lowpass', 500, .8, 80); },
+  klik: () => { ruis(.06, 'highpass', 2500, .6); },
+  sis: () => { ruis(1.6, 'highpass', 3500, .45); setTimeout(() => ruis(1.2, 'highpass', 4200, .35), 300); },
+  zoef: () => { ruis(.45, 'bandpass', 300, .9, 3000); },
+  klang: () => { toon('triangle', 1400, 900, .9, .35); toon('square', 2100, 1500, .3, .08); },
+  gil: () => { toon('sawtooth', 950, 160, 1.0, .35); toon('sawtooth', 1210, 190, 1.0, .25); ruis(.8, 'bandpass', 1800, .6, 600); },
+};
+const spike = (x, h) => `<path d="M${x - 14},400 L${x},${400 - h} L${x + 14},400Z" fill="url(#ijzer)"/><path d="M${x - 3},${400 - h + 16} L${x},${400 - h} L${x + 3},${400 - h + 16}Z" fill="#7a0d08"/>`;
+const ANIM = {
+  async kuil() {
+    geluid.klik(); await wacht(220);
+    geluid.zoef();
+    await anim(420, e => { zak = e * .9; donker = e; });
+    let pins = ''; for (let i = 0; i < 16; i++) pins += spike(15 + i * 25 + (i % 2) * 6, 140 + (i * 53 % 90));
+    const s = svg(`viewBox="0 0 400 400" preserveAspectRatio="none"><defs><linearGradient id="ijzer" x1="0" x2="1"><stop offset="0" stop-color="#222"/><stop offset=".5" stop-color="#7d756c"/><stop offset="1" stop-color="#1a1a1a"/></linearGradient></defs>${pins}`, { left: 0, right: 0, bottom: 0, width: '100%', height: '75%' });
+    geluid.boem(); schud(); flits(1);
+    await beweeg(s, [{ transform: 'translateY(100%) scaleY(.4)' }, { transform: 'translateY(0) scaleY(1.05)' }, { transform: 'translateY(4%) scaleY(1)' }], 260, 'ease-out');
+    await wacht(900);
+    await Promise.all([beweeg(s, [{ opacity: 1 }, { opacity: 0 }], 600), anim(700, e => { zak = .9 * (1 - e); donker = 1 - e; })]);
+  },
+  async plafond() {
+    geluid.klik(); await wacht(150);
+    let gruis = ''; for (let i = 0; i < 40; i++) gruis += `<circle cx="${Math.random() * 400}" cy="${-20 - Math.random() * 300}" r="${1 + Math.random() * 3}" fill="#8a8170"/>`;
+    const g = svg(`viewBox="0 0 400 400" preserveAspectRatio="none">${gruis}`, { inset: 0, width: '100%', height: '100%' });
+    beweeg(g, [{ transform: 'translateY(0)' }, { transform: 'translateY(110%)' }], 900, 'ease-in');
+    await wacht(520);
+    const s = svg(`viewBox="0 0 400 300" preserveAspectRatio="none"><defs><linearGradient id="st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1a18"/><stop offset=".85" stop-color="#4b463e"/><stop offset="1" stop-color="#2a2622"/></linearGradient></defs>
+      <path d="M0,0 H400 V250 L370,262 L330,248 L290,270 L240,255 L200,275 L150,252 L110,268 L60,250 L20,266 L0,255Z" fill="url(#st)"/>
+      <path d="M60,40 L90,120 L80,180 M250,20 L230,110 L270,200 M330,60 L350,150" stroke="#0c0b0a" stroke-width="4" fill="none"/>`, { left: '-5%', top: 0, width: '110%', height: '72%' });
+    await beweeg(s, [{ transform: 'translateY(-105%)' }, { transform: 'translateY(0)' }], 230, 'cubic-bezier(.6,0,1,1)');
+    geluid.boem(); schud(); flits(.8);
+    await wacht(1000);
+    await beweeg(s, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-15%)' }], 700);
+  },
+  async slangen() {
+    geluid.sis();
+    const ss = [];
+    for (let i = 0; i < 6; i++) {
+      const l = 140 + Math.random() * 160, k = ['#3d5a2a', '#5a4a1e', '#2a3f3a', '#6b2a1a'][i % 4];
+      const s = svg(`viewBox="0 0 60 ${l + 40}"><path d="M30,0 C10,${l * .25} 50,${l * .45} 30,${l * .7} S20,${l * .9} 30,${l}" fill="none" stroke="${k}" stroke-width="13" stroke-linecap="round"/>
+        <path d="M30,0 C10,${l * .25} 50,${l * .45} 30,${l * .7} S20,${l * .9} 30,${l}" fill="none" stroke="rgba(255,255,200,.18)" stroke-width="4" stroke-dasharray="3 9"/>
+        <ellipse cx="30" cy="${l + 8}" rx="15" ry="20" fill="${k}"/><circle cx="23" cy="${l + 14}" r="3.2" fill="#ffd23a"/><circle cx="37" cy="${l + 14}" r="3.2" fill="#ffd23a"/>
+        <path d="M30,${l + 27} l0,10 l-5,6 M30,${l + 37} l5,6" stroke="#c0201a" stroke-width="2.5" fill="none"/>`, { left: (4 + i * 16 + Math.random() * 6) + '%', top: 0, width: '17vw', maxWidth: '110px', height: (l / 3.4) + 'vh', transformOrigin: '50% 0' });
+      ss.push(s);
+      beweeg(s, [{ transform: 'translateY(-110%)' }, { transform: 'translateY(6%)' }, { transform: 'translateY(0) rotate(4deg)' }, { transform: 'translateY(0) rotate(-3deg)' }], 650 + i * 60, 'cubic-bezier(.3,1.4,.5,1)', i * 110);
+    }
+    await wacht(500); schud(); flits(.6);
+    await wacht(1300);
+    await Promise.all(ss.map(s => beweeg(s, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-60%)' }], 600, 'ease-in')));
+  },
+  async pijlen() {
+    geluid.klik(); await wacht(250);
+    const ps = [];
+    for (let i = 0; i < 9; i++) {
+      const links = i % 2 === 0, y = 18 + Math.random() * 60;
+      const s = svg(`viewBox="0 0 120 12"><line x1="0" y1="6" x2="100" y2="6" stroke="#3b2a1a" stroke-width="3"/><path d="M100,1 L120,6 L100,11Z" fill="#6a7a3a"/><path d="M0,1 L12,6 L0,11" fill="#c9c2b0"/>`,
+        { top: y + '%', left: 0, width: '60vw', height: '7vw', transform: links ? '' : 'scaleX(-1)' });
+      ps.push(s);
+      setTimeout(geluid.zoef, i * 70);
+      beweeg(s, links ? [{ transform: 'translateX(-40vw)' }, { transform: 'translateX(110vw)' }] : [{ transform: 'translateX(110vw) scaleX(-1)' }, { transform: 'translateX(-40vw) scaleX(-1)' }], 330, 'linear', i * 70);
+    }
+    await wacht(500); schud(); flits(.7);
+    await wacht(700); ps.forEach(p => p.remove());
+  },
+  async bijl() {
+    const s = svg(`viewBox="0 0 400 800"><line x1="200" y1="0" x2="200" y2="560" stroke="#2b2520" stroke-width="16"/>
+      <path d="M40,540 Q200,800 360,540 Q200,640 40,540Z" fill="#8d8a84" stroke="#2a2826" stroke-width="6"/><path d="M60,560 Q200,770 340,560" fill="none" stroke="#e8e4da" stroke-width="5" opacity=".8"/>`,
+      { left: '5vw', top: '-60vh', width: '90vw', height: '135vh', transformOrigin: '50% 0' });
+    geluid.zoef();
+    await beweeg(s, [{ transform: 'rotate(-38deg)' }, { transform: 'rotate(0deg)' }, { transform: 'rotate(30deg)' }], 560, 'cubic-bezier(.45,.05,.55,.95)');
+    geluid.klang(); schud(); flits(.9);
+    await beweeg(s, [{ transform: 'rotate(30deg)' }, { transform: 'rotate(-16deg)' }, { transform: 'rotate(5deg)' }], 1400, 'ease-in-out');
+    await beweeg(s, [{ opacity: 1 }, { opacity: 0 }], 500);
+  },
+  async boven() {
+    await anim(500, e => (donker = e * .6));
+    const s = svg(`viewBox="0 0 300 300"><defs><radialGradient id="kop" cx=".5" cy=".4"><stop offset="0" stop-color="#2f3d22"/><stop offset="1" stop-color="#0a0d07"/></radialGradient></defs>
+      <path d="M150,10 C60,10 20,90 30,160 C40,230 100,290 150,290 C200,290 260,230 270,160 C280,90 240,10 150,10Z" fill="url(#kop)"/>
+      <path d="M60,120 L130,140 L120,160 L60,145Z" fill="#ffd23a"/><path d="M240,120 L170,140 L180,160 L240,145Z" fill="#ffd23a"/>
+      <path d="M92,128 L96,152 M208,128 L204,152" stroke="#000" stroke-width="6"/>
+      <path d="M70,200 Q150,260 230,200 Q150,290 70,200Z" fill="#3a0606"/><path d="M95,212 L105,250 L112,218 M205,212 L195,250 L188,218" fill="#f2ead8"/>
+      <path d="M150,230 l0,40 l-10,16 M150,270 l10,16" stroke="#c0201a" stroke-width="5" fill="none"/>`, { left: '50%', top: '50%', width: '80vmin', height: '80vmin', marginLeft: '-40vmin', marginTop: '-40vmin' });
+    geluid.gil();
+    await beweeg(s, [{ transform: 'translateY(-90vh) scale(.3)', opacity: 1 }, { transform: 'translateY(0) scale(1.1)' }, { transform: 'translateY(4vh) scale(2.6)', opacity: 1 }], 520, 'cubic-bezier(.5,0,.8,1)');
+    schud(); flits(1); geluid.boem();
+    await wacht(250);
+    await Promise.all([beweeg(s, [{ opacity: 1 }, { opacity: 0 }], 300), anim(800, e => (donker = .6 * (1 - e)))]);
+  },
+};
+async function valstrik(i) {
+  const [, , soort] = K.vallen[i], v = (K.valSoorten || {})[soort] || { naam: 'Val', schreeuw: 'Val!' };
+  try { await (ANIM[soort] || ANIM.plafond)(); } catch (e) { console.error(e); }
+  schrik.innerHTML = ''; zak = 0; donker = 0;
+  $('#vSoort').textContent = v.naam; $('#vSchreeuw').textContent = v.schreeuw || 'Val!'; $('#vTekst').textContent = v.tekst || '';
+  $('#vSave').textContent = 'Iedereen: ' + (v.save || 'save') + (v.schade ? ' · ' + v.schade : '');
+  $('#valkaart').classList.add('aan');
+  await new Promise(r => ($('#vVerder').onclick = r));
+  $('#valkaart').classList.remove('aan');
 }
 async function binnenHal(h) {
   if (st.gezien.includes(h)) return;

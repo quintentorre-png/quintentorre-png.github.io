@@ -170,6 +170,27 @@ function steen(dm) {
   return (plaatjes[dm] = cv.toDataURL('image/png'));
 }
 
+
+// ---------- valstrikken: een gekraste X op de kaart ----------
+function tekenVallen(dm, lopers) {
+  let s = '';
+  const geraakt = {};
+  (lopers || []).forEach(l => (l.vallen || []).forEach(i => (geraakt[i] = (geraakt[i] || []).concat(l.naam || '?'))));
+  (K.vallen || []).forEach(([x, y, soort], i) => {
+    const cx = (x + .5) * C, cy = (y + .5) * C, r = C * .34, w = dm ? 5 : 6;
+    s += `<g transform="translate(${cx},${cy}) rotate(${(i * 37) % 20 - 10})">
+      <path d="M${-r},${-r} L${r},${r} M${r},${-r} L${-r},${r}" stroke="#2a0705" stroke-width="${w + 5}" stroke-linecap="round" opacity=".6"/>
+      <path d="M${-r},${-r + 2} Q0,${-1} ${r},${r} M${r - 1},${-r} Q1,0 ${-r},${r - 1}" fill="none" stroke="${geraakt[i] ? '#ff5a3c' : '#b3261e'}" stroke-width="${w}" stroke-linecap="round"/></g>`;
+    if (dm) {
+      const v = (K.valSoorten || {})[soort] || {};
+      s += `<text x="${cx}" y="${cy + C * .9}" text-anchor="middle" class="klein rood" stroke="#111" stroke-width="4" paint-order="stroke">${esc(v.naam || soort)}</text>`;
+      if (geraakt[i]) s += `<circle cx="${cx}" cy="${cy}" r="${C * .5}" fill="none" stroke="#ff5a3c" stroke-width="3" stroke-dasharray="4 4"/>`;
+    }
+  });
+  return s;
+}
+const valOp = (x, y) => (K.vallen || []).findIndex(v => v[0] === x && v[1] === y);
+
 const M = 60, TOP = 130;   // marge rond het doolhof
 function tekenKaart(opt = {}) {
   if (!opt.dm && K.spelerAfbeelding) {   // eigen (gescheurde) spelerskaart als plaatje
@@ -190,6 +211,7 @@ function tekenKaart(opt = {}) {
   <text x="${VW / 2}" y="108" text-anchor="middle" class="sub">${dm ? esc(K.ondertitel) + ' · ' : ''}1 vak = 5 voet</text>
   <g transform="translate(${M},${TOP})"><g transform="${rot}">
   <image href="${steen(dm)}" width="${BW}" height="${BH}"/>`;
+  s += tekenVallen(dm, opt.lopers);
   if (!dm) {
     // verscheurde stukken: gekartelde gaten met een verbrand randje
     const R = rng(42);
@@ -331,5 +353,5 @@ function maakNet(code, opts = {}) {
 }
 
 const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 20) || 'speler';
-window.KD = { K, G, W, H, C, M, TOP, DX, DY, RICHTING, rng, afstand, hallen, startCel, esc, keuzes, stap, nieuweStaat, plekNaam, routeTekst, tekenKaart, tekenZicht, pijl, maakZoombaar, maakNet, slug, key, open, halVan };
+window.KD = { K, G, W, H, C, M, TOP, DX, DY, RICHTING, rng, afstand, hallen, startCel, esc, keuzes, stap, nieuweStaat, plekNaam, routeTekst, tekenKaart, tekenZicht, pijl, maakZoombaar, maakNet, slug, key, open, halVan, valOp };
 })();
