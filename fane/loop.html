@@ -458,10 +458,10 @@ async function aanval(i, groot) {
 if (/[?&]debug/.test(location.search)) window.__kd = { zet(x, y, d) { st.x = x; st.y = y; st.dir = d; px = x + .5; py = y + .5; ang = HOEK[d]; toonKnoppen(); }, open: (x, y) => open(x, y) };
 const opties = () => [0, 1, 2, 3].filter(d => open(st.x + DX[d], st.y + DY[d]));
 async function ga(dir) {
-  if (bezig) return; bezig = true; verbergKnoppen(); $('#tekst').classList.remove('aan');
+  if (bezig) return; bezig = true; $('#tekst').classList.remove('aan');
   wachtendeAanval = null;
   await draai(dir);
-  for (let n = 0; n < 200; n++) {
+  do {   // één stap per druk
     const blok = muurOp(st.x + DX[st.dir], st.y + DY[st.dir]);
     if (blok >= 0) {   // de muurvreter: daar kom je niet langs
       const w = st.wezens[blok];
@@ -474,12 +474,8 @@ async function ga(dir) {
     const v = valOp(st.x, st.y);
     if (v >= 0 && !st.vallen.includes(v)) { st.vallen.push(v); bewaar(); meld(); await valstrik(v); break; }
     const h = halVan(st.x, st.y);
-    if (h) { await binnenHal(h); break; }
-    const vooruit = opties().filter(d => d !== (st.dir + 2) % 4);
-    if (vooruit.length !== 1) break;              // splitsing of doodlopend: stoppen
-    if (vooruit[0] !== st.dir) await draai(vooruit[0], true);   // de gang buigt: je loopt de bocht mee
-    if (n % 3 === 2) meld();
-  }
+    if (h) await binnenHal(h);
+  } while (false);
   if (wachtendeAanval) { const r = wachtendeAanval; wachtendeAanval = null; await aanval(r.i, r.groot); }
   bewaar(); meld(); bezig = false;
   if (halVan(st.x, st.y) === K.uitgang) return gewonnen();
@@ -625,7 +621,7 @@ for (const k of NAAM) $('#k-' + k).innerHTML = KD.pijl(PIJL[k], k === 'terug' ? 
 function toonKnoppen() {
   const kan = {}; for (const d of opties()) kan[NAAM[(d - st.dir + 4) % 4]] = d;
   for (const k of NAAM) {
-    const b = $('#k-' + k); b.classList.remove('uit'); b.classList.toggle('dicht', kan[k] == null); b.classList.remove('aan');
+    const b = $('#k-' + k); b.classList.remove('uit'); b.classList.toggle('dicht', kan[k] == null);
     b.onclick = kan[k] == null ? null : () => ga(kan[k]);
   }
   $('#k-kijk').classList.remove('uit');
@@ -636,7 +632,8 @@ function verbergKnoppen() { NAAM.forEach(k => $('#k-' + k).classList.remove('aan
 
 // ---------- toetsenbord: pijltjes (of WASD), spatie = kijk achter je, Enter = verder ----------
 addEventListener('keydown', e => {
-  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.repeat && !['ArrowUp', 'w', 'W'].includes(e.key)) return;   // pijl omhoog ingedrukt houden = doorlopen
   if ($('#valkaart').classList.contains('aan')) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#vVerder').click(); } return; }
   const k = { ArrowUp: 'rechtdoor', w: 'rechtdoor', W: 'rechtdoor', ArrowLeft: 'links', a: 'links', A: 'links', ArrowRight: 'rechts', d: 'rechts', D: 'rechts',
     ArrowDown: 'terug', s: 'terug', S: 'terug', ' ': 'kijk', k: 'kijk', K: 'kijk' }[e.key];
