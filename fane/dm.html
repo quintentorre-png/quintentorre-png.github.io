@@ -171,7 +171,7 @@ $('#toonQr').onclick = () => {
 
 // ---------- toestand ----------
 const SLEUTEL = 'kd-dm-doolhof-' + code;
-const nieuw = () => Object.assign(nieuweStaat(), { spoor: [], klok: K.klokMax, toonKlok: false, toonSpoor: true, routeAuto: false, draai: [90, 180, 270][Math.random() * 3 | 0], terug: [] });
+const nieuw = () => Object.assign(nieuweStaat(), { spoor: [], klok: K.klokMax, toonKlok: false, toonSpoor: true, routeAuto: false, draai: 90, terug: [] });
 let st = JSON.parse(localStorage.getItem(SLEUTEL) || 'null') || nieuw();
 if (st.draai == null) st.draai = 180;
 let vraag = null, stemmen = {}, aanwezig = {}, spelerkaart = false, slangpad = false;
@@ -226,7 +226,7 @@ function paneel() {
   $('#voorlees').textContent = tekst || '';
   $('#halkaart').innerHTML = h ? halKaart(h) : '';
   const sl = lijst.find(u => u.slang);
-  $('#slangregel').innerHTML = sl && lijst.length > 1 ? `🐍 De slangenkop kijkt: <b>${esc(sl.label)}</b> (de kortste weg naar ${esc(hallen[K.uitgang].naam)})` : '';
+  $('#slangregel').innerHTML = sl && lijst.length > 1 ? `🐍 De slangenkop kijkt: <b>${esc(sl.label)}</b> (de kortste weg naar ${esc(hallen[K.uitgang].naam)})${K.slangLiegt ? '<br><small>' + esc(K.slangLiegt) + '</small>' : ''}` : '';
   const vak = $('#uitgangen'); vak.innerHTML = '';
   lijst.forEach(u => {
     const n = u.naar, doel = n.hal ? hallen[n.hal].naam : n.dood ? 'doodlopend' : 'splitsing';

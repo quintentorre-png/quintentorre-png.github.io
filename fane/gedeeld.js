@@ -151,7 +151,7 @@ function steen(dm) {
     if (!dm && h.verborgen) continue;
     const xs = h.cellen.map(c => c[0]), ys = h.cellen.map(c => c[1]);
     const x0 = Math.min(...xs) * C, y0 = Math.min(...ys) * C, x1 = (Math.max(...xs) + 1) * C, y1 = (Math.max(...ys) + 1) * C, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    for (const [px, py] of [[x0 + 14, y0 + 14], [x1 - 14, y0 + 14], [x0 + 14, y1 - 14], [x1 - 14, y1 - 14]]) {
+    if (x1 - x0 >= 3 * C && y1 - y0 >= 3 * C && !h.finale) for (const [px, py] of [[x0 + 14, y0 + 14], [x1 - 14, y0 + 14], [x0 + 14, y1 - 14], [x1 - 14, y1 - 14]]) {
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(px + 2, py + 3, 8, 0, 7); g.fill();
       g.fillStyle = '#8d8a82'; g.beginPath(); g.arc(px, py, 8, 0, 7); g.fill(); g.strokeStyle = '#3a3936'; g.lineWidth = 2; g.stroke();
     }
@@ -192,7 +192,7 @@ function tekenKaart(opt = {}) {
     if (!dm && h.verborgen) continue;
     const ys = h.cellen.map(c => c[1]);
     s += `<text x="${(h.cx + .5) * C}" y="${(Math.max(...ys) + 1) * C - 10}" text-anchor="middle" class="halnaam">${esc((h.nr ? h.nr + ' · ' : '') + h.naam)}</text>`;
-    if (dm && h.verborgen) s += `<text x="${(h.cx + .5) * C}" y="${Math.min(...ys) * C + 26}" text-anchor="middle" class="klein rood">niet op hun kaart</text>`;
+    if (h.verborgen) s += `<text x="${(h.cx + .5) * C}" y="${(Math.max(...ys) + 1) * C + 14}" text-anchor="middle" class="klein rood">geheim</text>`;
   }
   if (dm && st) {
     if (opt.slangpad) {   // kortste weg naar de uitgang vanaf hier
