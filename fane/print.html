@@ -19,8 +19,8 @@
 <script src="kaart.js"></script>
 <script src="gedeeld.js"></script>
 <script>
-const d = +(new URLSearchParams(location.search).get('draai') || 0);
-if (d % 180 && !KD.K.spelerAfbeelding) { const st = document.createElement('style'); st.textContent = '@page { size: A4 landscape; } #vak { width: 281mm; height: 194mm; }'; document.head.appendChild(st); }
+const q = new URLSearchParams(location.search).get('draai'); const d = q == null ? (KD.K.spelerDraai || 0) : +q;
+if (d % 180) { const st = document.createElement('style'); st.textContent = '@page { size: A4 landscape; } #vak { width: 281mm; height: 194mm; }'; document.head.appendChild(st); }
 document.getElementById('vak').innerHTML = KD.tekenKaart({ dm: false, draai: d });
 </script>
 </body>

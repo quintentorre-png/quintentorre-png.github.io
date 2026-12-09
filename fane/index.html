@@ -102,8 +102,7 @@ const $ = s => document.querySelector(s);
 const P = new URLSearchParams(location.search);
 const opslag = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} };
 
-let code = (P.get('k') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-if (code) opslag('kd-code', code); else code = opslag('kd-code') || '';
+let code = (P.get('k') || 'ubtao').toLowerCase().replace(/[^a-z0-9]/g, '');
 let naam = opslag('kd-naam') || '';
 let net = null, vraag = null, mijnKeuze = null, laatsteBericht = sessionStorage.getItem('kd-bericht') || '';
 

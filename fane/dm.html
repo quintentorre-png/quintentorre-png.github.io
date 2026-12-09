@@ -79,7 +79,13 @@
   </section>
 
   <section>
-    <h2>Hier zijn ze</h2>
+    <h2>Waar ze lopen <span class="r">link B</span></h2>
+    <div id="loperslijst"></div>
+    <div class="rij" style="margin-top:8px"><button class="knop klein rood" id="resetLopers">Terug naar de dropplek</button></div>
+  </section>
+
+  <section>
+    <h2>Hier zijn ze <span class="r">stemmen</span></h2>
     <p id="kamernaam"></p>
     <p id="kamersub"></p>
     <div class="voorlees" id="voorlees"></div>
@@ -158,9 +164,8 @@ const P = new URLSearchParams(location.search);
 document.title = 'DM · ' + K.titel;
 
 // ---------- code ----------
-let code = (P.get('k') || localStorage.getItem('kd-dm-code') || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+let code = (P.get('k') || 'ubtao').toLowerCase().replace(/[^a-z0-9]/g, '');
 if (!code) { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; code = 'slang' + Array.from({ length: 4 }, () => a[Math.random() * a.length | 0]).join(''); }
-localStorage.setItem('kd-dm-code', code);
 $('#code').textContent = code;
 const spelerUrl = new URL('./?k=' + code + (P.get('lokaal') ? '&lokaal=1' : ''), location.href).href;
 $('#kopieer').onclick = async () => { try { await navigator.clipboard.writeText(spelerUrl); melding('Link gekopieerd'); } catch (e) { prompt('Spelerslink', spelerUrl); } };
@@ -174,7 +179,7 @@ const SLEUTEL = 'kd-dm-doolhof-' + code;
 const nieuw = () => Object.assign(nieuweStaat(), { spoor: [], klok: K.klokMax, toonKlok: false, toonSpoor: true, routeAuto: false, draai: 90, terug: [] });
 let st = JSON.parse(localStorage.getItem(SLEUTEL) || 'null') || nieuw();
 if (st.draai == null) st.draai = 180;
-let vraag = null, stemmen = {}, aanwezig = {}, spelerkaart = false, slangpad = false;
+let vraag = null, stemmen = {}, aanwezig = {}, lopers = {}, spelerkaart = false, slangpad = false;
 const bewaar = () => localStorage.setItem(SLEUTEL, JSON.stringify(st));
 const momentopname = () => { const { terug, ...rest } = st; return JSON.parse(JSON.stringify(rest)); };
 
@@ -182,7 +187,7 @@ const momentopname = () => { const { terug, ...rest } = st; return JSON.parse(JS
 let zoom = null, vbBewaard = null;
 function tekenOpnieuw() {
   const vak = $('#kaartvak'), oud = vak.querySelector('svg.kaart'); if (oud && zoom) vbBewaard = zoom.vb.slice(); if (oud) oud.remove();
-  vak.insertAdjacentHTML('beforeend', tekenKaart({ dm: !spelerkaart, st: spelerkaart ? null : st, slangpad, draai: st.draai }));
+  vak.insertAdjacentHTML('beforeend', tekenKaart({ dm: !spelerkaart, st: spelerkaart || Object.keys(lopers).length ? null : st, slangpad, lopers: Object.values(lopers) }));
   const svg = vak.querySelector('svg.kaart'); zoom = maakZoombaar(svg); if (vbBewaard) zoom.vb = vbBewaard;
   let neer; svg.addEventListener('pointerdown', e => (neer = [e.clientX, e.clientY]));
   svg.addEventListener('click', e => {
@@ -237,8 +242,8 @@ function paneel() {
   });
   let kh = ''; for (let i = 0; i < K.klokMax; i++) kh += `<i class="${i < st.klok ? '' : 'weg'}"></i>`;
   $('#klok').innerHTML = kh + '<span class="kop"></span><b>' + st.klok + ' / ' + K.klokMax + '</b>';
-  $('#draai').parentElement.style.display = K.spelerAfbeelding ? 'none' : '';
-  $('#draai').value = String(st.draai); $('#printLink').href = 'print.html?draai=' + st.draai;
+  $('#draai').parentElement.style.display = 'none';
+  $('#draai').value = String(st.draai); $('#printLink').href = 'print.html';
   $('#toonKlok').checked = st.toonKlok; $('#toonSpoor').checked = st.toonSpoor; $('#routeAuto').checked = st.routeAuto;
   $('#geschiedenis').innerHTML = st.spoor.length ? st.spoor.map((s, i) => (i + 1) + '. ' + esc(s.label)).join(' · ') : 'Nog niet gelopen.';
   $('#ongedaan').disabled = !st.terug.length;
@@ -278,6 +283,14 @@ $('#routeAuto').onchange = e => { st.routeAuto = e.target.checked; bewaar(); };
 const net = maakNet(code, { status: ok => $('#dot').classList.toggle('ok', ok), verbonden: () => stuurStatus() });
 function stuur(t, m) { net.stuur(t, m); }
 function stuurStatus() { stuur('status', { klok: st.klok, klokMax: K.klokMax, toonKlok: st.toonKlok, spoor: st.toonSpoor ? st.spoor : null, draai: st.draai }); }
+net.on('loper/+', (m, r) => { if (m) lopers[r[1]] = m; else delete lopers[r[1]]; lopersPaneel(); clearTimeout(window.__lt); window.__lt = setTimeout(tekenOpnieuw, 150); });
+function lopersPaneel() {
+  const vak = $('#loperslijst'); const l = Object.entries(lopers);
+  if (!l.length) { vak.innerHTML = '<span style="opacity:.6;font-size:14px">Nog niemand loopt. Link B: loop.html</span>'; return; }
+  vak.innerHTML = l.map(([k, m]) => { const h = halVan(m.x, m.y); const oud = Date.now() - (m.t || 0) > 3 * 60000; return `<div class="uitgang"><span class="dot ${oud ? '' : 'ok'}"></span><span class="lbl">${esc(m.naam || '?')}</span><span class="naar">${h ? esc(hallen[h].naam) : 'vak ' + m.x + ', ' + m.y} · ${(m.stappen || 0) * 5} voet</span><button class="knop klein" data-weg="${esc(k)}">×</button></div>`; }).join('');
+  vak.querySelectorAll('[data-weg]').forEach(b => (b.onclick = () => { stuur('loper/' + b.dataset.weg, null); }));
+}
+$('#resetLopers').onclick = () => { if (confirm('Alle lopers terug naar de dropplek?')) stuur('reset', { id: Date.now().toString(36) }); };
 net.on('hier/+', (m, r) => { if (m) aanwezig[r[1]] = m; else delete aanwezig[r[1]]; spelersPaneel(); });
 net.on('stem/+', (m, r) => { if (m && vraag && m.vraag === vraag.id) stemmen[r[1]] = m; else delete stemmen[r[1]]; stemPaneel(); spelersPaneel(); });
 net.on('vraag', m => { if (!vraag && m && m.open) { vraag = m; stemPaneel(); } });
@@ -335,7 +348,7 @@ $('#berichtStuur').onclick = () => { zend($('#bericht').value.trim()); $('#beric
 $('#voorleesStuur').onclick = () => zend($('#voorlees').textContent);
 let mt; function melding(t) { const el = $('#toast'); el.textContent = t; el.classList.add('aan'); clearTimeout(mt); mt = setTimeout(() => el.classList.remove('aan'), 1800); }
 
-tekenOpnieuw(); paneel(); spelersPaneel(); alleHallen();
+tekenOpnieuw(); paneel(); spelersPaneel(); alleHallen(); lopersPaneel();
 })();
 </script>
 </body>

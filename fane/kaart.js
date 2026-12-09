@@ -18,8 +18,11 @@ window.KAART = {
   titel: 'De Kronkels van Ubtao',
   ondertitel: '30 · onder de bloedpoel van de Fane',
   spelerTitel: 'Wat Ubtao verbergt',   // titel boven de spelerskaart
-  spelerAfbeelding: 'spelerskaart.jpg',  // de gescheurde kaart uit het finale-doc (kwartslag rechtsom, met 3 nep-openingen)
-  spelerAfbeeldingMaat: [624, 792],      // laat deze twee regels weg om de kaart door de app te laten tekenen
+  spelerDraai: 90,               // hoe de spelerskaart gedraaid is (0, 90, 180, 270): zo weten ze het noorden niet
+  // Verscheurde stukken op de spelerskaart: [x, y, grootte] in vakken van het tekenraster
+  scheuren: [[4, 3, 2.2], [19, 5, 1.8], [7, 12, 1.6], [21, 13, 2.0], [15, 1, 1.4], [2, 16, 1.7]],
+  // Link B (zelf lopen): hier wordt de groep gedropt, altijd op dezelfde plek
+  drop: { x: 13, y: 17, kijk: 'west' },
   startHal: 'Z',                 // waar de groep binnenkomt (of zet een S in het doolhof)
   startKijkrichting: 'zuid',
   slangLiegt: 'Rol een d6: bij 1-2 wijst de slangenkop de verkeerde kant op.',     // noord, oost, zuid of west

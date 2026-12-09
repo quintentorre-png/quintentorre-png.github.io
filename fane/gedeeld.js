@@ -177,7 +177,7 @@ function tekenKaart(opt = {}) {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${iw} ${ih}" class="kaart" preserveAspectRatio="xMidYMid meet"><image href="${esc(K.spelerAfbeelding)}" width="${iw}" height="${ih}"/></svg>`;
   }
   const dm = !!opt.dm, st = opt.st, BW = W * C, BH = H * C;
-  const draai = dm ? 0 : ((opt.draai || 0) % 360 + 360) % 360, staand = draai % 180 === 0;
+  const draai = dm ? 0 : (((opt.draai ?? K.spelerDraai ?? 0)) % 360 + 360) % 360, staand = draai % 180 === 0;
   const KW = staand ? BW : BH, KH = staand ? BH : BW, VW = KW + 2 * M, VH = KH + TOP + M;
   const rot = { 0: '', 90: `translate(${BH},0) rotate(90)`, 180: `translate(${BW},${BH}) rotate(180)`, 270: `translate(0,${BW}) rotate(270)` }[draai];
   let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}" class="kaart" preserveAspectRatio="xMidYMid meet">
@@ -190,7 +190,18 @@ function tekenKaart(opt = {}) {
   <text x="${VW / 2}" y="108" text-anchor="middle" class="sub">${dm ? esc(K.ondertitel) + ' · ' : ''}1 vak = 5 voet</text>
   <g transform="translate(${M},${TOP})"><g transform="${rot}">
   <image href="${steen(dm)}" width="${BW}" height="${BH}"/>`;
-  if (!dm) return s + '</g></g></svg>';
+  if (!dm) {
+    // verscheurde stukken: gekartelde gaten met een verbrand randje
+    const R = rng(42);
+    (K.scheuren || []).forEach(([cx, cy, gr]) => {
+      const pts = []; const n = 14 + (R() * 6 | 0);
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, r = gr * C * (0.45 + R() * 0.45); pts.push([(cx + .5) * C + Math.cos(a) * r * 1.2, (cy + .5) * C + Math.sin(a) * r]); }
+      const d = 'M' + pts.map(p => p[0].toFixed(0) + ',' + p[1].toFixed(0)).join(' L') + 'Z';
+      s += `<path d="${d}" fill="none" stroke="#6b4a22" stroke-width="16" opacity=".55" filter="url(#gloed)"/>
+        <path d="${d}" fill="#141416" stroke="#8a6a3a" stroke-width="3"/>`;
+    });
+    return s + '</g></g></svg>';
+  }
   if (!startHal) s += `<g transform="translate(${(startCel[0] + .5) * C},${(startCel[1] + .5) * C})"><circle r="11" fill="none" stroke="#5ff0e6" stroke-width="3"/><text y="${C - 2}" text-anchor="middle" class="klein lab">ingang</text></g>`;
   for (const h of Object.values(hallen)) {
     if (!dm && h.verborgen) continue;
@@ -209,6 +220,15 @@ function tekenKaart(opt = {}) {
     const px = st.hal ? (hallen[st.hal].cx + .5) * C : (st.x + .5) * C, py = st.hal ? (hallen[st.hal].cy + .5) * C : (st.y + .5) * C;
     s += `<circle cx="${px}" cy="${py}" r="34" fill="#ffb12e" opacity=".75" filter="url(#gloed)" class="puls"/>
       <g transform="translate(${px},${py}) rotate(${st.kijk * 90})"><path d="M0,-32 L12,-9 L-12,-9Z" fill="#b5212a" stroke="#111" stroke-width="3"/><circle r="13" fill="#b5212a" stroke="#fff3d6" stroke-width="4"/></g>`;
+  }
+  if (dm && opt.lopers) {
+    const kleuren = ['#5ff0e6', '#ff7ad9', '#ffd166', '#8bff7a', '#a78bfa', '#ff8a5c'];
+    opt.lopers.forEach((l, i) => {
+      const k = kleuren[i % kleuren.length], px = (l.x + .5) * C, py = (l.y + .5) * C;
+      if (l.pad && l.pad.length > 1) s += `<polyline points="${l.pad.map(p => (p[0] + .5) * C + ',' + (p[1] + .5) * C).join(' ')}" fill="none" stroke="${k}" stroke-width="5" stroke-linejoin="round" opacity=".55"/>`;
+      s += `<g transform="translate(${px},${py})"><circle r="26" fill="${k}" opacity=".35" filter="url(#gloed)"/><g transform="rotate(${(l.dir || 0) * 90})"><path d="M0,-28 L10,-8 L-10,-8Z" fill="${k}" stroke="#111" stroke-width="2"/></g>
+        <circle r="11" fill="${k}" stroke="#111" stroke-width="3"/><text y="-34" text-anchor="middle" class="klein" fill="${k}" stroke="#111" stroke-width="4" paint-order="stroke">${esc(l.naam || '?')}</text></g>`;
+    });
   }
   s += `</g></g><g transform="translate(${VW - 100},${TOP + KH - 80})" opacity=".85"><circle r="44" fill="rgba(20,20,22,.55)" stroke="#b9b4a6" stroke-width="1.5"/>
     <path d="M0,-52 L8,0 L0,52 L-8,0Z" fill="#d8d3c4"/><path d="M-52,0 L0,-8 L52,0 L0,8Z" fill="#8f8a7c"/><text y="-58" text-anchor="middle" class="klein lab">N</text></g>`;
@@ -311,5 +331,5 @@ function maakNet(code, opts = {}) {
 }
 
 const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '').slice(0, 20) || 'speler';
-window.KD = { K, W, H, C, M, TOP, hallen, startCel, esc, keuzes, stap, nieuweStaat, plekNaam, routeTekst, tekenKaart, tekenZicht, pijl, maakZoombaar, maakNet, slug, key, open, halVan };
+window.KD = { K, G, W, H, C, M, TOP, DX, DY, RICHTING, rng, afstand, hallen, startCel, esc, keuzes, stap, nieuweStaat, plekNaam, routeTekst, tekenKaart, tekenZicht, pijl, maakZoombaar, maakNet, slug, key, open, halVan };
 })();
