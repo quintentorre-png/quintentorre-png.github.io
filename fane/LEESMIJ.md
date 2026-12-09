@@ -20,3 +20,6 @@ Koppeling via de publieke MQTT-broker van HiveMQ (zoals de Sint-show), standaard
 
 ## Achtervolgers
 `wezens` in kaart.js: `[x, y, soort, wacht]`. Ze bewegen in real time (`secPerVak` per soort), via de kortste weg naar de speler. `wacht` = seconden voordat ze gaan volgen; na een respawn gaan ze meteen. Raken ze je, dan volgt een aanvalsanimatie en staat het wezen `stilNaAanval` seconden stil. De klok pauzeert tijdens valstrikken, aanvallen en als de app op de achtergrond staat. De DM doodt ze op link C met ☠ (topic `dood`). Plaatjes: brute.png, muurwezen.jpg.
+
+## Retro-look (link B)
+loop.html rendert op lage resolutie (200 of 320 pixels breed) met pixel-texturen uit `pix/` (steen, slangenreliëf, Dendar-fresco, offernis, gloeiende glyphs, vloer, plafond) en licht dat in 16 banden wegzakt. Brute: `pix/brute_loop.png` (8 frames) en `pix/brute_aanval.png` (9 frames), gemaakt met Pixellab op basis van Q's plaatje. Muurvreter: `pix/muurvreter.png`. De muurvreter is onpasseerbaar; zit je klem in een doodlopend stuk, dan perst hij je erdoorheen (grote aanval).

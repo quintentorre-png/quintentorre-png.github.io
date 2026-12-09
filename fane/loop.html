@@ -9,21 +9,22 @@
 <link rel="stylesheet" href="stijl.css">
 <style>
   html, body { background: #000; overflow: hidden; touch-action: manipulation; }
-  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
   #knoppen { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 18px); display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: auto auto;
     gap: 10px; padding: 0 14px; pointer-events: none; }
-  .rk { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 6px; border-radius: 16px; font-family: 'Cinzel', serif; font-weight: 700; font-size: 14px;
-    color: #e9fffd; background: rgba(10, 14, 16, .62); border: 1.5px solid rgba(95, 240, 230, .55); box-shadow: 0 0 18px rgba(95, 240, 230, .18), inset 0 0 12px rgba(95, 240, 230, .08);
-    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+  .rk { pointer-events: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 0; font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; font-size: 13px; letter-spacing: .04em; text-transform: uppercase;
+    color: #ffcf6a; text-shadow: 2px 2px 0 #000; background: #3a3128; border: 3px solid; border-color: #6e604f #1c1712 #1c1712 #6e604f; box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #2a231c;
+    opacity: 0; transform: translateY(8px); transition: opacity .15s steps(3), transform .15s steps(3); }
+  .rk:active { border-color: #1c1712 #6e604f #6e604f #1c1712; background: #2c251e; }
   .rk.aan { opacity: 1; transform: none; }
   .rk.uit { visibility: hidden; }
-  .rk svg { color: #5ff0e6; filter: drop-shadow(0 0 6px rgba(95, 240, 230, .7)); }
+  .rk svg { color: #ff8a2a; filter: drop-shadow(2px 2px 0 #000); }
   #k-links { grid-column: 1; grid-row: 1; } #k-rechtdoor { grid-column: 2; grid-row: 1; } #k-rechts { grid-column: 3; grid-row: 1; } #k-terug { grid-column: 2; grid-row: 2; padding: 8px 6px; font-size: 12px; } #k-kijk { grid-column: 3; grid-row: 2; padding: 8px 6px; font-size: 12px; }
   .aanvalbeeld { position: absolute; left: 50%; top: 50%; transform-origin: 50% 80%; }
-  #tekst { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 16%); transform: translate(-50%, -10px); width: min(88vw, 460px); text-align: center; font-style: italic; font-size: 19px; line-height: 1.35;
-    color: #efe6d2; text-shadow: 0 2px 8px #000, 0 0 2px #000; opacity: 0; transition: opacity .8s, transform .8s; pointer-events: none; }
+  #tekst { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 16%); transform: translate(-50%, -10px); width: min(88vw, 460px); text-align: center; font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; font-size: 16px; line-height: 1.35;
+    color: #ffcf6a; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000; opacity: 0; transition: opacity .8s, transform .8s; pointer-events: none; }
   #tekst.aan { opacity: 1; transform: translate(-50%, 0); }
-  #boven { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; font-family: 'Cinzel'; font-size: 12px; color: rgba(233, 255, 253, .6); }
+  #boven { position: fixed; top: calc(env(safe-area-inset-top) + 8px); left: 12px; right: 12px; display: flex; align-items: center; gap: 8px; font-family: 'Courier New', ui-monospace, monospace; font-weight: 900; text-transform: uppercase; font-size: 12px; color: #ffcf6a; text-shadow: 2px 2px 0 #000; }
   #boven .r { margin-left: auto; }
   .scherm { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center;
     background: radial-gradient(ellipse at 50% 60%, #241a10, #000 70%); }
@@ -117,79 +118,102 @@ function verbind() {
   setInterval(meld, 30000);
 }
 
-// ---------- textuur ----------
-const TEX = 128;
-const tex = document.createElement('canvas'); tex.width = tex.height = TEX;
-(() => {
-  const g = tex.getContext('2d'), R = rng(3);
-  g.fillStyle = '#2a2724'; g.fillRect(0, 0, TEX, TEX);
-  const rij = 22;
-  for (let y = 0, r = 0; y < TEX; y += rij, r++) {
-    const off = r % 2 ? 0 : 22;
-    for (let x = -off; x < TEX; x += 44) {
-      const v = 70 + R() * 30;
-      g.fillStyle = `rgb(${v + 6},${v + 2},${v - 6})`; g.fillRect(x + 2, y + 2, 40, rij - 4);
-      for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${R() < .5 ? '0,0,0' : '255,240,220'},${R() * .12})`; g.fillRect(x + 2 + R() * 38, y + 2 + R() * (rij - 6), 1 + R() * 4, 1 + R() * 3); }
-      g.fillStyle = 'rgba(255,240,220,.08)'; g.fillRect(x + 2, y + 2, 40, 2);
-      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 2, y + rij - 4, 40, 2);
-    }
+// ---------- retro-beeld: lage resolutie, pixel-texturen, licht dat in banden wegzakt (zoals early-90s shooters) ----------
+const LAGEN = 16, TS = 64;
+const laad = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function lichtReeks(img, gloed) {
+  const uit = [];
+  for (let i = 0; i < LAGEN; i++) {
+    const l = i / (LAGEN - 1), c = document.createElement('canvas'); c.width = TS; c.height = TS; const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, TS, TS); g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = `rgba(6,3,2,${(1 - l).toFixed(3)})`; g.fillRect(0, 0, TS, TS);
+    g.fillStyle = `rgba(255,130,50,${(l * .1).toFixed(3)})`; g.fillRect(0, 0, TS, TS);
+    if (gloed) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .25 + .75 * (1 - l); g.drawImage(gloed, 0, 0, TS, TS); }
+    uit.push(c);
   }
-  // gebeitelde slang hier en daar
-  g.strokeStyle = 'rgba(20,18,16,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(20, 96); g.bezierCurveTo(40, 70, 60, 120, 84, 90); g.bezierCurveTo(96, 76, 104, 84, 108, 78); g.stroke();
-})();
-
-// ---------- plaatjes van de achtervolgers (vooraf in lichtniveaus) ----------
+  return uit;
+}
+function pixels(img) { const c = document.createElement('canvas'); c.width = TS; c.height = TS; const g = c.getContext('2d'); g.drawImage(img, 0, 0, TS, TS); return new Uint32Array(g.getImageData(0, 0, TS, TS).data.buffer); }
+function vlakReeks(px) {   // vloer/plafond: per lichtniveau een donkerder kopie (RGBA little-endian)
+  const uit = [];
+  for (let i = 0; i < LAGEN; i++) {
+    const l = i / (LAGEN - 1), a = new Uint32Array(px.length);
+    for (let k = 0; k < px.length; k++) { const c = px[k]; const r = Math.min(255, (c & 255) * l + 255 * l * .06), g = ((c >> 8) & 255) * l + 130 * l * .05, b = ((c >> 16) & 255) * l;
+      a[k] = 0xff000000 | (b << 16) | (g << 8) | r; }
+    uit.push(a);
+  }
+  return uit;
+}
+const TEXN = ['steen', 'slang', 'fresco', 'offer', 'glyph'];
+const muurTex = [], vlak = {};
+let beeldKlaar = false;
 const beelden = {};
-for (const [k, v] of Object.entries(WS)) {
-  const img = new Image(); img.src = v.beeld;
-  const b = beelden[k] = { img, muur: !!v.muur, klaar: false, lagen: [] };
-  img.onload = () => {
-    b.w = img.naturalWidth; b.h = img.naturalHeight;
-    for (let i = 0; i <= 10; i++) {
-      const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d');
-      g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = `rgba(4,2,1,${(1 - i / 10).toFixed(2)})`; g.fillRect(0, 0, b.w, b.h);
-      g.fillStyle = `rgba(255,150,70,${(i / 10 * .14).toFixed(2)})`; g.fillRect(0, 0, b.w, b.h);
-      b.lagen.push(c);
-    }
-    b.klaar = true;
-  };
+(async () => {
+  const [glyphG] = await Promise.all([laad('pix/glyph_gloed.png')]);
+  for (const n of TEXN) { const img = await laad('pix/' + n + '.png'); muurTex.push(lichtReeks(img, n === 'glyph' ? glyphG : null)); }
+  vlak.vloer = vlakReeks(pixels(await laad('pix/vloer.png')));
+  vlak.plafond = vlakReeks(pixels(await laad('pix/plafond.png')));
+  const loop = await laad('pix/brute_loop.png'), slag = await laad('pix/brute_aanval.png'), mv = await laad('pix/muurvreter.png');
+  beelden.brute = { img: loop, n: 8, fw: loop.width / 8, fh: loop.height, slag, sn: 9, sw: slag.width / 9, sh: slag.height };
+  beelden.muur = { img: mv, n: 1, fw: mv.width, fh: mv.height, muur: true };
+  beeldKlaar = true;
+})();
+// welke textuur een muurvlak krijgt: vaste "willekeur" per vlak
+function texVan(mx, my, kant) {
+  let h = Math.imul(mx, 73856093) ^ Math.imul(my, 19349663) ^ Math.imul(kant + 1, 83492791); h = Math.imul(h ^ (h >>> 13), 1274126177); h = ((h ^ (h >>> 16)) >>> 0) % 100;
+  return h < 60 ? 0 : h < 74 ? 1 : h < 84 ? 2 : h < 93 ? 3 : 4;
 }
 
-// herkenningspunt: hangende lantaarn met blauw vuur (zelf getekend, licht zelf op)
+// herkenningspunt: hangende lantaarn met blauw vuur (pixelig, licht zelf op)
 (() => {
-  const c = document.createElement('canvas'); c.width = 120; c.height = 300; const g = c.getContext('2d');
-  g.strokeStyle = '#4a443c'; g.lineWidth = 5;
-  for (let y = 0; y < 130; y += 18) { g.beginPath(); g.ellipse(60, y + 9, y / 18 % 2 ? 3 : 6, 9, 0, 0, 7); g.stroke(); }
-  const vlam = g.createRadialGradient(60, 225, 2, 60, 215, 42); vlam.addColorStop(0, '#f2ffff'); vlam.addColorStop(.35, '#6ff6ff'); vlam.addColorStop(1, 'rgba(20,120,200,0)');
-  g.fillStyle = 'rgba(40,140,160,.35)'; g.fillRect(28, 160, 64, 110);
-  g.fillStyle = vlam; g.beginPath(); g.moveTo(60, 262); g.bezierCurveTo(30, 240, 40, 205, 60, 172); g.bezierCurveTo(80, 205, 90, 240, 60, 262); g.fill();
-  g.fillStyle = '#2b2724'; g.beginPath(); g.moveTo(20, 160); g.lineTo(100, 160); g.lineTo(80, 136); g.lineTo(40, 136); g.closePath(); g.fill();
-  g.fillRect(22, 266, 76, 14); g.fillStyle = '#3a3530'; g.fillRect(54, 124, 12, 14);
-  g.strokeStyle = '#2b2724'; g.lineWidth = 6; for (const x of [28, 49, 71, 92]) { g.beginPath(); g.moveTo(x, 160); g.lineTo(x, 268); g.stroke(); }
-  g.fillStyle = '#d8d2c4'; g.beginPath(); g.ellipse(60, 286, 13, 10, 0, 0, 7); g.fill(); g.fillStyle = '#111'; g.fillRect(53, 283, 5, 5); g.fillRect(63, 283, 5, 5);
-  beelden.lantaarn = { klaar: true, w: c.width, h: c.height, lagen: [c], plafond: true };
+  const c = document.createElement('canvas'); c.width = 24; c.height = 60; const g = c.getContext('2d');
+  g.fillStyle = '#4a443c'; for (let y = 0; y < 26; y += 4) g.fillRect(y % 8 ? 11 : 10, y, y % 8 ? 2 : 4, 3);
+  g.fillStyle = '#2b2724'; g.fillRect(5, 26, 14, 3); g.fillRect(4, 29, 16, 2); g.fillRect(4, 52, 16, 3);
+  g.fillStyle = '#1d5a66'; g.fillRect(6, 31, 12, 21);
+  g.fillStyle = '#6ff6ff'; g.fillRect(9, 36, 6, 13); g.fillStyle = '#e8ffff'; g.fillRect(11, 40, 2, 8);
+  g.fillStyle = '#2b2724'; for (const x of [5, 9, 14, 18]) g.fillRect(x, 31, 1, 21);
+  g.fillStyle = '#d8d2c4'; g.fillRect(9, 55, 6, 5); g.fillStyle = '#111'; g.fillRect(10, 57, 1, 1); g.fillRect(13, 57, 1, 1);
+  beelden.lantaarn = { img: c, n: 1, fw: 24, fh: 60, plafond: true, gloeit: true };
 })();
-const lantaarns = ((K.herkenning || {}).cellen || []).map(([x, y]) => ({ x, y, s: 'lantaarn' }));
+const lantaarns = ((K.herkenning || {}).cellen || []).map(([x, y]) => ({ x, y, s: 'lantaarn', f: 1, vx: x, vy: y }));
 
-// ---------- tekenen (raycaster) ----------
+// ---------- tekenen (raycaster op lage resolutie) ----------
 const cv = $('#cv'), ctx = cv.getContext('2d');
-let Wc = 0, Hc = 0;
-function maat() { const dpr = Math.min(2, devicePixelRatio || 1); const sch = Math.min(1, 520 / innerWidth); Wc = cv.width = Math.round(innerWidth * dpr * sch); Hc = cv.height = Math.round(innerHeight * dpr * sch); }
+let Wc = 0, Hc = 0, fb = null, fb32 = null;
+function maat() {
+  const W0 = innerWidth > innerHeight ? 320 : 200;
+  Wc = cv.width = W0; Hc = cv.height = Math.round(W0 * innerHeight / innerWidth);
+  fb = ctx.createImageData(Wc, Hc); fb32 = new Uint32Array(fb.data.buffer); ctx.imageSmoothingEnabled = false;
+}
 addEventListener('resize', maat); maat();
 const muur = (x, y) => !open(x, y);
-const zbuf = [];
+const zbuf = new Float32Array(1024);
+let pijn = 0, kantel = 0, knijp = 0, spatten = [];
+const tmp = document.createElement('canvas'), tg = tmp.getContext('2d');
+const lichtOp = (d, flik) => Math.max(0, Math.min(LAGEN - 1, Math.floor(Math.min(1, 1.3 * flik / (1 + d * d * .32)) * (LAGEN - 1))));
 function teken(t) {
-  const flik = 1 + Math.sin(t / 90) * .04 + Math.sin(t / 37) * .03 + (Math.random() - .5) * .03;
-  const hor = Hc * .5 + Math.sin(bob) * Hc * .012 - zak * Hc * 1.1;
-  const dX = Math.cos(ang), dY = Math.sin(ang), fov = .62 * Math.max(1, Wc / Hc * 1.25);
-  const plX = -dY * fov, plY = dX * fov;
-  // plafond en vloer
-  let g = ctx.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, '#000'); g.addColorStop(1, '#15110d'); ctx.fillStyle = g; ctx.fillRect(0, 0, Wc, hor);
-  g = ctx.createLinearGradient(0, hor, 0, Hc); g.addColorStop(0, '#060504'); g.addColorStop(.6, '#1d1813'); g.addColorStop(1, `rgb(${Math.round(88 * flik)},${Math.round(68 * flik)},${Math.round(48 * flik)})`); ctx.fillStyle = g; ctx.fillRect(0, hor, Wc, Hc - hor);
+  const flik = 1 + Math.sin(t / 90) * .05 + Math.sin(t / 37) * .03 + (Math.random() - .5) * .04;
+  const hor = Math.round(Hc * .5 + Math.sin(bob) * Hc * .012 - zak * Hc * 1.1 + kantel * Hc * .08);
+  const dX = Math.cos(ang), dY = Math.sin(ang), fov = .62 * Math.max(1, Wc / Hc * 1.25) * (1 - knijp * .7);
+  const plX = -dY * fov, plY = dX * fov, K0 = Math.min(Hc, Wc * 1.15);
+  // vloer en plafond, pixel voor pixel
+  fb32.fill(0xff000000);
+  if (vlak.vloer && vlak.plafond) {
+    const r0x = dX - plX, r0y = dY - plY, r1x = dX + plX, r1y = dY + plY;
+    for (let y = 0; y < Hc; y++) {
+      const p = y - hor; if (p === 0) continue;
+      const vloer = p > 0, afst = (.5 * K0) / Math.abs(p);
+      if (afst > 14) continue;
+      const lv = lichtOp(afst, flik); if (lv === 0) continue;
+      const bron = (vloer ? vlak.vloer : vlak.plafond)[lv];
+      let fx = px + afst * r0x, fy = py + afst * r0y; const sx = afst * (r1x - r0x) / Wc, sy = afst * (r1y - r0y) / Wc;
+      let o = y * Wc;
+      for (let x = 0; x < Wc; x++, fx += sx, fy += sy) fb32[o + x] = bron[((fy * TS) & 63) * TS + ((fx * TS) & 63)];
+    }
+  }
+  ctx.putImageData(fb, 0, 0);
   // muren
-  const kol = 2;
-  for (let x = 0; x < Wc; x += kol) {
+  for (let x = 0; x < Wc; x++) {
     const cam = 2 * x / Wc - 1, rx = dX + plX * cam, ry = dY + plY * cam;
     let mx = Math.floor(px), my = Math.floor(py);
     const ddx = Math.abs(1 / rx), ddy = Math.abs(1 / ry);
@@ -199,13 +223,11 @@ function teken(t) {
     for (let n = 0; n < 64; n++) { if (sdx < sdy) { sdx += ddx; mx += sx; kant = 0; } else { sdy += ddy; my += sy; kant = 1; } if (muur(mx, my)) break; }
     const dist = Math.max(.05, kant === 0 ? sdx - ddx : sdy - ddy);
     zbuf[x] = dist;
-    const h = Math.min(Hc, Wc * 1.15) / dist, top = hor - h / 2;
+    const h = K0 / dist, top = hor - h / 2;
     let wx = kant === 0 ? py + dist * ry : px + dist * rx; wx -= Math.floor(wx);
-    ctx.drawImage(tex, Math.min(TEX - 1, wx * TEX | 0), 0, 1, TEX, x, top, kol, h);
-    const licht = Math.min(1, 1.15 * flik / (1 + dist * dist * .75)) * (kant ? .75 : 1);
-    ctx.fillStyle = `rgba(4,2,1,${(1 - licht).toFixed(3)})`; ctx.fillRect(x, top, kol, h);
-    ctx.fillStyle = `rgba(255,150,70,${(licht * .16).toFixed(3)})`; ctx.fillRect(x, top, kol, h);
-    ctx.fillStyle = `rgba(95,240,230,${(licht * .5).toFixed(3)})`; ctx.fillRect(x, top + h - 2, kol, 2);   // blauwe gloed onderaan de muur
+    if ((kant === 0 && rx > 0) || (kant === 1 && ry < 0)) wx = 1 - wx;
+    let lv = lichtOp(dist, flik) - (kant ? 2 : 0); if (lv < 0) continue;
+    if (muurTex.length === TEXN.length) ctx.drawImage(muurTex[texVan(mx, my, kant * 2 + (kant ? (ry > 0) : (rx > 0)))][lv], (wx * TS) | 0, 0, 1, TS, x, top, 1, h);
   }
   // het ei (als je het kunt zien)
   const E = hallen[K.uitgang];
@@ -213,76 +235,82 @@ function teken(t) {
     const ex = E.cx + .5 - px, ey = E.cy + .5 - py, inv = 1 / (plX * dY - dX * plY);
     const tx = inv * (dY * ex - dX * ey), tz = inv * (-plY * ex + plX * ey);
     if (tz > .2) {
-      const sxp = Wc / 2 * (1 + tx / tz), sh = Math.min(Hc, Wc * 1.15) / tz * .9, sw = sh * .62;
-      const zicht = zbuf[Math.max(0, Math.min(Wc - 2, Math.round(sxp / kol) * kol))] > tz - .5;
-      if (zicht) {
-        const gl = ctx.createRadialGradient(sxp, hor + sh * .1, 0, sxp, hor + sh * .1, sw * 1.6);
-        gl.addColorStop(0, `rgba(120,190,255,${(.55 * flik).toFixed(2)})`); gl.addColorStop(1, 'rgba(40,90,200,0)');
-        ctx.fillStyle = gl; ctx.fillRect(sxp - sw * 2, hor - sh, sw * 4, sh * 2);
-        const eg = ctx.createRadialGradient(sxp - sw * .12, hor - sh * .05, 1, sxp, hor + sh * .1, sw * .6);
-        eg.addColorStop(0, '#bfe6ff'); eg.addColorStop(.3, '#2f5f9c'); eg.addColorStop(1, '#05070c');
-        ctx.fillStyle = eg; ctx.beginPath(); ctx.ellipse(sxp, hor + sh * .12, sw * .38, sh * .34, 0, 0, 7); ctx.fill();
+      const sxp = Wc / 2 * (1 + tx / tz), sh = K0 / tz * .9, sw = sh * .62;
+      if (zbuf[Math.max(0, Math.min(Wc - 1, Math.round(sxp)))] > tz - .5) {
+        ctx.fillStyle = `rgba(80,150,255,${(.35 * flik).toFixed(2)})`; ctx.fillRect(Math.round(sxp - sw), Math.round(hor - sh * .4), Math.round(sw * 2), Math.round(sh * .9));
+        ctx.fillStyle = '#05070c'; ctx.beginPath(); ctx.ellipse(sxp, hor + sh * .12, sw * .38, sh * .34, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#2f5f9c'; ctx.beginPath(); ctx.ellipse(sxp - sw * .06, hor + sh * .06, sw * .26, sh * .24, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#bfe6ff'; ctx.fillRect(Math.round(sxp - sw * .14), Math.round(hor - sh * .08), Math.max(1, Math.round(sw * .08)), Math.max(1, Math.round(sh * .1)));
       }
     }
   }
-  // achtervolgers (ver naar dichtbij)
-  const lijst = [];
-  for (const w of st.wezens.concat(lantaarns)) {
-    const plaatje = beelden[w.s]; if (!plaatje || !plaatje.klaar) continue;
-    const [wx, wy] = w.f == null ? [w.x, w.y] : wezenPos(w);
-    const ex = wx + .5 - px, ey = wy + .5 - py, inv = 1 / (plX * dY - dX * plY);
-    const tx = inv * (dY * ex - dX * ey), tz = inv * (-plY * ex + plX * ey);
-    if (tz > .5) lijst.push({ w, plaatje, tx, tz });
+  // wezens en lantaarns (ver naar dichtbij)
+  if (beeldKlaar) {
+    const lijst = [];
+    for (const w of st.wezens.concat(lantaarns)) {
+      const b = beelden[w.s]; if (!b) continue;
+      const [wx, wy] = w.toon || wezenPos(w);
+      const ex = wx + .5 - px, ey = wy + .5 - py, inv = 1 / (plX * dY - dX * plY);
+      const tx = inv * (dY * ex - dX * ey), tz = inv * (-plY * ex + plX * ey);
+      if (tz > .35) lijst.push({ w, b, tx, tz });
+    }
+    lijst.sort((a, b) => b.tz - a.tz);
+    for (const { w, b, tx, tz } of lijst) {
+      const wh = K0 / tz, sxp = Wc / 2 * (1 + tx / tz);
+      let bron = b.img, fx = 0, fw = b.fw, fh = b.fh, sw, sh, top;
+      if (b.muur) { sw = Wc / (2 * fov * tz) * (w.groei || 1); sh = wh * (w.groei || 1); top = hor - sh / 2; }
+      else if (b.plafond) { sh = wh * .62; sw = sh * fw / fh; top = hor - wh / 2; }
+      else {
+        const actief = st.klok >= w.wachtTot && st.klok >= w.stilTot;
+        if (w.slagFrame != null) { bron = b.slag; fw = b.sw; fh = b.sh; fx = w.slagFrame * fw; }
+        else if (st.klok < w.stilTot) { bron = b.slag; fw = b.sw; fh = b.sh; fx = 8 * fw; }
+        else fx = (actief ? Math.floor(t / 110) % b.n : 0) * fw;
+        sh = wh * 1.0; sw = sh * fw / fh; top = hor + wh / 2 - sh;
+      }
+      tmp.width = fw; tmp.height = fh; tg.imageSmoothingEnabled = false; tg.drawImage(bron, fx, 0, fw, fh, 0, 0, fw, fh);
+      if (!b.gloeit) { const l = lichtOp(tz, flik) / (LAGEN - 1); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = `rgba(6,3,2,${(1 - l).toFixed(3)})`; tg.fillRect(0, 0, fw, fh);
+        if (w.flits) { tg.fillStyle = `rgba(255,60,40,${w.flits})`; tg.fillRect(0, 0, fw, fh); } tg.globalCompositeOperation = 'source-over'; }
+      const x0 = sxp - sw / 2;
+      for (let x = Math.max(0, Math.floor(x0)); x < Math.min(Wc, x0 + sw); x++) {
+        if (zbuf[x] < tz - .45) continue;
+        ctx.drawImage(tmp, Math.min(fw - 1, ((x - x0) / sw * fw) | 0), 0, 1, fh, x, Math.round(top), 1, Math.round(sh));
+      }
+      const zicht = zbuf[Math.max(0, Math.min(Wc - 1, Math.round(sxp)))] > tz - .45;
+      if (b.gloeit && zicht) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(40,150,170,${(.22 * flik).toFixed(2)})`; ctx.fillRect(Math.round(sxp - sw * 1.4), Math.round(top + sh * .35), Math.round(sw * 2.8), Math.round(sh * .7)); ctx.globalCompositeOperation = 'source-over'; }
+      if (b.muur && zicht) { ctx.fillStyle = `rgba(150,255,80,${(.9 * flik).toFixed(2)})`; const e = Math.max(1, Math.round(sw * .035)); for (const ox of [.47, .56]) ctx.fillRect(Math.round(x0 + ox * sw), Math.round(top + .2 * sh), e, e); }
+    }
   }
-  lijst.sort((a, b) => b.tz - a.tz);
-  for (const { w, plaatje, tx, tz } of lijst) {
-    const wh = Math.min(Hc, Wc * 1.15) / tz, sxp = Wc / 2 * (1 + tx / tz);
-    let sw, sh, top;
-    if (plaatje.muur) { sw = Wc / (2 * fov * tz); sh = wh; top = hor - wh / 2; }
-    else if (plaatje.plafond) { sh = wh * .62; sw = sh * plaatje.w / plaatje.h; top = hor - wh / 2 + Math.sin(t / 700) * sh * .01; }
-    else { sh = wh * .92; sw = sh * plaatje.w / plaatje.h; top = hor + wh / 2 - sh + Math.sin(t / 260 + tz) * sh * .006; }
-    const licht = Math.min(1, 1.25 * flik / (1 + tz * tz * (plaatje.muur ? .22 : .3))), niveau = plaatje.lagen[Math.max(0, Math.min(plaatje.lagen.length - 1, Math.round(licht * (plaatje.lagen.length - 1))))];
-    const x0 = sxp - sw / 2;
-    for (let x = Math.max(0, Math.floor(x0 / kol) * kol); x < Math.min(Wc, x0 + sw); x += kol) {
-      if (zbuf[x] < tz - .45) continue;
-      const u = (x - x0) / sw; ctx.drawImage(niveau, Math.max(0, u * plaatje.w), 0, Math.max(1, plaatje.w * kol / sw), plaatje.h, x, top, kol, sh);
-    }
-    if (plaatje.plafond && zbuf[Math.max(0, Math.min(Wc - 2, Math.round(sxp / kol) * kol))] > tz - .45) {
-      ctx.globalCompositeOperation = 'lighter'; const gy = top + sh * .72, r = sh * .55;
-      const gg = ctx.createRadialGradient(sxp, gy, 0, sxp, gy, r); gg.addColorStop(0, `rgba(110,240,255,${(.55 * flik).toFixed(2)})`); gg.addColorStop(1, 'rgba(30,120,200,0)');
-      ctx.fillStyle = gg; ctx.fillRect(sxp - r, gy - r, 2 * r, 2 * r); ctx.globalCompositeOperation = 'source-over';
-    }
-    if (plaatje.muur && zbuf[Math.max(0, Math.min(Wc - 2, Math.round(sxp / kol) * kol))] > tz - .45) {
-      ctx.globalCompositeOperation = 'lighter';
-      for (const [ox, oy] of [[.522, .29], [.592, .29]]) { const gx = x0 + ox * sw, gy = top + oy * sh, r = sw * .07; const gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, r); gg.addColorStop(0, `rgba(160,255,90,${(.9 * flik).toFixed(2)})`); gg.addColorStop(1, 'rgba(60,200,40,0)'); ctx.fillStyle = gg; ctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); }
-      ctx.globalCompositeOperation = 'source-over';
-    }
-  }
-  // fakkellicht en vignet
-  const fx = Wc * .82, fy = Hc * .78 + Math.sin(bob) * Hc * .01;
-  g = ctx.createRadialGradient(Wc * .55, Hc * .62, Hc * .12 * flik, Wc * .5, Hc * .55, Hc * .85);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.93)'); ctx.fillStyle = g; ctx.fillRect(0, 0, Wc, Hc);
-  ctx.globalCompositeOperation = 'lighter';
-  g = ctx.createRadialGradient(fx, fy - Hc * .1, 0, fx, fy - Hc * .1, Hc * .5 * flik); g.addColorStop(0, 'rgba(255,140,50,.22)'); g.addColorStop(1, 'rgba(255,120,40,0)');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, Wc, Hc);
-  ctx.globalCompositeOperation = 'source-over';
-  // de fakkel zelf
-  const s = Hc / 900;
-  ctx.save(); ctx.translate(fx, fy); ctx.rotate(-.18 + Math.sin(bob * .5) * .03);
-  let hg = ctx.createLinearGradient(-14 * s, 0, 14 * s, 0); hg.addColorStop(0, '#2a1a0e'); hg.addColorStop(.5, '#5a3a20'); hg.addColorStop(1, '#22150b');
-  ctx.fillStyle = hg; ctx.fillRect(-13 * s, -40 * s, 26 * s, 320 * s);
-  ctx.fillStyle = '#3b3b3e'; ctx.fillRect(-18 * s, -52 * s, 36 * s, 22 * s); ctx.fillRect(-16 * s, -10 * s, 32 * s, 10 * s);
+  // fakkel (onderin, pixelig)
+  const s = Hc / 900, fx = Wc * .8, fy = Hc * .8 + Math.sin(bob) * Hc * .012 + kantel * Hc * .05;
+  ctx.save(); ctx.translate(Math.round(fx), Math.round(fy)); ctx.rotate(-.18 + Math.sin(bob * .5) * .03);
+  ctx.fillStyle = '#4a2e18'; ctx.fillRect(-13 * s, -40 * s, 26 * s, 320 * s); ctx.fillStyle = '#2a1a0e'; ctx.fillRect(4 * s, -40 * s, 9 * s, 320 * s);
+  ctx.fillStyle = '#3b3b3e'; ctx.fillRect(-18 * s, -52 * s, 36 * s, 22 * s);
+  const kl = ['#ff5a14', '#ffb02e', '#fff0b0'];
   for (let i = 0; i < 3; i++) {
-    const w = (46 - i * 13) * s * flik, hh = (120 - i * 30) * s * (flik + Math.sin(t / (60 + i * 17)) * .08);
-    const fg = ctx.createRadialGradient(0, -60 * s, 0, 0, -70 * s, hh);
-    fg.addColorStop(0, ['rgba(255,240,200,.95)', 'rgba(255,220,120,.95)', 'rgba(255,255,230,1)'][i]); fg.addColorStop(1, ['rgba(255,90,20,0)', 'rgba(255,140,40,0)', 'rgba(255,200,120,0)'][i]);
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(-w, -50 * s); ctx.quadraticCurveTo(-w * .9, -50 * s - hh * .6, Math.sin(t / 70 + i) * 8 * s, -50 * s - hh); ctx.quadraticCurveTo(w * .9, -50 * s - hh * .6, w, -50 * s); ctx.closePath(); ctx.fill();
+    const w = (46 - i * 14) * s * flik, hh = (120 - i * 32) * s * (flik + Math.sin(t / (60 + i * 17)) * .1);
+    ctx.fillStyle = kl[i]; ctx.beginPath(); ctx.moveTo(-w, -50 * s); ctx.lineTo(-w * .5 + Math.sin(t / 50 + i) * 4 * s, -50 * s - hh * .55); ctx.lineTo(Math.sin(t / 70 + i) * 8 * s, -50 * s - hh); ctx.lineTo(w * .6, -50 * s - hh * .5); ctx.lineTo(w, -50 * s); ctx.closePath(); ctx.fill();
   }
   ctx.restore();
+  // pijn: rood scherm en bloedspatten
+  if (pijn > 0) { ctx.fillStyle = `rgba(200,0,0,${Math.min(.6, pijn * .55).toFixed(3)})`; ctx.fillRect(0, 0, Wc, Hc); }
+  for (const sp of spatten) { ctx.fillStyle = `rgba(${sp.k},0,0,${Math.min(1, sp.a).toFixed(2)})`; for (const [ox, oy, r] of sp.d) ctx.fillRect(Math.round(sp.x + ox), Math.round(sp.y + oy), r, r); }
   if (donker > 0) { ctx.fillStyle = `rgba(0,0,0,${Math.min(1, donker)})`; ctx.fillRect(0, 0, Wc, Hc); }
 }
+function bloed(n = 5) {
+  for (let i = 0; i < n; i++) {
+    const x = Math.random() * Wc, y = Math.random() * Hc * .8, d = [];
+    for (let j = 0; j < 22; j++) { const a = Math.random() * 7, r = Math.random() * 12; d.push([Math.cos(a) * r, Math.sin(a) * r + (j > 16 ? j : 0), 1 + (Math.random() * 3 | 0)]); }
+    spatten.push({ x, y, d, a: 1.4, k: 120 + (Math.random() * 80 | 0) });
+  }
+}
 let vorigeT = 0;
-function lus(t) { const dt = Math.min(100, vorigeT ? t - vorigeT : 0); vorigeT = t; tik(dt); teken(t); requestAnimationFrame(lus); }
+function lus(t) {
+  const dt = Math.min(100, vorigeT ? t - vorigeT : 0); vorigeT = t; tik(dt);
+  pijn = Math.max(0, pijn - dt / 650); kantel = Math.max(0, kantel - dt / 450);
+  for (const sp of spatten) sp.a -= dt / 1800; spatten = spatten.filter(sp => sp.a > 0);
+  try { teken(t); } catch (e) { console.error(e); }
+  requestAnimationFrame(lus);
+}
 requestAnimationFrame(lus);
 
 // ---------- bewegen ----------
@@ -308,7 +336,7 @@ async function stapVooruit() {
   st.x = nx; st.y = ny; px = nx + .5; py = ny + .5; st.pad.push([nx, ny]); st.stappen++; bob = 0;
 }
 // ---------- de wezens: real time, kortste weg naar de speler ----------
-let gestart = false, aanvalBezig = false, wachtendeAanval = -1, laatsteGrom = 0, laatsteMeld = 0, laatsteBewaar = 0, afCache = null;
+let gestart = false, aanvalBezig = false, wachtendeAanval = null, laatsteGrom = 0, laatsteMeld = 0, laatsteBewaar = 0, afCache = null;
 const wezenPos = w => { const f = Math.min(1, w.f); return [w.vx + (w.x - w.vx) * f, w.vy + (w.y - w.vy) * f]; };
 function afstanden() {
   const k = st.x + ',' + st.y; if (afCache && afCache.k === k) return afCache.af;
@@ -342,12 +370,13 @@ function tik(dt) {
   if (nu - laatsteBewaar > 2000) { laatsteBewaar = nu; bewaar(); }
   if (raak >= 0) {
     const w = st.wezens[raak]; w.stilTot = st.klok + (K.stilNaAanval || 6) * 1000;
-    // hij wankelt een vak terug, weg van de speler
+    const groot = !!(WS[w.s] || {}).muur && klem(w);
+    // hij wankelt een vak terug, weg van de speler (behalve als de muur je platdrukt)
     let terug = (w.vx !== st.x || w.vy !== st.y) && open(w.vx, w.vy) ? [w.vx, w.vy] : null;
     if (!terug) for (let d = 0; d < 4; d++) { const nx = st.x + DX[d], ny = st.y + DY[d]; if (open(nx, ny) && (d !== st.dir || !terug)) terug = [nx, ny]; }
-    if (terug) { w.x = terug[0]; w.y = terug[1]; } w.vx = w.x; w.vy = w.y; w.f = 1;
-    if (bezig) wachtendeAanval = raak;
-    else { bezig = true; verbergKnoppen(); aanval(raak).then(() => { bezig = false; toonKnoppen(); }); }
+    if (terug && !groot) { w.x = terug[0]; w.y = terug[1]; w.vx = w.x; w.vy = w.y; w.f = 1; }
+    if (bezig) wachtendeAanval = { i: raak, groot };
+    else { bezig = true; verbergKnoppen(); aanval(raak, groot).then(() => { bezig = false; toonKnoppen(); }); }
   }
 }
 function grom(soort, sterk) {
@@ -355,40 +384,82 @@ function grom(soort, sterk) {
   if (soort === 'muur') { ruis(1.4, 'lowpass', 260, .5 * sterk, 90); ruis(.5, 'bandpass', 900, .25 * sterk); return; }
   toon('sawtooth', 75, 48, 1.2, .22 * sterk); toon('sawtooth', 82, 55, 1.1, .16 * sterk); ruis(1.0, 'lowpass', 300, .35 * sterk, 120);
 }
-async function aanval(i) {
-  const w = st.wezens[i], v = WS[w.s] || {}, b = beelden[w.s];
-  aanvalBezig = true; st.aanvallen.push([i, Date.now()]); bewaar(); meld();
-  const img = document.createElement('img'); img.src = v.beeld; img.className = 'aanvalbeeld'; schrik.appendChild(img);
-  if (b && b.muur) {
-    Object.assign(img.style, { height: '120vh', marginLeft: '-41vh', marginTop: '-60vh' });
-    grom('muur', 1); geluid.gil();
-    await beweeg(img, [{ transform: 'scale(.15)', filter: 'brightness(.2)' }, { transform: 'scale(1.15)', filter: 'brightness(1)' }], 380, 'cubic-bezier(.5,0,.9,1)');
-    const kl = svg(`viewBox="0 0 300 300" preserveAspectRatio="none"><path d="M60,20 L120,290 M120,10 L180,290 M180,15 L240,285" stroke="#9a0d08" stroke-width="16" stroke-linecap="round"/><path d="M60,20 L120,290 M120,10 L180,290 M180,15 L240,285" stroke="#ff5a3c" stroke-width="5" stroke-linecap="round"/>`, { inset: 0, width: '100%', height: '100%' });
-    schud(); flits(1); geluid.zoef();
-    beweeg(kl, [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], 160, 'linear');
-    await wacht(800);
-    await Promise.all([beweeg(img, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.3)' }], 500), beweeg(kl, [{ opacity: 1 }, { opacity: 0 }], 600)]);
+// zit de speler klem in een doodlopend stuk, met dit wezen als enige uitweg?
+function blokCellen(w) { return [[w.x, w.y], [w.vx, w.vy]].filter(([x, y]) => !(x === st.x && y === st.y)); }
+function zak_(w) {
+  const blok = new Set(blokCellen(w).map(([x, y]) => x + ',' + y)), gezien = new Set([st.x + ',' + st.y]), q = [[st.x, st.y]];
+  while (q.length) { const [x, y] = q.shift(); for (let d = 0; d < 4; d++) { const nx = x + DX[d], ny = y + DY[d], k = nx + ',' + ny; if (open(nx, ny) && !blok.has(k) && !gezien.has(k)) { gezien.add(k); q.push([nx, ny]); } } }
+  return gezien;
+}
+function klem(w) {
+  const z = zak_(w); if (z.size > 40) return false;
+  for (const k of z) { const [x, y] = k.split(',').map(Number); if (halVan(x, y)) return false; let n = 0; for (let d = 0; d < 4; d++) if (open(x + DX[d], y + DY[d])) n++; if (n >= 3) return false; }
+  return true;
+}
+function muurOp(x, y) { return st.wezens.findIndex(w => (WS[w.s] || {}).muur && ((w.x === x && w.y === y) || (w.vx === x && w.vy === y && w.f < .5))); }
+const draaiNaar = async (doel, ms) => { const van = ang; let d = doel - van; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; if (Math.abs(d) > .02) await anim(ms || (Math.abs(d) > 2 ? 280 : 200), e => (ang = van + d * e)); };
+function treffer(sterk) {
+  pijn = sterk; kantel = sterk; bloed(Math.round(4 + sterk * 5)); schud(); geluid.boem();
+  try { navigator.vibrate && navigator.vibrate([120, 40, 200]); } catch (e) {}
+}
+async function aanval(i, groot) {
+  const w = st.wezens[i], v = WS[w.s] || {};
+  aanvalBezig = true; st.aanvallen.push([i, Date.now()]); bewaar(); meld(); verbergKnoppen();
+  const [wx, wy] = wezenPos(w);
+  // draai je om naar wat je aanvalt, ook als het van achteren komt
+  const kijk = Math.atan2(wy + .5 - py, wx + .5 - px);
+  if (Math.hypot(wx + .5 - px, wy + .5 - py) > .05) { geluid.zoef(); await draaiNaar(kijk); }
+  const r = ang, doel = [px - .5 + Math.cos(r) * (v.muur ? .95 : .85), py - .5 + Math.sin(r) * (v.muur ? .95 : .85)], van = [wx, wy];
+  await anim(160, e => (w.toon = [van[0] + (doel[0] - van[0]) * e, van[1] + (doel[1] - van[1]) * e]));
+  if (v.muur) {
+    grom('muur', 1);
+    if (groot) {
+      geluid.gil();
+      await anim(700, e => { w.groei = 1 + e * .8; knijp = e; donker = Math.max(0, e - .4) * 1.6; });
+      treffer(1.6); geluid.boem(); await wacht(250); geluid.boem(); bloed(10);
+      // je wordt erdoorheen geplet en komt er aan de andere kant uit
+      const zak2 = zak_(w); let uit = null;
+      for (const [cx, cy] of [[w.x, w.y], [w.vx, w.vy]]) for (let d = 0; d < 4; d++) { const nx = cx + DX[d], ny = cy + DY[d]; if (!uit && open(nx, ny) && !zak2.has(nx + ',' + ny) && !(nx === w.x && ny === w.y) && !(nx === w.vx && ny === w.vy)) uit = [nx, ny, d]; }
+      if (!uit && !zak2.has(w.vx + ',' + w.vy)) uit = [w.vx, w.vy, st.dir];
+      if (uit) { st.x = uit[0]; st.y = uit[1]; st.dir = uit[2]; px = st.x + .5; py = st.y + .5; ang = HOEK[st.dir]; st.pad.push([st.x, st.y]); afCache = null; }
+      w.toon = null; w.groei = 1;
+      await anim(700, e => { knijp = 1 - e; donker = 1 - e; });
+      knijp = 0; donker = 0;
+    } else {
+      await anim(260, e => (w.groei = 1 + e * .45));
+      treffer(1); w.flits = .6;
+      await wacht(380); w.flits = 0;
+      await anim(300, e => (w.groei = 1.45 - e * .45));
+    }
   } else {
-    Object.assign(img.style, { height: '95vh', marginLeft: '-40vh', marginTop: '-50vh' });
-    grom('brute', 1);
-    await beweeg(img, [{ transform: 'translateX(30vw) scale(.3) rotate(8deg)', filter: 'brightness(.2)' }, { transform: 'translateX(0) scale(1.05) rotate(-4deg)', filter: 'brightness(1)' }], 420, 'cubic-bezier(.4,0,.8,1)');
-    geluid.zoef();
-    await beweeg(img, [{ transform: 'scale(1.05) rotate(-4deg)' }, { transform: 'scale(1.9) rotate(-28deg) translate(10vw,-4vh)' }], 180, 'cubic-bezier(.6,0,1,1)');
-    geluid.boem(); schud(); flits(1);
-    await wacht(650);
-    await beweeg(img, [{ opacity: 1 }, { opacity: 0, transform: 'scale(2.2) rotate(-30deg)' }], 450);
+    // morgenster: opheffen, en dan neer
+    for (let f = 0; f <= 8; f++) {
+      w.slagFrame = f;
+      if (f === 6) { treffer(1); w.flits = .35; }
+      await wacht(f < 3 ? 70 : f < 6 ? 110 : 90);
+    }
+    w.flits = 0; await wacht(250); w.slagFrame = null;
   }
-  schrik.innerHTML = ''; aanvalBezig = false;
-  vertel(v.muur ? 'De muur grijpt je. En laat dan, grommend, weer los.' : 'De ' + (v.naam || 'brute').toLowerCase() + ' slaat toe. Hij wankelt, en blijft even staan.');
+  w.toon = null; w.groei = 1;
+  await draaiNaar(HOEK[st.dir], 260); ang = HOEK[st.dir];
+  aanvalBezig = false; bewaar(); meld();
+  vertel(groot ? 'De muur perst je door zich heen. Alles kraakt. Maar je bent erlangs.' : v.muur ? 'De muur slaat je terug. Hier kom je niet langs.' : 'De ' + (v.naam || 'brute').toLowerCase() + ' slaat toe. Hij wankelt, en blijft even staan.');
 }
 const opties = () => [0, 1, 2, 3].filter(d => open(st.x + DX[d], st.y + DY[d]));
 async function ga(dir) {
   if (bezig) return; bezig = true; verbergKnoppen(); $('#tekst').classList.remove('aan');
-  wachtendeAanval = -1;
+  wachtendeAanval = null;
   await draai(dir);
   for (let n = 0; n < 200; n++) {
+    const blok = muurOp(st.x + DX[st.dir], st.y + DY[st.dir]);
+    if (blok >= 0) {   // de muurvreter: daar kom je niet langs
+      const w = st.wezens[blok];
+      if (st.klok >= w.stilTot) { w.stilTot = st.klok + (K.stilNaAanval || 6) * 1000; await aanval(blok, false); }
+      else { geluid.boem(); schud(); vertel('Een muur van vlees en steen. Hier kom je niet langs.'); }
+      break;
+    }
     await stapVooruit();
-    if (wachtendeAanval >= 0) { const r = wachtendeAanval; wachtendeAanval = -1; await aanval(r); break; }
+    if (wachtendeAanval) { const r = wachtendeAanval; wachtendeAanval = null; await aanval(r.i, r.groot); break; }
     const v = valOp(st.x, st.y);
     if (v >= 0 && !st.vallen.includes(v)) { st.vallen.push(v); bewaar(); meld(); await valstrik(v); break; }
     const h = halVan(st.x, st.y);
@@ -398,7 +469,7 @@ async function ga(dir) {
     if (vooruit[0] !== st.dir) await draai(vooruit[0], true);   // de gang buigt: je loopt de bocht mee
     if (n % 3 === 2) meld();
   }
-  if (wachtendeAanval >= 0) { const r = wachtendeAanval; wachtendeAanval = -1; await aanval(r); }
+  if (wachtendeAanval) { const r = wachtendeAanval; wachtendeAanval = null; await aanval(r.i, r.groot); }
   bewaar(); meld(); bezig = false;
   if (halVan(st.x, st.y) === K.uitgang) return gewonnen();
   toonKnoppen();
