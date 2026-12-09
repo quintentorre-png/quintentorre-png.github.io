@@ -25,7 +25,7 @@ window.KAART = {
   // Link B (zelf lopen): hier wordt de groep gedropt, altijd op dezelfde plek
   // Valstrikken: X op de spelerskaart, onzichtbaar in de gang (link B). Er is altijd een route zonder X naar het Hart.
   // [x, y, soort] in tekenraster-coördinaten. Elke val gaat per loper één keer af.
-  vallen: [[17, 18, 'kuil'], [19, 6, 'plafond'], [10, 11, 'slangen'], [23, 14, 'pijlen'], [13, 4, 'bijl'], [16, 1, 'boven'], [4, 19, 'kuil'], [5, 4, 'slangen'], [26, 9, 'plafond']],
+  vallen: [[17, 18, 'kuil'], [19, 6, 'plafond'], [10, 11, 'slangen'], [23, 14, 'pijlen'], [13, 4, 'bijl'], [16, 1, 'boven'], [4, 19, 'kuil'], [5, 4, 'slangen'], [26, 9, 'plafond'], [4, 1, 'pijlen'], [10, 15, 'bijl'], [22, 19, 'boven'], [7, 10, 'plafond'], [20, 17, 'slangen'], [14, 17, 'pijlen'], [18, 3, 'kuil'], [23, 4, 'bijl'], [23, 10, 'kuil']],
   valSoorten: {
     kuil:    { naam: 'Valdeur met spikes', schreeuw: 'De vloer klapt weg!', tekst: 'Een klik. De vloer klapt open en jullie vallen tien voet diep, recht op roestige spijlen.',
                save: 'DEX save DC 15', schade: '3d10 stekend (half bij save)', extra: 'Wie faalt ligt in de kuil: Athletics DC 12 om eruit te klimmen.' },
