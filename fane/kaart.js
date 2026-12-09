@@ -40,6 +40,16 @@ window.KAART = {
     boven:   { naam: 'Hinderlaag van boven', schreeuw: 'Ze springen van het plafond!', tekst: 'Twee gestalten laten zich van het plafond vallen, schubben en tanden, recht op de fakkel.',
                save: 'WIS save DC 14 (anders surprised)', schade: '2d6 knuppel bij falen (iemand landt op je)', extra: 'Gevecht: 2 yuan-ti broodguards. Ze vluchten bij de helft van hun HP terug naar boven.' },
   },
+  // Achtervolgers: lopen elke stap van de party mee (snelheid 1 = even snel), via de kortste weg naar de spelers.
+  // Loop je erdoorheen: aanvalsanimatie en het wezen staat één loopactie stil. De DM kan ze doden; ze komen terug op hun startplek.
+  // [x, y, soort, wacht]: wacht = aantal beurten (bewegingskeuzes) voordat hij gaat volgen. Na een respawn gaan ze meteen.
+  wezens: [[27, 1, 'brute', 0], [1, 21, 'brute', 2], [23, 7, 'brute', 4], [1, 1, 'muur', 0]],
+  wezenSoorten: {
+    brute: { naam: 'Vleesbrute', beeld: 'brute.png', snelheid: 1,
+             dm: 'Gebruik Flesh Golem (CR 5, 93 HP). Morgenster: +7, 2d8+4. Komt na zijn dood terug in zijn hoek.' },
+    muur:  { naam: 'Muurvreter', beeld: 'muurwezen.jpg', snelheid: 0.5, muur: true,
+             dm: 'Breekt uit de stenen. Gebruik Earth Elemental (CR 5, 126 HP) met Earth Glide. Half zo snel als de party.' },
+  },
   drop: { x: 25, y: 21, kijk: 'noord' },
   startHal: 'Z',                 // waar de groep binnenkomt (of zet een S in het doolhof)
   startKijkrichting: 'zuid',

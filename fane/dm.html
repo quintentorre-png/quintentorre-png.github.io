@@ -90,6 +90,13 @@
   </section>
 
   <section>
+    <h2>Achtervolgers <span class="r">B = brute · M = muur</span></h2>
+    <div id="aanvalalarm"></div>
+    <div id="wezenlijst"></div>
+    <div class="hint">Ze lopen alleen als de spelers lopen: brutes even snel, de muurvreter half zo snel, steeds via de kortste weg. Loopt een speler erdoorheen, dan volgt een aanval en staat het wezen één loopactie stil. Gedood? Dan begint het opnieuw op zijn startplek.</div>
+  </section>
+
+  <section>
     <h2>Valstrikken <span class="r">X op de kaart</span></h2>
     <div id="valalarm"></div>
     <div id="allevallen"></div>
@@ -307,8 +314,23 @@ function valPaneel() {
 function alleVallen() {
   $('#allevallen').innerHTML = (K.vallen || []).map((_, i) => { const { v, plek } = valRegel(i); return `<details><summary>✕ ${esc(v.naam || '?')} <small>${plek}</small></summary><div class="halkaart"><p><i>${esc(v.tekst || '')}</i></p><div><b>${esc(v.save || '')}</b> · ${esc(v.schade || '')}</div>${v.extra ? `<div class="geheim">${esc(v.extra)}</div>` : ''}</div></details>`; }).join('');
 }
+const WZ = K.wezenSoorten || {}, gezienAanval = {};
+function wezenNaam(j) { const s = (K.wezens[j] || [])[2], v = WZ[s] || {}; return v.muur ? (v.naam || 'Muurwezen') : (v.naam || 'Brute') + ' ' + (j + 1); }
+function wezenPaneel() {
+  const hits = [];
+  for (const [k, m] of Object.entries(lopers)) (m.aanvallen || []).forEach(([j, t]) => hits.push({ k, j, t, naam: m.naam || '?', nieuw: !(gezienAanval[k] || []).includes(t) }));
+  hits.sort((a, b) => b.t - a.t);
+  $('#aanvalalarm').innerHTML = hits.slice(0, 6).map(h => `<div class="valhit ${h.nieuw ? 'nieuw' : ''}">🩸 <b>${esc(wezenNaam(h.j))}</b> viel <b>${esc(h.naam)}</b> aan<small>${new Date(h.t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' })} · staat nu één loopactie stil</small></div>`).join('');
+  for (const [k, m] of Object.entries(lopers)) gezienAanval[k] = (m.aanvallen || []).map(a => a[1]);
+  $('#wezenlijst').innerHTML = (K.wezens || []).map((w, j) => {
+    const v = WZ[w[2]] || {};
+    const waar = Object.values(lopers).map(m => { const p = (m.wezens || [])[j]; if (!p) return ''; const h = halVan(p[0], p[1]); return `${esc(m.naam || '?')}: ${h ? esc(hallen[h].naam) : 'vak ' + p[0] + ', ' + p[1]}${p[2] === 1 ? ' (staat stil)' : p[2] === 2 ? ' (wacht nog)' : ''}`; }).filter(Boolean).join(' · ');
+    return `<div class="uitgang"><span class="lbl">${v.muur ? 'M' : 'B' + (j + 1)} · ${esc(wezenNaam(j))}</span><span class="naar">${waar || 'start ' + w[0] + ', ' + w[1]}</span><button class="knop klein rood" data-dood="${j}">☠ Dood</button></div>${v.dm ? `<div class="hint" style="margin:-2px 0 8px">${esc(v.dm)}</div>` : ''}`;
+  }).join('');
+  $('#wezenlijst').querySelectorAll('[data-dood]').forEach(b => (b.onclick = () => { stuur('dood', { w: +b.dataset.dood, id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }); b.textContent = '☠ terug naar start'; }));
+}
 function lopersPaneel() {
-  valPaneel();
+  valPaneel(); wezenPaneel();
   const vak = $('#loperslijst'); const l = Object.entries(lopers);
   if (!l.length) { vak.innerHTML = '<span style="opacity:.6;font-size:14px">Nog niemand loopt. Link B: loop.html</span>'; return; }
   vak.innerHTML = l.map(([k, m]) => { const h = halVan(m.x, m.y); const oud = Date.now() - (m.t || 0) > 3 * 60000; return `<div class="uitgang"><span class="dot ${oud ? '' : 'ok'}"></span><span class="lbl">${esc(m.naam || '?')}</span><span class="naar">${h ? esc(hallen[h].naam) : 'vak ' + m.x + ', ' + m.y} · ${(m.stappen || 0) * 5} voet</span><button class="knop klein" data-weg="${esc(k)}">×</button></div>`; }).join('');

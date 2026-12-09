@@ -18,7 +18,8 @@
   .rk.aan { opacity: 1; transform: none; }
   .rk.uit { visibility: hidden; }
   .rk svg { color: #5ff0e6; filter: drop-shadow(0 0 6px rgba(95, 240, 230, .7)); }
-  #k-links { grid-column: 1; grid-row: 1; } #k-rechtdoor { grid-column: 2; grid-row: 1; } #k-rechts { grid-column: 3; grid-row: 1; } #k-terug { grid-column: 2; grid-row: 2; padding: 8px 6px; font-size: 12px; }
+  #k-links { grid-column: 1; grid-row: 1; } #k-rechtdoor { grid-column: 2; grid-row: 1; } #k-rechts { grid-column: 3; grid-row: 1; } #k-terug { grid-column: 2; grid-row: 2; padding: 8px 6px; font-size: 12px; } #k-kijk { grid-column: 3; grid-row: 2; padding: 8px 6px; font-size: 12px; }
+  .aanvalbeeld { position: absolute; left: 50%; top: 50%; transform-origin: 50% 80%; }
   #tekst { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 16%); transform: translate(-50%, -10px); width: min(88vw, 460px); text-align: center; font-style: italic; font-size: 19px; line-height: 1.35;
     color: #efe6d2; text-shadow: 0 2px 8px #000, 0 0 2px #000; opacity: 0; transition: opacity .8s, transform .8s; pointer-events: none; }
   #tekst.aan { opacity: 1; transform: translate(-50%, 0); }
@@ -60,6 +61,7 @@
   <button class="rk uit" id="k-rechtdoor"></button>
   <button class="rk uit" id="k-rechts"></button>
   <button class="rk uit" id="k-terug"></button>
+  <button class="rk uit" id="k-kijk"></button>
 </div>
 
 <div class="scherm aan" id="startScherm">
@@ -89,19 +91,28 @@ const HOEK = [-Math.PI / 2, 0, Math.PI / 2, Math.PI];
 const SLEUTEL = 'kd-loper-' + code;
 const id = localStorage.getItem('kd-loper-id') || Math.random().toString(36).slice(2, 8); localStorage.setItem('kd-loper-id', id);
 let st = JSON.parse(localStorage.getItem(SLEUTEL) || 'null');
-const nieuw = () => ({ x: drop.x, y: drop.y, dir: RICHTING[drop.kijk] ?? 0, pad: [[drop.x, drop.y]], gezien: [], vallen: [], stappen: 0, reset: st && st.reset });
+const WS = K.wezenSoorten || {};
+const nieuweWezens = () => (K.wezens || []).map(([x, y, s, wacht]) => ({ x, y, s, tegoed: 0, stil: 0, wacht: wacht || 0 }));
+const nieuw = () => ({ x: drop.x, y: drop.y, dir: RICHTING[drop.kijk] ?? 0, pad: [[drop.x, drop.y]], gezien: [], vallen: [], stappen: 0, wezens: nieuweWezens(), aanvallen: [], doden: (st && st.doden) || [], reset: st && st.reset });
 if (!st) st = nieuw();
 if (!st.vallen) st.vallen = [];
+if (!st.wezens || st.wezens.length !== (K.wezens || []).length) st.wezens = nieuweWezens();
+if (!st.aanvallen) st.aanvallen = []; if (!st.doden) st.doden = [];
 let naam = localStorage.getItem('kd-naam') || '';
 const bewaar = () => localStorage.setItem(SLEUTEL, JSON.stringify(st));
 let px = st.x + .5, py = st.y + .5, ang = HOEK[st.dir], bob = 0, bezig = false, zak = 0, donker = 0;
 
 // ---------- verbinding (positie naar de DM) ----------
 let net = null;
-function meld() { if (net) net.stuur('loper/' + id, { naam: naam || 'Fakkel', x: st.x, y: st.y, dir: st.dir, pad: st.pad.slice(-300), stappen: st.stappen, vallen: st.vallen, t: Date.now() }); }
+function meld() { if (net) net.stuur('loper/' + id, { naam: naam || 'Fakkel', x: st.x, y: st.y, dir: st.dir, pad: st.pad.slice(-300), stappen: st.stappen, vallen: st.vallen, wezens: st.wezens.map(w => [w.x, w.y, w.stil ? 1 : w.wacht ? 2 : 0]), aanvallen: st.aanvallen.slice(-8), t: Date.now() }); }
 function verbind() {
   net = maakNet(code, { status: ok => $('#dot').classList.toggle('ok', ok), verbonden: meld, wil: null });
   net.on('reset', m => { if (m && m.id && m.id !== st.reset) { st = nieuw(); st.reset = m.id; px = st.x + .5; py = st.y + .5; ang = HOEK[st.dir]; bewaar(); meld(); $('#winst').classList.remove('aan'); toonKnoppen(); vertel('De grond kantelt. Jullie vallen opnieuw…'); } });
+  net.on('dood', m => {
+    if (!m || !m.id || st.doden.includes(m.id)) return; st.doden.push(m.id); st.doden = st.doden.slice(-50);
+    const w = st.wezens[m.w]; if (!w) return; const [x, y] = K.wezens[m.w];
+    Object.assign(w, { x, y, tegoed: 0, stil: 0, wacht: 0 }); bewaar(); meld();
+  });
   setInterval(meld, 30000);
 }
 
@@ -125,6 +136,24 @@ const tex = document.createElement('canvas'); tex.width = tex.height = TEX;
   // gebeitelde slang hier en daar
   g.strokeStyle = 'rgba(20,18,16,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(20, 96); g.bezierCurveTo(40, 70, 60, 120, 84, 90); g.bezierCurveTo(96, 76, 104, 84, 108, 78); g.stroke();
 })();
+
+// ---------- plaatjes van de achtervolgers (vooraf in lichtniveaus) ----------
+const beelden = {};
+for (const [k, v] of Object.entries(WS)) {
+  const img = new Image(); img.src = v.beeld;
+  const b = beelden[k] = { img, muur: !!v.muur, klaar: false, lagen: [] };
+  img.onload = () => {
+    b.w = img.naturalWidth; b.h = img.naturalHeight;
+    for (let i = 0; i <= 10; i++) {
+      const c = document.createElement('canvas'); c.width = b.w; c.height = b.h; const g = c.getContext('2d');
+      g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = `rgba(4,2,1,${(1 - i / 10).toFixed(2)})`; g.fillRect(0, 0, b.w, b.h);
+      g.fillStyle = `rgba(255,150,70,${(i / 10 * .14).toFixed(2)})`; g.fillRect(0, 0, b.w, b.h);
+      b.lagen.push(c);
+    }
+    b.klaar = true;
+  };
+}
 
 // ---------- tekenen (raycaster) ----------
 const cv = $('#cv'), ctx = cv.getContext('2d');
@@ -179,6 +208,32 @@ function teken(t) {
       }
     }
   }
+  // achtervolgers (ver naar dichtbij)
+  const lijst = [];
+  for (const w of st.wezens) {
+    const plaatje = beelden[w.s]; if (!plaatje || !plaatje.klaar) continue;
+    const ex = w.x + .5 - px, ey = w.y + .5 - py, inv = 1 / (plX * dY - dX * plY);
+    const tx = inv * (dY * ex - dX * ey), tz = inv * (-plY * ex + plX * ey);
+    if (tz > .3) lijst.push({ w, plaatje, tx, tz });
+  }
+  lijst.sort((a, b) => b.tz - a.tz);
+  for (const { w, plaatje, tx, tz } of lijst) {
+    const wh = Math.min(Hc, Wc * 1.15) / tz, sxp = Wc / 2 * (1 + tx / tz);
+    let sw, sh, top;
+    if (plaatje.muur) { sw = Wc / (2 * fov * tz); sh = wh; top = hor - wh / 2; }
+    else { sh = wh * .92; sw = sh * plaatje.w / plaatje.h; top = hor + wh / 2 - sh + Math.sin(t / 260 + tz) * sh * .006; }
+    const licht = Math.min(1, 1.25 * flik / (1 + tz * tz * (plaatje.muur ? .22 : .3))), niveau = plaatje.lagen[Math.max(0, Math.min(plaatje.lagen.length - 1, Math.round(licht * (plaatje.lagen.length - 1))))];
+    const x0 = sxp - sw / 2;
+    for (let x = Math.max(0, Math.floor(x0 / kol) * kol); x < Math.min(Wc, x0 + sw); x += kol) {
+      if (zbuf[x] < tz - .45) continue;
+      const u = (x - x0) / sw; ctx.drawImage(niveau, Math.max(0, u * plaatje.w), 0, Math.max(1, plaatje.w * kol / sw), plaatje.h, x, top, kol, sh);
+    }
+    if (plaatje.muur && zbuf[Math.max(0, Math.min(Wc - 2, Math.round(sxp / kol) * kol))] > tz - .45) {
+      ctx.globalCompositeOperation = 'lighter';
+      for (const [ox, oy] of [[.522, .29], [.592, .29]]) { const gx = x0 + ox * sw, gy = top + oy * sh, r = sw * .07; const gg = ctx.createRadialGradient(gx, gy, 0, gx, gy, r); gg.addColorStop(0, `rgba(160,255,90,${(.9 * flik).toFixed(2)})`); gg.addColorStop(1, 'rgba(60,200,40,0)'); ctx.fillStyle = gg; ctx.fillRect(gx - r, gy - r, 2 * r, 2 * r); }
+      ctx.globalCompositeOperation = 'source-over';
+    }
+  }
   // fakkellicht en vignet
   const fx = Wc * .82, fy = Hc * .78 + Math.sin(bob) * Hc * .01;
   g = ctx.createRadialGradient(Wc * .55, Hc * .62, Hc * .12 * flik, Wc * .5, Hc * .55, Hc * .85);
@@ -225,14 +280,71 @@ async function stapVooruit() {
   const nx = st.x + DX[st.dir], ny = st.y + DY[st.dir], vx = px, vy = py;
   voetstap();
   await anim(430, (e, u) => { px = vx + DX[st.dir] * e; py = vy + DY[st.dir] * e; bob = u * Math.PI; });
+  const ox = st.x, oy = st.y;
   st.x = nx; st.y = ny; px = nx + .5; py = ny + .5; st.pad.push([nx, ny]); st.stappen++; bob = 0;
+  return beweegWezens(ox, oy);
+}
+// de wezens zetten hun stap(pen): kortste weg naar de speler
+let bevroren = new Set(), laatsteGrom = 0;
+function beweegWezens(ox, oy) {
+  const af = {}, q = [[st.x, st.y]]; af[st.x + ',' + st.y] = 0;
+  while (q.length) { const [x, y] = q.shift(); for (let d = 0; d < 4; d++) { const nx = x + DX[d], ny = y + DY[d], k = nx + ',' + ny; if (open(nx, ny) && af[k] == null) { af[k] = af[x + ',' + y] + 1; q.push([nx, ny]); } } }
+  let raak = -1, dichtst = 99, dichtstSoort = null;
+  st.wezens.forEach((w, i) => {
+    if (bevroren.has(i)) return;
+    const vx = w.x, vy = w.y;
+    w.tegoed += (WS[w.s] || {}).snelheid || 1;
+    while (w.tegoed >= 1) {
+      w.tegoed -= 1; const hier = af[w.x + ',' + w.y]; if (!hier) break;
+      for (let d = 0; d < 4; d++) { const nx = w.x + DX[d], ny = w.y + DY[d]; if (af[nx + ',' + ny] === hier - 1) { w.x = nx; w.y = ny; break; } }
+    }
+    const op = w.x === st.x && w.y === st.y, gekruist = vx === st.x && vy === st.y && w.x === ox && w.y === oy;
+    if ((op || gekruist) && raak < 0) raak = i;
+    const a = af[w.x + ',' + w.y]; if (a != null && a < dichtst) { dichtst = a; dichtstSoort = w.s; }
+  });
+  if (raak < 0 && dichtst <= 8 && performance.now() - laatsteGrom > 2600) { laatsteGrom = performance.now(); grom(dichtstSoort, 1 - dichtst / 9); }
+  return raak;
+}
+function grom(soort, sterk) {
+  if (!audio) return;
+  if (soort === 'muur') { ruis(1.4, 'lowpass', 260, .5 * sterk, 90); ruis(.5, 'bandpass', 900, .25 * sterk); return; }
+  toon('sawtooth', 75, 48, 1.2, .22 * sterk); toon('sawtooth', 82, 55, 1.1, .16 * sterk); ruis(1.0, 'lowpass', 300, .35 * sterk, 120);
+}
+async function aanval(i) {
+  const w = st.wezens[i], v = WS[w.s] || {}, b = beelden[w.s];
+  w.stil = 1; st.aanvallen.push([i, Date.now()]); bewaar(); meld();
+  const img = document.createElement('img'); img.src = v.beeld; img.className = 'aanvalbeeld'; schrik.appendChild(img);
+  if (b && b.muur) {
+    Object.assign(img.style, { height: '120vh', marginLeft: '-41vh', marginTop: '-60vh' });
+    grom('muur', 1); geluid.gil();
+    await beweeg(img, [{ transform: 'scale(.15)', filter: 'brightness(.2)' }, { transform: 'scale(1.15)', filter: 'brightness(1)' }], 380, 'cubic-bezier(.5,0,.9,1)');
+    const kl = svg(`viewBox="0 0 300 300" preserveAspectRatio="none"><path d="M60,20 L120,290 M120,10 L180,290 M180,15 L240,285" stroke="#9a0d08" stroke-width="16" stroke-linecap="round"/><path d="M60,20 L120,290 M120,10 L180,290 M180,15 L240,285" stroke="#ff5a3c" stroke-width="5" stroke-linecap="round"/>`, { inset: 0, width: '100%', height: '100%' });
+    schud(); flits(1); geluid.zoef();
+    beweeg(kl, [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }], 160, 'linear');
+    await wacht(800);
+    await Promise.all([beweeg(img, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.3)' }], 500), beweeg(kl, [{ opacity: 1 }, { opacity: 0 }], 600)]);
+  } else {
+    Object.assign(img.style, { height: '95vh', marginLeft: '-40vh', marginTop: '-50vh' });
+    grom('brute', 1);
+    await beweeg(img, [{ transform: 'translateX(30vw) scale(.3) rotate(8deg)', filter: 'brightness(.2)' }, { transform: 'translateX(0) scale(1.05) rotate(-4deg)', filter: 'brightness(1)' }], 420, 'cubic-bezier(.4,0,.8,1)');
+    geluid.zoef();
+    await beweeg(img, [{ transform: 'scale(1.05) rotate(-4deg)' }, { transform: 'scale(1.9) rotate(-28deg) translate(10vw,-4vh)' }], 180, 'cubic-bezier(.6,0,1,1)');
+    geluid.boem(); schud(); flits(1);
+    await wacht(650);
+    await beweeg(img, [{ opacity: 1 }, { opacity: 0, transform: 'scale(2.2) rotate(-30deg)' }], 450);
+  }
+  schrik.innerHTML = '';
+  vertel(v.muur ? 'De muur grijpt je. En laat dan, grommend, weer los.' : 'De ' + (v.naam || 'brute').toLowerCase() + ' slaat toe. Hij wankelt, en blijft even staan.');
 }
 const opties = () => [0, 1, 2, 3].filter(d => open(st.x + DX[d], st.y + DY[d]));
 async function ga(dir) {
   if (bezig) return; bezig = true; verbergKnoppen(); $('#tekst').classList.remove('aan');
+  bevroren = new Set(st.wezens.map((w, i) => (w.stil ? i : -1)).filter(i => i >= 0)); st.wezens.forEach(w => (w.stil = 0));
+  st.wezens.forEach((w, i) => { if (w.wacht > 0) { w.wacht--; bevroren.add(i); } });
   await draai(dir);
   for (let n = 0; n < 200; n++) {
-    await stapVooruit();
+    const raak = await stapVooruit();
+    if (raak >= 0) { await aanval(raak); break; }
     const v = valOp(st.x, st.y);
     if (v >= 0 && !st.vallen.includes(v)) { st.vallen.push(v); bewaar(); meld(); await valstrik(v); break; }
     const h = halVan(st.x, st.y);
@@ -376,6 +488,12 @@ function gewonnen() { $('#winsttekst').textContent = hallen[K.uitgang].voorlezen
 
 // ---------- knoppen ----------
 const NAAM = ['rechtdoor', 'rechts', 'terug', 'links'], LABEL = { rechtdoor: 'Rechtdoor', rechts: 'Rechts', links: 'Links', terug: 'Omdraaien' }, PIJL = { rechtdoor: 0, rechts: 90, terug: 180, links: -90 };
+$('#k-kijk').innerHTML = KD.pijl(180, 22) + '<span>Kijk achter je</span>';
+$('#k-kijk').onclick = kijkAchter;
+async function kijkAchter() {
+  if (bezig) return; bezig = true; const van = ang;
+  await anim(300, e => (ang = van + Math.PI * e)); await wacht(1400); await anim(300, e => (ang = van + Math.PI * (1 - e))); ang = van; bezig = false;
+}
 for (const k of NAAM) $('#k-' + k).innerHTML = KD.pijl(PIJL[k], k === 'terug' ? 22 : 34) + `<span>${LABEL[k]}</span>`;
 function toonKnoppen() {
   const kan = {}; for (const d of opties()) kan[NAAM[(d - st.dir + 4) % 4]] = d;
@@ -383,10 +501,11 @@ function toonKnoppen() {
     const b = $('#k-' + k); b.classList.toggle('uit', kan[k] == null); b.classList.remove('aan');
     b.onclick = kan[k] == null ? null : () => ga(kan[k]);
   }
-  requestAnimationFrame(() => NAAM.forEach(k => kan[k] != null && $('#k-' + k).classList.add('aan')));
+  $('#k-kijk').classList.remove('uit');
+  requestAnimationFrame(() => { NAAM.forEach(k => kan[k] != null && $('#k-' + k).classList.add('aan')); $('#k-kijk').classList.add('aan'); });
   $('#stappen').textContent = st.stappen ? st.stappen * 5 + ' voet gelopen' : '';
 }
-function verbergKnoppen() { NAAM.forEach(k => $('#k-' + k).classList.remove('aan')); }
+function verbergKnoppen() { NAAM.forEach(k => $('#k-' + k).classList.remove('aan')); $('#k-kijk').classList.remove('aan'); }
 
 // ---------- start ----------
 const namen = $('#namen');

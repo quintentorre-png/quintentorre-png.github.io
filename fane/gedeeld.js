@@ -245,6 +245,13 @@ function tekenKaart(opt = {}) {
   }
   if (dm && opt.lopers) {
     const kleuren = ['#5ff0e6', '#ff7ad9', '#ffd166', '#8bff7a', '#a78bfa', '#ff8a5c'];
+    const WS = K.wezenSoorten || {};
+    opt.lopers.forEach(l => (l.wezens || []).forEach(([x, y, stil], j) => {
+      const soort = ((K.wezens || [])[j] || [])[2], v = WS[soort] || {}, muur = !!v.muur;
+      s += `<g transform="translate(${(x + .5) * C},${(y + .5) * C})" opacity="${stil ? .55 : 1}"><circle r="22" fill="#ff2a1a" opacity=".35" filter="url(#gloed)"/>
+        <rect x="-15" y="-15" width="30" height="30" rx="${muur ? 3 : 15}" fill="${muur ? '#6b4a2a' : '#7a1410'}" stroke="#ffb0a0" stroke-width="3"/>
+        <text y="6" text-anchor="middle" class="klein" fill="#fff" font-weight="700">${muur ? 'M' : 'B' + (j + 1)}</text></g>`;
+    }));
     opt.lopers.forEach((l, i) => {
       const k = kleuren[i % kleuren.length], px = (l.x + .5) * C, py = (l.y + .5) * C;
       if (l.pad && l.pad.length > 1) s += `<polyline points="${l.pad.map(p => (p[0] + .5) * C + ',' + (p[1] + .5) * C).join(' ')}" fill="none" stroke="${k}" stroke-width="5" stroke-linejoin="round" opacity=".55"/>`;
