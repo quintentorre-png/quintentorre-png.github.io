@@ -312,7 +312,7 @@ function grom(soort, sterk) {
 }
 async function aanval(i) {
   const w = st.wezens[i], v = WS[w.s] || {}, b = beelden[w.s];
-  w.stil = 1; st.aanvallen.push([i, Date.now()]); bewaar(); meld();
+  w.stil = (K.stilNaAanval || 2); st.aanvallen.push([i, Date.now()]); bewaar(); meld();
   const img = document.createElement('img'); img.src = v.beeld; img.className = 'aanvalbeeld'; schrik.appendChild(img);
   if (b && b.muur) {
     Object.assign(img.style, { height: '120vh', marginLeft: '-41vh', marginTop: '-60vh' });
@@ -339,7 +339,7 @@ async function aanval(i) {
 const opties = () => [0, 1, 2, 3].filter(d => open(st.x + DX[d], st.y + DY[d]));
 async function ga(dir) {
   if (bezig) return; bezig = true; verbergKnoppen(); $('#tekst').classList.remove('aan');
-  bevroren = new Set(st.wezens.map((w, i) => (w.stil ? i : -1)).filter(i => i >= 0)); st.wezens.forEach(w => (w.stil = 0));
+  bevroren = new Set(st.wezens.map((w, i) => (w.stil > 0 ? i : -1)).filter(i => i >= 0)); st.wezens.forEach(w => { if (w.stil > 0) w.stil--; });
   st.wezens.forEach((w, i) => { if (w.wacht > 0) { w.wacht--; bevroren.add(i); } });
   await draai(dir);
   for (let n = 0; n < 200; n++) {

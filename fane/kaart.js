@@ -41,7 +41,7 @@ window.KAART = {
                save: 'WIS save DC 14 (anders surprised)', schade: '2d6 knuppel bij falen (iemand landt op je)', extra: 'Gevecht: 2 yuan-ti broodguards. Ze vluchten bij de helft van hun HP terug naar boven.' },
   },
   // Achtervolgers: lopen elke stap van de party mee (snelheid 1 = even snel), via de kortste weg naar de spelers.
-  // Loop je erdoorheen: aanvalsanimatie en het wezen staat één loopactie stil. De DM kan ze doden; ze komen terug op hun startplek.
+  // Loop je erdoorheen: aanvalsanimatie en het wezen staat twee loopacties stil. De DM kan ze doden; ze komen terug op hun startplek.
   // [x, y, soort, wacht]: wacht = aantal beurten (bewegingskeuzes) voordat hij gaat volgen. Na een respawn gaan ze meteen.
   wezens: [[27, 1, 'brute', 0], [1, 21, 'brute', 2], [23, 7, 'brute', 4], [1, 1, 'muur', 0]],
   wezenSoorten: {
