@@ -677,6 +677,20 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (houd && houd.bron === e.key.toLowerCase()) houd = null; });
 addEventListener('blur', () => (houd = null));
+// swipen op het beeld: omhoog = rechtdoor, links/rechts = die kant op, omlaag = omdraaien. Vinger blijven houden = doorlopen.
+let veeg = null;
+cv.style.touchAction = 'none';
+cv.addEventListener('pointerdown', e => { if (!gestart) return; veeg = { x: e.clientX, y: e.clientY, id: e.pointerId, klaar: false }; try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+cv.addEventListener('pointermove', e => {
+  if (!veeg || veeg.klaar || e.pointerId !== veeg.id || $('#valkaart').classList.contains('aan')) return;
+  const dx = e.clientX - veeg.x, dy = e.clientY - veeg.y, min = Math.max(28, Math.min(innerWidth, innerHeight) * .06);
+  if (Math.hypot(dx, dy) < min) return;
+  veeg.klaar = true;
+  const k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'rechts' : 'links') : (dy < 0 ? 'rechtdoor' : 'terug');
+  drukRichting(k, 'veeg');
+});
+const veegKlaar = e => { if (veeg && e.pointerId === veeg.id) { veeg = null; if (houd && houd.bron === 'veeg') houd = null; } };
+cv.addEventListener('pointerup', veegKlaar); cv.addEventListener('pointercancel', veegKlaar);
 
 // ---------- start ----------
 $('#volKnop').onclick = volScherm;
