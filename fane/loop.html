@@ -644,7 +644,12 @@ async function kijkAchter() {
 for (const k of NAAM) $('#k-' + k).innerHTML = KD.pijl(PIJL[k], k === 'terug' ? 22 : 34) + `<span>${LABEL[k]}</span>`;
 let kanNu = {}, houd = null;   // houd = ingedrukt gehouden richting (blijft doorlopen)
 function drukRichting(k, bron) {
-  if (bezig || kanNu[k] == null) return; houd = { bron, dir: kanNu[k] }; ga(kanNu[k]);
+  if (bezig) return;
+  if (kanNu[k] == null) { if (k !== 'rechtdoor') draaiTer((st.dir + NAAM.indexOf(k)) % 4); return; }   // muur: alleen draaien
+  houd = { bron, dir: kanNu[k] }; ga(kanNu[k]);
+}
+async function draaiTer(d) {
+  bezig = true; await draai(d); bezig = false; bewaar(); meld(); toonKnoppen();
 }
 for (const k of NAAM) {
   const b = $('#k-' + k);
@@ -655,7 +660,7 @@ addEventListener('pointercancel', () => { if (houd && houd.bron === 'p') houd = 
 function toonKnoppen() {
   const kan = kanNu = {}; for (const d of opties()) kan[NAAM[(d - st.dir + 4) % 4]] = d;
   for (const k of NAAM) {
-    const b = $('#k-' + k); b.classList.remove('uit'); b.classList.toggle('dicht', kan[k] == null);
+    const b = $('#k-' + k); b.classList.remove('uit'); b.classList.toggle('dicht', kan[k] == null && k === 'rechtdoor');
     b.onclick = null;
   }
   $('#k-kijk').classList.remove('uit');
