@@ -46,6 +46,7 @@ window.KAART = {
   // Raken ze je: aanvalsanimatie en het wezen staat stilNaAanval seconden stil. De DM kan ze doden; ze komen terug op hun startplek.
   // Real time. [x, y, soort, wacht]: wacht = seconden na de start voordat hij gaat volgen. Na een respawn gaan ze meteen.
   wezens: [[27, 1, 'brute', 0], [1, 21, 'brute', 10], [23, 7, 'brute', 20], [1, 1, 'muur', 0]],
+  kijkCooldown: 8,  // seconden voordat je opnieuw 'Kijk achter je' kunt doen
   stilNaAanval: 6,   // seconden dat een wezen stilstaat nadat het iemand aanviel
   wezenSoorten: {
     brute: { naam: 'Vleesbrute', beeld: 'brute.png', secPerVak: 0.71,

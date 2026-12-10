@@ -21,6 +21,8 @@
   .rk.dicht { filter: grayscale(1) brightness(.55); pointer-events: none; }
   .rk.dicht.aan { opacity: .45; }
   .rk.dicht svg { color: #777; }
+  #k-kijk { position: relative; } #k-kijk .cd { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #ff8a2a; }
+  .rk.koel { pointer-events: none; } .rk.koel.aan { opacity: .6; }
   .rk svg { color: #ff8a2a; filter: drop-shadow(2px 2px 0 #000); }
   #k-links { grid-column: 1; grid-row: 1; } #k-rechtdoor { grid-column: 2; grid-row: 1; } #k-rechts { grid-column: 3; grid-row: 1; } #k-terug { grid-column: 2; grid-row: 2; padding: 8px 6px; font-size: 12px; } #k-kijk { grid-column: 3; grid-row: 2; padding: 8px 6px; font-size: 12px; }
   .aanvalbeeld { position: absolute; left: 50%; top: 50%; transform-origin: 50% 80%; }
@@ -57,7 +59,7 @@
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="boven"><span class="dot" id="dot"></span><span id="wie"></span><span class="r" id="stappen"></span></div>
+<div id="boven"><span class="dot" id="dot"></span><span id="wie"></span><span class="r" id="stappen"></span><button id="volKnop" title="Volledig scherm" style="pointer-events:auto;background:none;border:0;color:#ffcf6a;font:900 18px 'Courier New',monospace;text-shadow:2px 2px 0 #000;padding:0 4px;cursor:pointer">⛶</button></div>
 <div id="tekst"></div>
 <div id="schrik"></div><div id="flits"></div>
 <div id="valkaart"><div class="soort" id="vSoort"></div><h2 id="vSchreeuw"></h2><p id="vTekst"></p><div class="save" id="vSave"></div><button class="knop" id="vVerder">Verder</button></div>
@@ -331,7 +333,7 @@ function anim(ms, f) { return new Promise(res => { const t0 = performance.now();
 async function draai(naar, snel) {
   const van = ang; let d = HOEK[naar] - van; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
   if (Math.abs(d) < .01) { st.dir = naar; return; }
-  await anim(snel ? 240 : Math.abs(d) > 2 ? 620 : 380, e => (ang = van + d * e)); ang = HOEK[naar]; st.dir = naar;
+  await anim(snel ? 200 : Math.abs(d) > 2 ? 470 : 290, e => (ang = van + d * e)); ang = HOEK[naar]; st.dir = naar;
 }
 let audio = null;
 function voetstap() {
@@ -343,7 +345,7 @@ function voetstap() {
 async function stapVooruit() {
   const nx = st.x + DX[st.dir], ny = st.y + DY[st.dir], vx = px, vy = py;
   voetstap();
-  await anim(430, (e, u) => { px = vx + DX[st.dir] * e; py = vy + DY[st.dir] * e; bob = u * Math.PI; });
+  await anim(330, (e, u) => { px = vx + DX[st.dir] * e; py = vy + DY[st.dir] * e; bob = u * Math.PI; });
   st.x = nx; st.y = ny; px = nx + .5; py = ny + .5; st.pad.push([nx, ny]); st.stappen++; bob = 0;
 }
 // ---------- de wezens: real time, kortste weg naar de speler ----------
@@ -413,7 +415,7 @@ function treffer(sterk) {
   pijn = sterk; kantel = sterk; bloed(Math.round(4 + sterk * 5)); schud(); geluid.boem();
   try { navigator.vibrate && navigator.vibrate([120, 40, 200]); } catch (e) {}
 }
-async function aanval(i, groot) {
+async function aanval(i, groot) { houd = null;
   const w = st.wezens[i], v = WS[w.s] || {};
   aanvalBezig = true; st.aanvallen.push([i, Date.now()]); bewaar(); meld(); verbergKnoppen();
   const [wx, wy] = wezenPos(w);
@@ -479,6 +481,7 @@ async function ga(dir) {
   } while (false);
   if (wachtendeAanval) { const r = wachtendeAanval; wachtendeAanval = null; await aanval(r.i, r.groot); }
   bewaar(); meld(); bezig = false;
+  if (houd && halVan(st.x, st.y) !== K.uitgang && open(st.x + DX[houd.dir], st.y + DY[houd.dir])) setTimeout(() => houd && !bezig && ga(houd.dir), 0);
   if (halVan(st.x, st.y) === K.uitgang) return gewonnen();
   toonKnoppen();
 }
@@ -606,7 +609,7 @@ const ANIM = {
 };
 async function valstrik(i) {
   const [, , soort] = K.vallen[i], v = (K.valSoorten || {})[soort] || { naam: 'Val', schreeuw: 'Val!' };
-  verbergKnoppen();
+  verbergKnoppen(); houd = null;
   try { await (ANIM[soort] || ANIM.plafond)(); } catch (e) { console.error(e); }
   schrik.innerHTML = ''; zak = 0; donker = 0;
   $('#vSoort').textContent = v.naam; $('#vSchreeuw').textContent = v.schreeuw || 'Val!'; $('#vTekst').textContent = v.tekst || '';
@@ -626,18 +629,34 @@ function gewonnen() { $('#winsttekst').textContent = hallen[K.uitgang].voorlezen
 
 // ---------- knoppen ----------
 const NAAM = ['rechtdoor', 'rechts', 'terug', 'links'], LABEL = { rechtdoor: 'Rechtdoor', rechts: 'Rechts', links: 'Links', terug: 'Omdraaien' }, PIJL = { rechtdoor: 0, rechts: 90, terug: 180, links: -90 };
-$('#k-kijk').innerHTML = KD.pijl(180, 22) + '<span>Kijk achter je</span>';
+$('#k-kijk').innerHTML = KD.pijl(180, 22) + '<span>Kijk achter je</span><i class="cd"></i>';
 $('#k-kijk').onclick = kijkAchter;
+let kijkKlaar = 0;   // cooldown: pas na K.kijkCooldown seconden opnieuw achterom kijken
 async function kijkAchter() {
-  if (bezig) return; bezig = true; const van = ang;
+  if (bezig || performance.now() < kijkKlaar) return; bezig = true; const van = ang;
   await anim(300, e => (ang = van + Math.PI * e)); await wacht(1400); await anim(300, e => (ang = van + Math.PI * (1 - e))); ang = van; bezig = false;
+  const cd = (K.kijkCooldown ?? 8) * 1000, b = $('#k-kijk'), balk = b.querySelector('.cd');
+  kijkKlaar = performance.now() + cd; b.classList.add('koel');
+  balk.style.transition = 'none'; balk.style.width = '100%'; void balk.offsetWidth;
+  balk.style.transition = `width ${cd}ms steps(${Math.round(cd / 250)})`; balk.style.width = '0%';
+  setTimeout(() => b.classList.remove('koel'), cd);
 }
 for (const k of NAAM) $('#k-' + k).innerHTML = KD.pijl(PIJL[k], k === 'terug' ? 22 : 34) + `<span>${LABEL[k]}</span>`;
+let kanNu = {}, houd = null;   // houd = ingedrukt gehouden richting (blijft doorlopen)
+function drukRichting(k, bron) {
+  if (bezig || kanNu[k] == null) return; houd = { bron, dir: kanNu[k] }; ga(kanNu[k]);
+}
+for (const k of NAAM) {
+  const b = $('#k-' + k);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); drukRichting(k, 'p'); });
+}
+addEventListener('pointerup', () => { if (houd && houd.bron === 'p') houd = null; });
+addEventListener('pointercancel', () => { if (houd && houd.bron === 'p') houd = null; });
 function toonKnoppen() {
-  const kan = {}; for (const d of opties()) kan[NAAM[(d - st.dir + 4) % 4]] = d;
+  const kan = kanNu = {}; for (const d of opties()) kan[NAAM[(d - st.dir + 4) % 4]] = d;
   for (const k of NAAM) {
     const b = $('#k-' + k); b.classList.remove('uit'); b.classList.toggle('dicht', kan[k] == null);
-    b.onclick = kan[k] == null ? null : () => ga(kan[k]);
+    b.onclick = null;
   }
   $('#k-kijk').classList.remove('uit');
   requestAnimationFrame(() => { NAAM.forEach(k => $('#k-' + k).classList.add('aan')); $('#k-kijk').classList.add('aan'); });
@@ -648,17 +667,27 @@ function verbergKnoppen() { NAAM.forEach(k => $('#k-' + k).classList.remove('aan
 // ---------- toetsenbord: pijltjes (of WASD), spatie = kijk achter je, Enter = verder ----------
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.repeat && !['ArrowUp', 'w', 'W'].includes(e.key)) return;   // pijl omhoog ingedrukt houden = doorlopen
-  if ($('#valkaart').classList.contains('aan')) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#vVerder').click(); } return; }
+  if ($('#valkaart').classList.contains('aan')) { if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); $('#vVerder').click(); } return; }
   const k = { ArrowUp: 'rechtdoor', w: 'rechtdoor', W: 'rechtdoor', ArrowLeft: 'links', a: 'links', A: 'links', ArrowRight: 'rechts', d: 'rechts', D: 'rechts',
     ArrowDown: 'terug', s: 'terug', S: 'terug', ' ': 'kijk', k: 'kijk', K: 'kijk' }[e.key];
   if (!k) return; e.preventDefault();
-  const b = $('#k-' + k); if (b && !b.classList.contains('uit') && b.onclick) b.onclick();
+  if (e.repeat) return;   // ingedrukt houden regelen we zelf (houd)
+  if (k === 'kijk') { if (!$('#k-kijk').classList.contains('uit')) kijkAchter(); return; }
+  drukRichting(k, e.key.toLowerCase());
 });
+addEventListener('keyup', e => { if (houd && houd.bron === e.key.toLowerCase()) houd = null; });
+addEventListener('blur', () => (houd = null));
 
 // ---------- start ----------
+$('#volKnop').onclick = volScherm;
+if (!document.documentElement.requestFullscreen && !document.documentElement.webkitRequestFullscreen) $('#volKnop').style.display = 'none';
 $('#beginKnop').onclick = () => begin('Samen');
+function volScherm() {
+  const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
+  if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) try { const r = f.call(d, { navigationUI: 'hide' }); r && r.catch && r.catch(() => {}); } catch (e) {}
+}
 async function begin(n) {
+  volScherm();
   naam = n; localStorage.setItem('kd-naam', n);
   try { audio = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (e) {}
