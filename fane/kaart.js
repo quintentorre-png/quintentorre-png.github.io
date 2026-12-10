@@ -48,9 +48,9 @@ window.KAART = {
   wezens: [[27, 1, 'brute', 0], [1, 21, 'brute', 10], [23, 7, 'brute', 20], [1, 1, 'muur', 0]],
   stilNaAanval: 6,   // seconden dat een wezen stilstaat nadat het iemand aanviel
   wezenSoorten: {
-    brute: { naam: 'Vleesbrute', beeld: 'brute.png', secPerVak: 0.6,
+    brute: { naam: 'Vleesbrute', beeld: 'brute.png', secPerVak: 0.71,
              dm: 'Gebruik Flesh Golem (CR 5, 93 HP). Morgenster: +7, 2d8+4. Komt na zijn dood terug in zijn hoek.' },
-    muur:  { naam: 'Muurvreter', beeld: 'muurwezen.jpg', secPerVak: 1.2, muur: true,
+    muur:  { naam: 'Muurvreter', beeld: 'muurwezen.jpg', secPerVak: 1.41, muur: true,
              dm: 'Breekt uit de stenen. Gebruik Earth Elemental (CR 5, 126 HP) met Earth Glide. Half zo snel als de party.' },
   },
   drop: { x: 25, y: 21, kijk: 'noord' },
