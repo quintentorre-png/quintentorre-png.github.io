@@ -3,7 +3,7 @@
 **Live:** https://quintentorre-png.github.io/bday/
 
 - Teams typen een code in en drukken op **CHECK $** (of Enter). Goed = groene stempel GOEDGEKEURD + geldregen. Fout = rode stempel AFGEKEURD.
-- Hoofdletters, spaties, streepjes en accenten maken niet uit (`top bankier` = `TOPBANKIER`).
+- Hoofdletters, spaties, streepjes en accenten maken niet uit (`koe handel` = `KOEHANDEL`).
 - De codes staan niet leesbaar in de bron, alleen als SHA-256-vingerafdruk.
 
 ## Code toevoegen
@@ -11,6 +11,6 @@
 2. Onder de knop staat dan een regel. Plak die in `index.html` in het blok `const CODES = { ... }`.
 3. De tekst achter de dubbele punt is wat er onder de stempel verschijnt; die mag je aanpassen.
 
-Huidige codes: 1 (de rebus-oplossing, staat in de projectchat, niet hier).
+Huidige codes: 5 (de rebus-oplossingen, staan in de projectchat, niet hier).
 
-Het vallende geld en de munten zijn zelf getekend (SVG in de pagina), dus geen externe plaatjes of licenties.
+Het vallende geld zijn echte dollarbiljetten (scans van Wikimedia Commons, publiek domein). Zonder internet valt de pagina terug op een getekend biljet.
