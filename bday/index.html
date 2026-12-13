@@ -65,6 +65,24 @@
   button:hover{background:#2a2a2a}
   button:active{background:var(--goud); border-color:var(--goud)}
 
+
+  /* ---------- onthulling (na de code AANDEELHOUDER) ---------- */
+  body.onthuld{overflow:auto; align-items:flex-start}
+  body.onthuld main{width:min(94vw, 980px); margin:7vh 0; text-align:left; padding:44px clamp(18px,5vw,40px) 34px}
+  .dress{border:2px solid var(--inkt); padding:16px 18px; margin-bottom:22px; text-align:center}
+  .dress small{display:block; font-weight:700; letter-spacing:.3em; font-size:12px; color:#555; margin-bottom:6px}
+  .dress strong{font-weight:900; font-size:clamp(22px,6vw,32px); letter-spacing:.08em; color:var(--goud)}
+  .teams{display:grid; grid-template-columns:repeat(5,1fr); gap:12px}
+  @media (max-width:760px){ .teams{grid-template-columns:repeat(2,1fr)} }
+  body.onthuld #voor{opacity:0; transition:opacity .6s}
+  .team{border:2px solid var(--inkt); background:#fff}
+  .team h3{color:#fff; font-weight:900; font-size:15px; letter-spacing:.18em; padding:9px 12px; text-transform:uppercase}
+  .team ul{list-style:none; padding:10px 12px 12px}
+  .team li{font-weight:700; font-size:16px; letter-spacing:.06em; padding:3px 0; border-bottom:1px solid #eee}
+  .team li:last-child{border-bottom:0}
+  .terug{display:block; margin:22px auto 0; background:none; color:var(--inkt); border:0; text-decoration:underline; font-size:13px; letter-spacing:.2em; padding:6px}
+  .terug:hover{background:none; color:var(--goud)}
+
   #melding{min-height:1.2em; margin-top:12px; font-weight:700; letter-spacing:.12em; font-size:14px; color:#13893f}
 
   #stempel{
@@ -143,6 +161,32 @@ addEventListener("pointerdown", () => [voor, achter].forEach(v => v.paused && v.
 function geldregen(){ [voor, achter].forEach(v => { v.playbackRate = 2.2; }); setTimeout(() => [voor, achter].forEach(v => { v.playbackRate = 1; }), 2500); }
 const rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+
+/* Geheime inhoud: alleen leesbaar met de juiste code (AES-GCM, sleutel = afgeleid van de code). */
+const GEHEIM = {
+  "1d6a3694102b777befb5b1e6b79ac874f8c0f7b753e097245cbd5c1b8a4fb133": { iv:"s+qr7DR1E6C09AGd", ct:"mg5kw+ZWw8yfIIyyWg07A89PPWTsbOpzyfsXj9becEFfpC8MPYqp4LduwPdIV3gtqbeTBvD2MAxPzIEOLjBXgHy3C1+sUDxDG467slbvIysk0M6QHAPqD7nYyLDDXJ+SearmbPI/NhPzTYvF9N4nl/NY4U1gSduEbHD94zPl/MCdSKLq74ByJaQO3Z5CMuTbqUuSfjbuTDR4+SMbkBSqQ/aagaQDb+Jxx8NilAB3uiiZVa6lmZGUzDZBC9IedWWMu1KvdyaZ7ojwjKo9bjHSgB9Ud5yNRHr10bzDs2yTLxEgI/IdpQKjZtvZRqKstPviLJVxKA6lnOFA7jie++VcCX7KXhOZepOs+cmJb/SxqsbjqXYr4EDgWJejI1rql8JAmB9St3HBnpKco5Ggo2XerByVsH7oLw+glSfW2V3ttvJ5eqDbqQMxIpop6Lm1chjvFww+Eg/bZQ7zuXrrZ30fs0Hah0XFigV+Q15lKpNYWrwhWLexQi0rrMonnvSWxj0UuGJOP9Q3VmShUf9TemJzXZH2QhJYYh2j9vRzKxROBdpTrI0gCBhNXTOnZRtEohYfQS03yb6w/i0YVet8FL/yRC6jxnTRUJPzzhE4ck3+VqIlU8sG6GMIpGFRjoLOy71VKW9QNBxdLrDpoPuKK9PwBPhkFvjloCRQupo=" },
+};
+const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function ontsleutel(code, g){
+  const sleutel = await crypto.subtle.importKey("raw",
+    await crypto.subtle.digest("SHA-256", new TextEncoder().encode("BDAY-SLEUTEL|" + normaliseer(code))),
+    "AES-GCM", false, ["decrypt"]);
+  const uit = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64(g.iv)}, sleutel, b64(g.ct));
+  return JSON.parse(new TextDecoder().decode(uit));
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let origineel = null;
+function toonOnthulling(d){
+  origineel = origineel || kaart.innerHTML;
+  kaart.innerHTML = `<div class="rand">Q'S BDAY</div>
+    <div class="dress"><small>DRESSCODE</small><strong>${esc(d.dresscode)}</strong></div>
+    <div class="teams">${d.teams.map(t => `<div class="team"><h3 style="background:${esc(t.kleur)}">${esc(t.naam)}</h3><ul>${t.spelers.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`).join("")}</div>
+    <button class="terug" type="button">TERUG</button>`;
+  document.body.classList.add("onthuld");
+  kaart.querySelector(".terug").addEventListener("click", () => location.reload());
+  scrollTo(0,0);
+}
+
 /* ---------- checken ---------- */
 function toonStempel(soort, tekst){
   stempel.className = ""; void stempel.offsetWidth;
@@ -157,6 +201,11 @@ $("#form").addEventListener("submit", async e => {
     toonStempel("goed", "GOEDGEKEURD");
     melding.textContent = CODES[h];
     if(!rustig) geldregen();
+    if(GEHEIM[h]){
+      try { const d = await ontsleutel(t, GEHEIM[h]); setTimeout(() => toonOnthulling(d), 1300); }
+      catch(err){ console.error(err); }
+      return;
+    }
     if(navigator.vibrate) navigator.vibrate([60,40,60]);
   } else {
     toonStempel("fout", "AFGEKEURD");
