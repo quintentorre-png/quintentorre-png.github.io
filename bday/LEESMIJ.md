@@ -13,4 +13,4 @@
 
 Huidige codes: 5 (de rebus-oplossingen, staan in de projectchat, niet hier).
 
-Het vallende geld zijn echte dollarbiljetten (scans van Wikimedia Commons, publiek domein). Zonder internet valt de pagina terug op een getekend biljet.
+Het vallende geld zijn echte dollarbiljetten (scans van Wikimedia Commons, publiek domein). Zonder internet vallen er geen biljetten, de checker werkt dan wel.

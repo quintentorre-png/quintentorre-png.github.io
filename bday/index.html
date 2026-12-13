@@ -178,7 +178,7 @@ async function vingerafdruk(t){
 
 /* ---------- vallend geld: echte dollarbiljetten ----------
    Scans van Wikimedia Commons, publiek domein (werk van de Amerikaanse overheid).
-   Lukt het laden niet (geen internet), dan valt de pagina terug op het getekende biljet. */
+   Zonder internet vallen er geen biljetten; de checker werkt dan gewoon. */
 const WM = "https://upload.wikimedia.org/wikipedia/commons/thumb/";
 const ECHTE_BILJETTEN = [
   WM + "7/7b/Obverse_of_the_series_2009_%24100_Federal_Reserve_Note.jpg/500px-Obverse_of_the_series_2009_%24100_Federal_Reserve_Note.jpg",
@@ -190,7 +190,7 @@ const ECHTE_BILJETTEN = [
 const echteImgs = ECHTE_BILJETTEN.map(u => { const i = new Image(); i.src = u; return i; });
 function kiesBiljet(){
   const ok = echteImgs.filter(i => i.complete && i.naturalWidth > 0);
-  return ok.length ? ok[Math.floor(Math.random()*ok.length)] : imgBiljet;
+  return ok.length ? ok[Math.floor(Math.random()*ok.length)] : null;   // nog niet geladen: even niks tekenen
 }
 const BILJET_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="104" viewBox="0 0 240 104">
 <defs>
@@ -233,7 +233,7 @@ function nieuwStuk(bovenaan){
   const s = (55 + Math.random()*45) * (W > 700 ? 1.5 : 1);   // breedte in px
   const img = kiesBiljet();
   return {
-    munt, img, w:s, h: s*(img.naturalHeight||104)/(img.naturalWidth||240),
+    munt, img, w:s, h: img ? s*img.naturalHeight/img.naturalWidth : s*.42,
     x: Math.random()*W, y: bovenaan ? -60 - Math.random()*H*.3 : Math.random()*H,
     vy: (munt ? 1.6 : .7) + Math.random()*1.1,
     zw: Math.random()*Math.PI*2, zwS: .012 + Math.random()*.02, zwA: munt ? 6 : 26 + Math.random()*30,
@@ -262,9 +262,8 @@ function teken(nu){
       if(p.extra){ stukken.splice(i,1); continue; }
       Object.assign(p, nieuwStuk(true));
     }
-    if(p.img === imgBiljet){ const n = kiesBiljet(); if(n !== imgBiljet){ p.img = n; p.h = p.w*n.naturalHeight/n.naturalWidth; } }
+    if(!p.img){ const n = kiesBiljet(); if(!n) continue; p.img = n; p.h = p.w*n.naturalHeight/n.naturalWidth; }
     const img = p.img;
-    if(!img.complete) continue;
     cx.save();
     cx.globalAlpha = p.a;
     cx.translate(x, p.y);
