@@ -112,6 +112,11 @@ background:repeating-conic-gradient(rgba(255,206,84,.32) 0 6deg,transparent 6deg
 .stempel span{display:block;font-size:clamp(56px,13vw,130px);line-height:1}
 .stempel small{display:block;font-size:clamp(20px,3.5vw,32px);color:#f6ead0}
 .feest.go .stempel{animation:st .4s 5.8s cubic-bezier(.3,1.5,.5,1) both}
+.faal .f4{animation:zak 1s 3.3s ease-out both!important}
+@keyframes zak{0%{opacity:0;transform:translate(-50%,-50%) scale(1)}20%{opacity:1}100%{opacity:1;transform:translate(-50%,-48%) scale(1.08)}}
+.faal .flits{display:none}
+.faal .stempel{color:#a9b4c2;text-shadow:3px 3px 0 #1b2230}
+.feest.faal.go .stempel{animation:st 1s 3.9s ease-out both}
 @keyframes st{to{opacity:1;transform:translateX(-50%) scale(1) rotate(-6deg)}}
 .weg{position:absolute;z-index:2;bottom:14px;width:100%;text-align:center;color:#9b8a74;font-family:Kalam,cursive;margin:0;opacity:0}
 .feest.go .weg{animation:fz2 .5s 7s both}@keyframes fz2{to{opacity:1}}
