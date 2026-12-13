@@ -81,6 +81,7 @@
   .team ul{list-style:none; padding:10px 12px 12px}
   .team li{font-weight:700; font-size:16px; letter-spacing:.06em; padding:3px 0; border-bottom:1px solid #eee}
   .team li:last-child{border-bottom:0}
+  .tip{text-align:center; font-weight:700; font-size:clamp(13px,3.6vw,15px); letter-spacing:.05em; color:#444; margin-top:18px; line-height:1.5}
   .terug{display:block; margin:22px auto 0; background:none; color:var(--inkt); border:0; text-decoration:underline; font-size:13px; letter-spacing:.2em; padding:6px}
   .terug:hover{background:none; color:var(--goud)}
 
@@ -165,7 +166,7 @@ const rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Geheime inhoud: alleen leesbaar met de juiste code (AES-GCM, sleutel = afgeleid van de code). */
 const GEHEIM = {
-  "1d6a3694102b777befb5b1e6b79ac874f8c0f7b753e097245cbd5c1b8a4fb133": { iv:"CzcHR21IXcL26kcH", ct:"XWr6czINVFw5pTrlHcvZHkDEF8m+RBrZmZ1cPU5U/I076fi+vOLdsYgVdb6BcwR5gY3QY4VkMcbZiE/5UV/zHR3idj/3P7ePTAu5cS6+cLvXhTL+siSMDKqospm8ry79QK/AT6z5XQsRagtM1bIOBuPCeKHQxlcwg8MecyoLM4TEJcEeUoOtUeNdI2mdICFPte+rANOSLSCaGNs5bevWKcaznOqEbe/HJ0pUYrHMNttSeJdwhTJKs03qQ1FXZWPuO8fdIoE0m47xxa99lkN5pDtnfPe3XLIkMdrVlnOdEs0EYVpRPgEb7qyct2mhKPOrF+HhHDpwxmbUGOUDwpr4A8ZTUDKuESoqQivoCeXFJnekV4XQmPEO8VM1d7782NRe/DlVa1bDOPxBAChoJynFWrX+zPylMWoggo1E/fWmdfuVhpCL1hpGdJ+g88zLzS1lnLmfjbxOI85oFIUourZ08JZLLr2N/VPBiQ35eZPfrSkBwB2EClTcjMhgSND+Fi4U7bRkJPZUyjumiWfDbezURVLYo/yVjsu5VuB8DMEI3U0J7tNm0k14m4CRC++WWasFzadgy+iqsEPYH2pWAVMAH7W0HDemwwp4kgDPk5eCHAzyrS4BC0ddJR6T4bynqxqJtQcuBE7xKAZdJBTR2Y0CS154ny2zrwrxOQfEj7WAecNca1CMX/YslGg5h497xLQFv5VKmPH3upK9jX/9tvDrffhrFiYzEOnV5P+8OCpGjR5TCe3LXtQ06Lyh+WU6NcSq2FllIfcKw0a8zSUlvhzcuFKhoFFsmfBdC4wSghH8KRRWeVcnxH82UTbncyKP7ATF/J3aJ8S1l8J6Yyl8SW83NDsDVdChNibB2n12vtHt7DfsAWHtg9ROW7UK89jD3FXgfA==" },
+  "1d6a3694102b777befb5b1e6b79ac874f8c0f7b753e097245cbd5c1b8a4fb133": { iv:"2BcOWHGCy7hwD8w/", ct:"E2RlFK+c6uTh4gvDwqDHz/QJU68z3IA4CG5p4cQivgHKLa1wuNp4FpPTnTZA2zTxl8yFpx7hDG0v8UPrf1t1n38kRuP9ucTysWGDsVHvzsmcOLYHuYbACq1BgWJC1lf6ttaoDCdQFMSt+mQo26EVFcCzuuTANWdz9HpvEY6DafbrlQT9jeSk7VJcN1wtCOMDpQdY1APppEc0QNzPXPtQiV82PQHjvBS1MXAlAc1hUa/S7KqbVhy2+XK9OM5T6rhGcuDpIKYa9i+zajHu+az2bWf4eiu72bMYGfXdeLU2vA3j4CAAgQlYq4NOVIOj2akxirVUR/WrZ3z3K1kxh4xlcID/XrkbKHoo0V5WqjokQ2Ayy4DGRjsWwhY4rNSnqEeSobRhQ0XdS79L2zX8zZV7Gcg+h5PDrT4JkpUPLADrsE9Yrir76KCaYwaFJ7lDvPr/BqZZel0NjxY5N2YxDB6Mj8NvxufGo4g+NOXgbY0bBzYLcBXI+WunD3JjzQAeeH1de8rDc/iEae4MwEhdrGYhhn/ULkZ3nT2u+nErhqDhBXKzuBgzzuuDpellLn/u1mD3c4RsfXYPWCkv7jZJhyRAHinrXTc9hkHEy4WR8YahC0pcpHFdPzeVmN17Qz2PkEFjQ/us1/ggKYV8FaE4zZIK0rP1C6sq88MLjs1s66JI5DrPl2zP4YPt2OvRjE78YjbapoC1+ezfO1dGhoqL3Xgvo4rEdkAgS71uVl/mic8sz2xVM4Q4YNEs3bfnqKQTcSnGdSdhJwbmMncvNqVmLpz5awgD+UKZbJ/uT7jGpkVpun8xAuQdfdiKZvngV42PSCaYERzdwq9rEwdmU+wtNRxiaWnmpBBovWo7G6B3ucB0LRRYEucFyn5qQW7hsneET0jnCSCb45tkDv8wq1epOM8Lz0RohPOXlgDP9iCfDIxZ2+1Y6cDkgydgB/LScWmtx1m/siNJhPBfc8pkaeUaiWAvTKrLe+X7Ry+cdYNc9tmlM2sEq8xBL49BO16nJRxyPFEt" },
 };
 const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function ontsleutel(code, g){
@@ -183,6 +184,7 @@ function toonOnthulling(d){
     <p class="intro">${esc(d.intro)}</p>
     <div class="dress"><small>${esc(d.dresslabel)}</small><strong>${esc(d.dresscode)}</strong></div>
     <div class="teams">${d.teams.map(t => `<div class="team"><h3 style="background:${esc(t.kleur)}">${esc(t.naam)}</h3><ul>${t.spelers.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`).join("")}</div>
+    ${d.tip ? `<p class="tip">${esc(d.tip)}</p>` : ""}
     <button class="terug" type="button">TERUG</button>`;
   document.body.classList.add("onthuld");
   kaart.querySelector(".terug").addEventListener("click", () => location.reload());
