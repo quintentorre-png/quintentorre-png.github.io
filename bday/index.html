@@ -238,6 +238,7 @@ function prime(){                 // binnen de klik/Enter, zodat de video's stra
 }
 function sluitAnim(){
   if(!huidig) return;
+  clearTimeout(wachtTimer);
   const v = huidig; huidig = null;
   v.pause(); v.classList.remove("speelt"); animlaag.classList.remove("aan");
   const f = naAfloop; naAfloop = null; if(f) f();
@@ -251,7 +252,13 @@ function speelAnim(v, daarna){
   const p = v.play();
   if(p) p.catch(() => { v.muted = true; v.play().catch(sluitAnim); });
 }
-[foutvideo, goedvideo].forEach(v => v.addEventListener("ended", () => { if(v === huidig) sluitAnim(); }));
+const LAATSTE_BEELD_MS = 3000;   // laatste frame blijft zo lang staan (Q)
+let wachtTimer = null;
+[foutvideo, goedvideo].forEach(v => v.addEventListener("ended", () => {
+  if(v !== huidig) return;
+  clearTimeout(wachtTimer);
+  wachtTimer = setTimeout(() => { if(v === huidig) sluitAnim(); }, LAATSTE_BEELD_MS);
+}));
 animlaag.addEventListener("click", sluitAnim);
 addEventListener("keydown", e => { if(e.key === "Escape") sluitAnim(); });
 
