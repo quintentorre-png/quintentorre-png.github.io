@@ -21,6 +21,33 @@ const praat = [
   'Een goede hint is als een lantaarn in de mist: hij wijst de weg, maar lopen doe je zelf.'
 ];
 
+
+// ---- "Opgelost!"-animatie met eigen jingle ----
+let geluid = null;
+function jingle() {
+  try {
+    geluid = geluid || new Audio('img/opgelost/opgelost.mp3');
+    geluid.currentTime = 0;
+    const p = geluid.play(); if (p) p.catch(() => {});
+  } catch (e) {}
+}
+function feest(i) {
+  const red = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ov = document.createElement('div');
+  ov.className = 'feest';
+  ov.innerHTML = `${[1, 2, 3, 4].map(n => `<img class="f f${n}" src="img/opgelost/${n}.jpg" alt="">`).join('')}
+    <div class="burst"></div><div class="flits"></div>
+    <div class="stempel"><span>Opgelost!</span><small>Opgave ${i}</small></div>
+    <p class="weg">Klik om verder te puzzelen</p>`;
+  document.body.appendChild(ov);
+  if (red) ov.classList.add('stil');
+  requestAnimationFrame(() => ov.classList.add('go'));
+  jingle();
+  const sluit = () => { ov.remove(); try { geluid && geluid.pause(); } catch (e) {} document.removeEventListener('keydown', esc2); };
+  const esc2 = e => { if (e.key === 'Escape' || e.key === 'Enter') sluit(); };
+  ov.onclick = sluit; document.addEventListener('keydown', esc2);
+}
+
 function overzicht() {
   const n = Object.keys(H).length;
   const heel = Object.values(H).filter(h => h.status === 'opgelost').length;
@@ -109,7 +136,9 @@ function zijkant(i, vraagSuper) {
     ${h.open ? `<div class="note">${h.status === 'deels' ? 'Deels opgelost: ' : 'Let op: '}${esc(h.open)}</div>` : ''}
     ${h.extra ? `<a class="note" style="display:block;color:inherit" href="${esc(h.extra.url)}">${esc(h.extra.tekst)} →</a>` : ''}
     <div class="hints">${h.hints.map((t, k) => kaart(i, t, k, open, vraagSuper)).join('')}</div>
+    <button class="opl" id="opl">Ik heb hem opgelost!</button>
     ${open ? '<button class="reset" id="reset">Kaartjes weer dichtdoen</button>' : ''}`;
+  side.querySelector('#opl').onclick = () => feest(i);
   side.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
     const k = +btn.dataset.k;
     if (k !== open) return;
@@ -117,7 +146,7 @@ function zijkant(i, vraagSuper) {
     seen[i] = k + 1; save(); zijkant(i);
   });
   const ja = side.querySelector('#ja'), nee = side.querySelector('#nee');
-  if (ja) { ja.onclick = () => { seen[i] = 5; save(); zijkant(i); }; nee.onclick = () => zijkant(i); ja.focus(); }
+  if (ja) { ja.onclick = () => { seen[i] = 5; save(); zijkant(i); feest(i); }; nee.onclick = () => zijkant(i); ja.focus(); }
   const r = side.querySelector('#reset');
   if (r) r.onclick = () => { seen[i] = 0; save(); zijkant(i); };
 }
