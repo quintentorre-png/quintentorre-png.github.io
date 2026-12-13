@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b2416">
+<title>Q's bday</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%92%B0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Cinzel:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --groen:#0b2416; --groen2:#123a24; --biljet:#cfe0c3; --inkt:#1d4a2c;
+    --goud1:#fff3b0; --goud2:#f2c94c; --goud3:#b8860b; --goud4:#6b4a00;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:
+      radial-gradient(ellipse at 50% 35%, #1d5233 0%, #0f2e1c 55%, #06140c 100%);
+    color:var(--goud2); font-family:"Cinzel", Georgia, "Times New Roman", serif;
+    overflow:hidden; min-height:100svh; display:flex; align-items:center; justify-content:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  canvas#regen{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1}
+  canvas#regen.voor{z-index:5}
+  /* dunne guilloche-lijntjes over de achtergrond */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; opacity:.10; pointer-events:none;
+    background-image:
+      repeating-radial-gradient(circle at 50% 40%, transparent 0 9px, #9fd3a8 9px 10px),
+      repeating-linear-gradient(45deg, transparent 0 14px, #9fd3a8 14px 15px);
+  }
+
+  main{
+    position:relative; z-index:3; width:min(92vw, 560px); text-align:center;
+    padding: clamp(22px,5vw,40px) clamp(18px,5vw,40px) clamp(26px,5vw,40px);
+    background:
+      linear-gradient(180deg, rgba(8,30,18,.88), rgba(5,20,12,.92));
+    border-radius:18px;
+    border:3px solid var(--goud3);
+    box-shadow:
+      0 0 0 6px rgba(11,36,22,.9), 0 0 0 8px var(--goud2),
+      0 30px 80px rgba(0,0,0,.65), inset 0 0 60px rgba(242,201,76,.08);
+  }
+  main::after{ /* hoekjes zoals op een bankbiljet */
+    content:""; position:absolute; inset:10px; border:1px dashed rgba(242,201,76,.35); border-radius:12px; pointer-events:none;
+  }
+
+  .goud{
+    background: linear-gradient(180deg, var(--goud1) 0%, var(--goud2) 38%, var(--goud3) 62%, #ffe68a 80%, var(--goud3) 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter: drop-shadow(0 2px 0 var(--goud4)) drop-shadow(0 6px 10px rgba(0,0,0,.55));
+  }
+  .dollar-rij{font-family:"Abril Fatface", Georgia, serif; font-size:clamp(22px,6vw,30px); letter-spacing:.35em; margin-right:-.35em; opacity:.95}
+  h1{
+    font-family:"Abril Fatface", Georgia, serif; font-weight:400;
+    font-size:clamp(56px, 17vw, 104px); line-height:1.05; letter-spacing:.01em; margin:.04em 0 .04em; padding:0 .06em .14em;
+  }
+  .datum{font-weight:900; font-size:clamp(22px,6.4vw,34px); letter-spacing:.14em; margin-right:-.14em}
+  .tijden{
+    display:flex; justify-content:center; gap:clamp(10px,3vw,22px); margin:14px 0 26px; flex-wrap:wrap;
+    font-weight:800; font-size:clamp(14px,4vw,18px); letter-spacing:.12em; color:var(--goud1);
+  }
+  .tijden span{border:1.5px solid var(--goud3); border-radius:999px; padding:6px 14px; background:rgba(242,201,76,.07)}
+  .tijden b{color:var(--goud2)}
+
+  /* het invoerboxje = een bankbiljet */
+  form{display:flex; flex-direction:column; gap:14px; align-items:stretch}
+  .biljet{
+    position:relative; display:flex; align-items:center; gap:10px;
+    padding:12px 14px; border-radius:10px;
+    background:
+      radial-gradient(ellipse at 50% 50%, #e6f0dc 0%, var(--biljet) 60%, #a9c49a 100%);
+    border:3px solid var(--inkt);
+    box-shadow: inset 0 0 0 3px var(--biljet), inset 0 0 0 5px var(--inkt), 0 8px 22px rgba(0,0,0,.45);
+  }
+  .biljet::before{ /* fijne lijntjes in het biljet */
+    content:""; position:absolute; inset:7px; border-radius:6px; pointer-events:none; opacity:.25;
+    background: repeating-linear-gradient(135deg, transparent 0 5px, var(--inkt) 5px 6px);
+    -webkit-mask: linear-gradient(90deg,#000 0 16%,transparent 26% 74%,#000 84%); mask: linear-gradient(90deg,#000 0 16%,transparent 26% 74%,#000 84%);
+  }
+  .munt{
+    flex:0 0 auto; width:46px; height:46px; border-radius:50%; display:grid; place-items:center; position:relative;
+    font-family:"Abril Fatface", Georgia, serif; font-size:30px; color:var(--inkt);
+    background: radial-gradient(circle at 35% 30%, #f4f9ee, #b9d3aa 70%, #8fb17d);
+    border:2.5px solid var(--inkt);
+  }
+  input{
+    flex:1 1 auto; min-width:0; position:relative; z-index:1;
+    font-family:"Cinzel", Georgia, serif; font-weight:900; font-size:clamp(20px,6vw,28px);
+    letter-spacing:.16em; text-transform:uppercase; text-align:center; color:var(--inkt);
+    background:transparent; border:0; border-bottom:2px solid rgba(29,74,44,.55); padding:6px 2px; outline:none;
+  }
+  input::selection{background:rgba(242,201,76,.55); color:var(--inkt)}
+  input::placeholder{color:rgba(29,74,44,.42)}
+  button{
+    font-family:"Abril Fatface", Georgia, serif; font-size:clamp(22px,6vw,28px); letter-spacing:.12em;
+    color:#3a2600; cursor:pointer; padding:12px 18px; border-radius:999px;
+    border:2px solid var(--goud4);
+    background: linear-gradient(180deg, var(--goud1), var(--goud2) 45%, var(--goud3) 100%);
+    box-shadow: 0 4px 0 var(--goud4), 0 10px 22px rgba(0,0,0,.45), inset 0 1px 0 #fff8d6;
+    text-shadow: 0 1px 0 rgba(255,250,220,.7);
+  }
+  button:active{transform:translateY(3px); box-shadow:0 1px 0 var(--goud4), 0 6px 14px rgba(0,0,0,.45)}
+  button:disabled{opacity:.7}
+
+  /* stempel na het checken */
+  #stempel{
+    position:absolute; left:50%; top:50%; z-index:6; pointer-events:none;
+    font-family:"Abril Fatface", Georgia, serif; font-size:clamp(34px,11vw,62px); letter-spacing:.06em; white-space:nowrap;
+    padding:.12em .45em; border:.09em solid currentColor; border-radius:.18em;
+    transform:translate(-50%,-50%) rotate(-12deg) scale(2.4); opacity:0;
+    background:rgba(255,255,255,.05);
+  }
+  #stempel.goed{color:#4ee08a; text-shadow:0 0 18px rgba(78,224,138,.55); box-shadow:0 0 24px rgba(78,224,138,.35)}
+  #stempel.fout{color:#ff5a4f; text-shadow:0 0 18px rgba(255,90,79,.5); box-shadow:0 0 24px rgba(255,90,79,.3)}
+  #stempel.toon{animation:stempel 2.6s cubic-bezier(.2,1.4,.4,1) forwards}
+  @keyframes stempel{
+    0%{opacity:0; transform:translate(-50%,-50%) rotate(-12deg) scale(2.4)}
+    14%{opacity:1; transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+    80%{opacity:1; transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+    100%{opacity:0; transform:translate(-50%,-50%) rotate(-12deg) scale(1)}
+  }
+  .schud{animation:schud .45s}
+  @keyframes schud{0%,100%{transform:none}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+  .flits{animation:flits 1.2s}
+  @keyframes flits{0%{box-shadow:0 0 0 6px rgba(11,36,22,.9),0 0 0 8px var(--goud2),0 0 120px 40px rgba(242,201,76,.75)}100%{}}
+
+  #melding{min-height:1.4em; font-weight:800; letter-spacing:.08em; font-size:clamp(14px,4vw,17px); color:var(--goud1)}
+  @media (max-height:560px){ h1{font-size:52px} .tijden{margin:8px 0 14px} main{padding:16px 22px} }
+</style>
+</head>
+<body>
+<canvas id="regen" aria-hidden="true"></canvas>
+
+<main id="kaart">
+  <div class="dollar-rij goud" aria-hidden="true">$ $ $</div>
+  <h1 class="goud">Q's bday</h1>
+  <div class="datum goud">18 DECEMBER</div>
+  <div class="tijden"><span>INLOOP <b>18:00</b></span><span>START <b>18:30</b></span></div>
+
+  <form id="form" autocomplete="off">
+    <label class="biljet" for="code">
+      <span class="munt" aria-hidden="true">$</span>
+      <input id="code" name="code" placeholder="CODE" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Code">
+      <span class="munt" aria-hidden="true">$</span>
+    </label>
+    <button type="submit" id="knop">CHECK $</button>
+  </form>
+  <p id="melding" role="status" aria-live="polite"></p>
+</main>
+<div id="stempel" aria-hidden="true"></div>
+
+<script>
+/* =====================================================================
+   CODES
+   De codes staan hier niet als leesbare tekst, maar als vingerafdruk
+   (SHA-256), zodat niemand ze via "bron bekijken" kan aflezen.
+   Code toevoegen: open deze pagina met  ?maak=JOUWCODE  achter de link.
+   Dan zie je de regel die je hieronder plakt.
+   Hoofdletters, spaties, streepjes en accenten maken niet uit.
+   ===================================================================== */
+const CODES = {
+  // vingerafdruk : tekst die verschijnt als de code goed is
+  "25558ad17c68f1cc4bffc0f2222fd3aa982823cde95bcdc81565216c353f0f75": "✓ Code klopt",   // code 1
+};
+/* ===================================================================== */
+
+const $ = s => document.querySelector(s);
+const kaart = $("#kaart"), stempel = $("#stempel"), melding = $("#melding"), invoer = $("#code");
+
+function normaliseer(t){
+  return t.normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+}
+async function vingerafdruk(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normaliseer(t)));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+/* ---------- vallend geld (zelf getekend, geen externe plaatjes nodig) ---------- */
+const BILJET_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="104" viewBox="0 0 240 104">
+<defs>
+ <radialGradient id="p" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#eaf3e1"/><stop offset=".6" stop-color="#c9ddbb"/><stop offset="1" stop-color="#94b783"/></radialGradient>
+ <pattern id="g" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 4h8" stroke="#2c6b40" stroke-width=".6" opacity=".35"/></pattern>
+</defs>
+<rect x="1" y="1" width="238" height="102" rx="6" fill="url(#p)" stroke="#1d4a2c" stroke-width="2"/>
+<rect x="7" y="7" width="226" height="90" rx="4" fill="url(#g)" stroke="#1d4a2c" stroke-width="1.4"/>
+<rect x="11" y="11" width="218" height="82" rx="3" fill="none" stroke="#1d4a2c" stroke-width=".6" stroke-dasharray="2 2"/>
+<ellipse cx="120" cy="52" rx="34" ry="38" fill="#e3eed8" stroke="#1d4a2c" stroke-width="2"/>
+<ellipse cx="120" cy="52" rx="28" ry="32" fill="none" stroke="#1d4a2c" stroke-width=".8"/>
+<text x="120" y="68" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="46" fill="#1d4a2c">$</text>
+<g font-family="Georgia,serif" font-weight="bold" fill="#1d4a2c">
+ <text x="20" y="32" font-size="20">100</text><text x="220" y="32" font-size="20" text-anchor="end">100</text>
+ <text x="20" y="88" font-size="20">100</text><text x="220" y="88" font-size="20" text-anchor="end">100</text>
+ <text x="50" y="58" font-size="9" letter-spacing="1">BIG</text><text x="190" y="58" font-size="9" text-anchor="end" letter-spacing="1">MONEY</text>
+</g>
+<circle cx="62" cy="52" r="3" fill="#1d4a2c" opacity=".5"/><circle cx="178" cy="52" r="3" fill="#1d4a2c" opacity=".5"/>
+</svg>`;
+const MUNT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80">
+<defs><radialGradient id="m" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6c2"/><stop offset=".45" stop-color="#f2c94c"/><stop offset="1" stop-color="#8a5f00"/></radialGradient></defs>
+<circle cx="40" cy="40" r="38" fill="url(#m)" stroke="#6b4a00" stroke-width="2.5"/>
+<circle cx="40" cy="40" r="30" fill="none" stroke="#8a5f00" stroke-width="1.5" stroke-dasharray="3 2"/>
+<text x="40" y="55" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="40" fill="#7a5300">$</text>
+</svg>`;
+function laadSvg(s){ const i = new Image(); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s); return i; }
+const imgBiljet = laadSvg(BILJET_SVG), imgMunt = laadSvg(MUNT_SVG);
+
+const cv = $("#regen"), cx = cv.getContext("2d");
+const rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W=0, H=0, dpr=1, stukken=[];
+function maat(){
+  dpr = Math.min(window.devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; cx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener("resize", maat); maat();
+
+function nieuwStuk(bovenaan){
+  const munt = Math.random() < .18;
+  const s = munt ? 22 + Math.random()*16 : 54 + Math.random()*46;   // breedte in px
+  return {
+    munt, w:s, h: munt ? s : s*104/240,
+    x: Math.random()*W, y: bovenaan ? -60 - Math.random()*H*.3 : Math.random()*H,
+    vy: (munt ? 1.6 : .7) + Math.random()*1.1,
+    zw: Math.random()*Math.PI*2, zwS: .012 + Math.random()*.02, zwA: munt ? 6 : 26 + Math.random()*30,
+    rot: Math.random()*Math.PI*2, rotS: (Math.random()-.5)*.03,
+    flip: Math.random()*Math.PI*2, flipS: .02 + Math.random()*.05,
+    a: .55 + Math.random()*.45
+  };
+}
+function vulRegen(n){ for(let i=0;i<n;i++) stukken.push(nieuwStuk(false)); }
+let basis = rustig ? 10 : Math.round(Math.min(60, Math.max(22, W*H/16000)));
+vulRegen(basis);
+
+function stort(n){ // extra geldregen bij een goede code
+  for(let i=0;i<n;i++){ const s = nieuwStuk(true); s.y = -40 - Math.random()*H*.9; s.vy += 1.2; s.extra = true; stukken.push(s); }
+}
+
+let vorige = performance.now();
+function teken(nu){
+  const dt = Math.min(3, (nu - vorige)/16.67); vorige = nu;
+  cx.clearRect(0,0,W,H);
+  for(let i=stukken.length-1;i>=0;i--){
+    const p = stukken[i];
+    p.y += p.vy*dt; p.zw += p.zwS*dt; p.rot += p.rotS*dt; p.flip += p.flipS*dt;
+    const x = p.x + Math.sin(p.zw)*p.zwA;
+    if(p.y - p.h > H){
+      if(p.extra){ stukken.splice(i,1); continue; }
+      Object.assign(p, nieuwStuk(true));
+    }
+    const img = p.munt ? imgMunt : imgBiljet;
+    if(!img.complete) continue;
+    cx.save();
+    cx.globalAlpha = p.a;
+    cx.translate(x, p.y);
+    cx.rotate(p.munt ? 0 : p.rot + Math.sin(p.zw)*.4);
+    cx.scale(p.munt ? Math.cos(p.flip) : 1, p.munt ? 1 : Math.max(.08, Math.abs(Math.cos(p.flip))));
+    cx.drawImage(img, -p.w/2, -p.h/2, p.w, p.h);
+    cx.restore();
+  }
+  requestAnimationFrame(teken);
+}
+requestAnimationFrame(teken);
+
+/* ---------- checken ---------- */
+function toonStempel(soort, tekst){
+  stempel.className = ""; void stempel.offsetWidth;
+  stempel.textContent = tekst; stempel.className = soort + " toon";
+}
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = invoer.value;
+  if(!normaliseer(t)){ invoer.focus(); return; }
+  const h = await vingerafdruk(t);
+  if(CODES[h]){
+    toonStempel("goed", "GOEDGEKEURD");
+    melding.textContent = CODES[h];
+    kaart.classList.remove("flits"); void kaart.offsetWidth; kaart.classList.add("flits");
+    cv.classList.add("voor"); stort(rustig ? 20 : 120);
+    setTimeout(()=>cv.classList.remove("voor"), 5000);
+    if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  } else {
+    toonStempel("fout", "AFGEKEURD");
+    melding.textContent = "";
+    kaart.classList.remove("schud"); void kaart.offsetWidth; kaart.classList.add("schud");
+    if(navigator.vibrate) navigator.vibrate(220);
+  }
+  invoer.select();
+});
+
+/* ---------- hulpje voor Q: ?maak=CODE laat de regel zien om te plakken ---------- */
+const maak = new URLSearchParams(location.search).get("maak");
+if(maak){
+  vingerafdruk(maak).then(h => {
+    melding.style.userSelect = "text";
+    melding.textContent = `"${h}": "✓ Code klopt",   (code: ${normaliseer(maak)})`;
+    melding.style.fontSize = "11px"; melding.style.wordBreak = "break-all"; melding.style.letterSpacing = "0";
+  });
+}
+</script>
+</body>
+</html>
