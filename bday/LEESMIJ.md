@@ -3,7 +3,7 @@
 **Live:** https://quintentorre-png.github.io/bday/
 
 - Teams typen een code in en drukken op **CHECK $** (of Enter). Goed = groene stempel GOEDGEKEURD + geldregen. Fout = rode stempel AFGEKEURD.
-- Hoofdletters, spaties, streepjes en accenten maken niet uit (`koe handel` = `KOEHANDEL`).
+- Hoofdletters, spaties, streepjes en accenten maken niet uit (`tijd is geld` = `TIJDISGELD`).
 - De codes staan niet leesbaar in de bron, alleen als SHA-256-vingerafdruk.
 
 ## Code toevoegen
