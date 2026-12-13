@@ -98,6 +98,17 @@
   .terug{display:block; margin:22px auto 0; background:none; color:var(--inkt); border:0; text-decoration:underline; font-size:13px; letter-spacing:.2em; padding:6px}
   .terug:hover{background:none; color:var(--goud)}
 
+
+  /* ---------- animaties van Q (fout / goed), op zwart ---------- */
+  #animlaag{position:fixed; inset:0; z-index:20; background:#000; display:none; align-items:center; justify-content:center; cursor:pointer}
+  #animlaag.aan{display:flex; animation:infade .25s}
+  #animlaag video{display:none}
+  #animlaag video.speelt{display:block}
+  #animlaag video.speelt{width:100%; height:100%; object-fit:contain; background:#000}
+  #animlaag{overflow:hidden}
+  @media (orientation:portrait){ #animlaag video.speelt{width:200vw; max-width:none; height:auto; flex:0 0 auto} }
+  @keyframes infade{from{opacity:0}to{opacity:1}}
+
   #melding{min-height:1.2em; margin-top:12px; font-weight:700; letter-spacing:.12em; font-size:14px; color:#13893f}
 
   #stempel{
@@ -135,6 +146,7 @@
   <p id="melding" role="status" aria-live="polite"></p>
 </main>
 <div id="stempel" aria-hidden="true"></div>
+<div id="animlaag" aria-hidden="true"><video id="foutvideo" src="fout.mp4" playsinline preload="auto"></video><video id="goedvideo" src="goed.mp4" playsinline preload="auto"></video></div>
 
 <script>
 /* =====================================================================
@@ -204,6 +216,35 @@ function toonOnthulling(d){
   scrollTo(0,0);
 }
 
+
+/* ---------- animaties van Q: fout.mp4 bij een foute code, goed.mp4 bij een goede ---------- */
+const animlaag = $("#animlaag"), foutvideo = $("#foutvideo"), goedvideo = $("#goedvideo");
+let geprimed = false, naAfloop = null, huidig = null;
+function prime(){                 // binnen de klik/Enter, zodat de video's straks mét geluid mogen spelen (iPhone)
+  if(geprimed) return; geprimed = true;
+  [foutvideo, goedvideo].forEach(v => {
+    v.muted = true;
+    const p = v.play();
+    if(p) p.then(() => { if(v !== huidig){ v.pause(); v.currentTime = 0; } v.muted = false; }).catch(() => { v.muted = false; });
+  });
+}
+function sluitAnim(){
+  if(!huidig) return;
+  const v = huidig; huidig = null;
+  v.pause(); v.classList.remove("speelt"); animlaag.classList.remove("aan");
+  const f = naAfloop; naAfloop = null; if(f) f();
+}
+function speelAnim(v, daarna){
+  huidig = v; naAfloop = daarna;
+  v.muted = false; v.currentTime = 0; v.classList.add("speelt");
+  animlaag.classList.add("aan");
+  const p = v.play();
+  if(p) p.catch(() => { v.muted = true; v.play().catch(sluitAnim); });
+}
+[foutvideo, goedvideo].forEach(v => v.addEventListener("ended", () => { if(v === huidig) sluitAnim(); }));
+animlaag.addEventListener("click", sluitAnim);
+addEventListener("keydown", e => { if(e.key === "Escape") sluitAnim(); });
+
 /* ---------- checken ---------- */
 function toonStempel(soort, tekst){
   stempel.className = ""; void stempel.offsetWidth;
@@ -211,22 +252,25 @@ function toonStempel(soort, tekst){
 }
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
+  prime();
   const t = invoer.value;
   if(!normaliseer(t)){ invoer.focus(); return; }
   const h = await vingerafdruk(t);
   if(CODES[h]){
-    toonStempel("goed", "GOEDGEKEURD");
-    melding.textContent = CODES[h];
-    if(!rustig) geldregen();
-    if(GEHEIM[h]){
-      try { const d = await ontsleutel(t, GEHEIM[h]); setTimeout(() => toonOnthulling(d), 1300); }
-      catch(err){ console.error(err); }
-      return;
-    }
-    if(navigator.vibrate) navigator.vibrate([60,40,60]);
+    let geheim = null;
+    if(GEHEIM[h]){ try { geheim = await ontsleutel(t, GEHEIM[h]); } catch(err){ console.error(err); } }
+    speelAnim(goedvideo, () => {
+      if(geheim){ toonOnthulling(geheim); if(!rustig) geldregen(); return; }
+      toonStempel("goed", "GOEDGEKEURD");
+      melding.textContent = CODES[h];
+      if(!rustig) geldregen();
+      if(navigator.vibrate) navigator.vibrate([60,40,60]);
+      invoer.select();
+    });
+    return;
   } else {
-    toonStempel("fout", "AFGEKEURD");
     melding.textContent = "";
+    speelAnim(foutvideo, () => { invoer.focus(); invoer.select(); });
     kaart.classList.remove("schud"); void kaart.offsetWidth; kaart.classList.add("schud");
     if(navigator.vibrate) navigator.vibrate(220);
   }

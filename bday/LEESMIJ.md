@@ -13,4 +13,6 @@
 
 Huidige codes: 5 (de rebus-oplossingen, staan in de projectchat, niet hier).
 
+Bij een foute code speelt `fout.mp4` ("Helaas..."), bij een goede `goed.mp4` ("Opgelost!") en daarna het antwoord (stempel, of bij AANDEELHOUDER de onthulling). Tikken of Esc slaat de animatie over. Beide video's zijn van Q.
+
 Het vallende geld is `geld.mp4`: de stockvideo die Q aanleverde (Pixabay, greenscreen), met ffmpeg op wit gezet via het meegeleverde zwart-wit-masker en naadloos geloopt (13,5 s, 2,5 MB). Achter het kader speelt hij gewoon, ervoor nog een keer groter en gespiegeld met "multiply", zodat er ook biljetten over het kader vallen. Bij een goede code versnelt de geldregen even.
