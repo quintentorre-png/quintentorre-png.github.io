@@ -107,6 +107,7 @@ function zijkant(i, vraagSuper) {
   side.innerHTML = `
     <div class="coach"><img class="px" src="img/art/oma2.png" alt="${prof}"><div class="bubble"><b>${prof}:</b> ${esc(zin)}</div></div>
     ${h.open ? `<div class="note">${h.status === 'deels' ? 'Deels opgelost: ' : 'Let op: '}${esc(h.open)}</div>` : ''}
+    ${h.extra ? `<a class="note" style="display:block;color:inherit" href="${esc(h.extra.url)}">${esc(h.extra.tekst)} →</a>` : ''}
     <div class="hints">${h.hints.map((t, k) => kaart(i, t, k, open, vraagSuper)).join('')}</div>
     ${open ? '<button class="reset" id="reset">Kaartjes weer dichtdoen</button>' : ''}`;
   side.querySelectorAll('[data-k]').forEach(btn => btn.onclick = () => {
