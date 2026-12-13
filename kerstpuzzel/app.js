@@ -23,7 +23,7 @@ const praat = [
 
 
 // ---- "Opgelost!"-animatie met eigen jingle ----
-const FAAL_LIVE = false;
+const FAAL_LIVE = true;
 let geluid = {};
 function speel(naam) {
   try {
