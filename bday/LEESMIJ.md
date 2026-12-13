@@ -2,7 +2,7 @@
 
 **Live:** https://quintentorre-png.github.io/bday/
 
-- Teams typen een code in en drukken op **CHECK $** (of Enter). Goed = groene stempel GOEDGEKEURD + geldregen. Fout = rode stempel AFGEKEURD.
+- Teams typen een code in en drukken op **CHECK** (of Enter). Goed = groene stempel GOEDGEKEURD + extra geldregen. Fout = rode stempel AFGEKEURD.
 - Hoofdletters, spaties, streepjes en accenten maken niet uit (`tijd is geld` = `TIJDISGELD`).
 - De codes staan niet leesbaar in de bron, alleen als SHA-256-vingerafdruk.
 
@@ -13,4 +13,4 @@
 
 Huidige codes: 5 (de rebus-oplossingen, staan in de projectchat, niet hier).
 
-Het vallende geld zijn echte dollarbiljetten (scans van Wikimedia Commons, publiek domein). Zonder internet vallen er geen biljetten, de checker werkt dan wel.
+Het vallende geld is `geld.mp4`: de stockvideo die Q aanleverde (Pixabay, greenscreen), met ffmpeg op wit gezet via het meegeleverde zwart-wit-masker en naadloos geloopt (13,5 s, 2,5 MB). Achter het kader speelt hij gewoon, ervoor nog een keer groter en gespiegeld met "multiply", zodat er ook biljetten over het kader vallen. Bij een goede code versnelt de geldregen even.
