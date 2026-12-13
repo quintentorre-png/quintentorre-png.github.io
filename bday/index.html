@@ -69,9 +69,10 @@
   /* ---------- onthulling (na de code AANDEELHOUDER) ---------- */
   body.onthuld{overflow:auto; align-items:flex-start}
   body.onthuld main{width:min(94vw, 980px); margin:7vh 0; text-align:left; padding:44px clamp(18px,5vw,40px) 34px}
-  .dress{border:2px solid var(--inkt); padding:16px 18px; margin-bottom:22px; text-align:center}
-  .dress small{display:block; font-weight:700; letter-spacing:.3em; font-size:12px; color:#555; margin-bottom:6px}
-  .dress strong{font-weight:900; font-size:clamp(22px,6vw,32px); letter-spacing:.08em; color:var(--goud)}
+  .dress{border:2px solid var(--inkt); padding:18px 16px 22px; margin-bottom:22px; text-align:center}
+  .intro{font-weight:700; font-size:clamp(16px,4.4vw,19px); line-height:1.55; letter-spacing:.04em; text-align:center; margin:0 auto 20px; max-width:40em}
+  .dress small{display:block; font-weight:700; letter-spacing:.08em; font-size:clamp(14px,3.8vw,16px); color:#333; margin-bottom:8px}
+  .dress strong{display:block; font-weight:900; font-size:clamp(34px,10vw,72px); line-height:1.05; letter-spacing:.04em; color:#13893f}
   .teams{display:grid; grid-template-columns:repeat(5,1fr); gap:12px}
   @media (max-width:760px){ .teams{grid-template-columns:repeat(2,1fr)} }
   body.onthuld #voor{opacity:0; transition:opacity .6s}
@@ -164,7 +165,7 @@ const rustig = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Geheime inhoud: alleen leesbaar met de juiste code (AES-GCM, sleutel = afgeleid van de code). */
 const GEHEIM = {
-  "1d6a3694102b777befb5b1e6b79ac874f8c0f7b753e097245cbd5c1b8a4fb133": { iv:"s+qr7DR1E6C09AGd", ct:"mg5kw+ZWw8yfIIyyWg07A89PPWTsbOpzyfsXj9becEFfpC8MPYqp4LduwPdIV3gtqbeTBvD2MAxPzIEOLjBXgHy3C1+sUDxDG467slbvIysk0M6QHAPqD7nYyLDDXJ+SearmbPI/NhPzTYvF9N4nl/NY4U1gSduEbHD94zPl/MCdSKLq74ByJaQO3Z5CMuTbqUuSfjbuTDR4+SMbkBSqQ/aagaQDb+Jxx8NilAB3uiiZVa6lmZGUzDZBC9IedWWMu1KvdyaZ7ojwjKo9bjHSgB9Ud5yNRHr10bzDs2yTLxEgI/IdpQKjZtvZRqKstPviLJVxKA6lnOFA7jie++VcCX7KXhOZepOs+cmJb/SxqsbjqXYr4EDgWJejI1rql8JAmB9St3HBnpKco5Ggo2XerByVsH7oLw+glSfW2V3ttvJ5eqDbqQMxIpop6Lm1chjvFww+Eg/bZQ7zuXrrZ30fs0Hah0XFigV+Q15lKpNYWrwhWLexQi0rrMonnvSWxj0UuGJOP9Q3VmShUf9TemJzXZH2QhJYYh2j9vRzKxROBdpTrI0gCBhNXTOnZRtEohYfQS03yb6w/i0YVet8FL/yRC6jxnTRUJPzzhE4ck3+VqIlU8sG6GMIpGFRjoLOy71VKW9QNBxdLrDpoPuKK9PwBPhkFvjloCRQupo=" },
+  "1d6a3694102b777befb5b1e6b79ac874f8c0f7b753e097245cbd5c1b8a4fb133": { iv:"CzcHR21IXcL26kcH", ct:"XWr6czINVFw5pTrlHcvZHkDEF8m+RBrZmZ1cPU5U/I076fi+vOLdsYgVdb6BcwR5gY3QY4VkMcbZiE/5UV/zHR3idj/3P7ePTAu5cS6+cLvXhTL+siSMDKqospm8ry79QK/AT6z5XQsRagtM1bIOBuPCeKHQxlcwg8MecyoLM4TEJcEeUoOtUeNdI2mdICFPte+rANOSLSCaGNs5bevWKcaznOqEbe/HJ0pUYrHMNttSeJdwhTJKs03qQ1FXZWPuO8fdIoE0m47xxa99lkN5pDtnfPe3XLIkMdrVlnOdEs0EYVpRPgEb7qyct2mhKPOrF+HhHDpwxmbUGOUDwpr4A8ZTUDKuESoqQivoCeXFJnekV4XQmPEO8VM1d7782NRe/DlVa1bDOPxBAChoJynFWrX+zPylMWoggo1E/fWmdfuVhpCL1hpGdJ+g88zLzS1lnLmfjbxOI85oFIUourZ08JZLLr2N/VPBiQ35eZPfrSkBwB2EClTcjMhgSND+Fi4U7bRkJPZUyjumiWfDbezURVLYo/yVjsu5VuB8DMEI3U0J7tNm0k14m4CRC++WWasFzadgy+iqsEPYH2pWAVMAH7W0HDemwwp4kgDPk5eCHAzyrS4BC0ddJR6T4bynqxqJtQcuBE7xKAZdJBTR2Y0CS154ny2zrwrxOQfEj7WAecNca1CMX/YslGg5h497xLQFv5VKmPH3upK9jX/9tvDrffhrFiYzEOnV5P+8OCpGjR5TCe3LXtQ06Lyh+WU6NcSq2FllIfcKw0a8zSUlvhzcuFKhoFFsmfBdC4wSghH8KRRWeVcnxH82UTbncyKP7ATF/J3aJ8S1l8J6Yyl8SW83NDsDVdChNibB2n12vtHt7DfsAWHtg9ROW7UK89jD3FXgfA==" },
 };
 const b64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 async function ontsleutel(code, g){
@@ -179,7 +180,8 @@ let origineel = null;
 function toonOnthulling(d){
   origineel = origineel || kaart.innerHTML;
   kaart.innerHTML = `<div class="rand">Q'S BDAY</div>
-    <div class="dress"><small>DRESSCODE</small><strong>${esc(d.dresscode)}</strong></div>
+    <p class="intro">${esc(d.intro)}</p>
+    <div class="dress"><small>${esc(d.dresslabel)}</small><strong>${esc(d.dresscode)}</strong></div>
     <div class="teams">${d.teams.map(t => `<div class="team"><h3 style="background:${esc(t.kleur)}">${esc(t.naam)}</h3><ul>${t.spelers.map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>`).join("")}</div>
     <button class="terug" type="button">TERUG</button>`;
   document.body.classList.add("onthuld");
