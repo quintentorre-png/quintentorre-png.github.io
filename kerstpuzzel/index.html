@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kerstpuzzel 2026 hintboek</title>
+<meta name="claude:search" content="Een hintboek in de stijl van een puzzel-avonturengame voor de AIVD-kerstpuzzel 2026. Je kiest een opgave uit een overzicht van 1 tot en met 32, bekijkt de puzzel en opent stap voor stap tot vijf hintkaartjes, waarvan de laatste het antwoord geeft. Warme sepia-sfeer met pixel-art van een studeerkamer en een puzzelprofessor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9dcc0,#1f160e);--paper:light-dark(#f6ecd4,#2c2015);--paper2:light-dark(#efe0bf,#352719);
+--ink:light-dark(#3b2a1a,#f1e3c6);--soft:light-dark(#6e5536,#cdb58e);--line:light-dark(#b99a6b,#6b5236);
+--red:#a3322a;--green:#4f6b33;--gold:#c08a2e;--wood:#5a3a22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IM Fell English",Georgia,serif;overflow-x:clip;
+background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.18),transparent 40%),radial-gradient(circle at 80% 90%,rgba(90,58,34,.15),transparent 50%)}
+h1,h2,h3{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+img.px{image-rendering:pixelated}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+
+/* hero */
+.hero{position:relative;background:#2a1a0e;color:#f6ead0;overflow:hidden}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;filter:sepia(.25) brightness(.8)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(30,18,8,.85) 0%,rgba(30,18,8,.35) 60%,rgba(30,18,8,.1))}
+.hero .in{position:relative;z-index:1;display:flex;gap:22px;align-items:flex-end;min-height:min(46vh,420px);padding:28px 18px 26px;max-width:1240px;margin:0 auto}
+.hero h1{font-size:clamp(34px,6vw,54px);text-shadow:0 2px 0 #000}
+.hero p{margin:.4em 0 0;max-width:34em;color:#ead8b2}
+.prof{width:clamp(110px,18vw,170px);flex:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.45))}
+.bubble{position:relative;background:var(--paper);color:var(--ink);border:3px solid var(--wood);border-radius:16px;padding:12px 16px;font-family:Kalam,cursive;font-size:17px;max-width:30em;margin-top:12px;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+.bubble b{font-family:"IM Fell English SC",serif;font-weight:400;color:var(--red)}
+
+/* overzicht */
+.stats{display:flex;flex-wrap:wrap;gap:10px 26px;padding:18px 0 4px;color:var(--soft);font-family:Kalam,cursive}
+.stats strong{font-size:22px;color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px;padding:20px 0 40px}
+.card{position:relative;aspect-ratio:3/3.6;border:2px solid var(--line);border-radius:6px;background:var(--paper);padding:12px 12px 10px;text-align:left;display:flex;flex-direction:column;box-shadow:3px 4px 0 rgba(90,58,34,.25);transition:transform .15s,box-shadow .15s;
+background-image:repeating-linear-gradient(transparent 0 25px,rgba(110,85,54,.13) 25px 26px)}
+.card:hover{transform:translateY(-3px) rotate(-.6deg);box-shadow:5px 8px 0 rgba(90,58,34,.3)}
+.card .no{font-family:"IM Fell English SC",serif;font-size:44px;line-height:1;color:var(--wood)}
+:root[data-theme=dark] .card .no{color:var(--gold)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card .no{color:var(--gold)}}
+.card .t{font-size:14px;line-height:1.25;margin-top:6px;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.card .st{margin-top:auto;font-family:Kalam,cursive;font-size:14px;display:flex;align-items:center;gap:6px}
+.seal{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset -3px -3px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.25);display:grid;place-items:center;color:#f6ead0;font-size:15px}
+.card.open{opacity:.62;background-image:none;background-color:var(--paper2)}
+.card.open:hover{transform:none}
+.pips{display:flex;gap:3px}.pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--gold)}.pips i.on{background:var(--gold)}
+
+/* puzzelscherm */
+.top{position:sticky;top:0;z-index:5;background:var(--wood);color:#f6ead0;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:56px}
+.top button{background:none;border:2px solid rgba(246,234,208,.5);border-radius:8px;padding:6px 12px;min-height:44px}
+.top h2{font-size:clamp(20px,3vw,28px);flex:1}
+.top .nav{display:flex;gap:6px}
+.puz{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;padding:24px 0 60px;align-items:start}
+@media(max-width:860px){.puz{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--paper);border:2px solid var(--line);border-radius:6px;padding:20px 22px;box-shadow:4px 5px 0 rgba(90,58,34,.22)}
+.sheet .q{white-space:pre-wrap;font-size:17px}
+.sheet .meta{font-family:Kalam,cursive;color:var(--soft);margin-bottom:10px}
+.imgs{display:grid;gap:14px;margin-top:18px}
+.imgs img{width:100%;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:zoom-in}
+.side{position:sticky;top:76px;display:grid;gap:14px}
+@media(max-width:860px){.side{position:static}}
+.coach{display:flex;gap:12px;align-items:flex-end}
+.coach img{width:96px;flex:none}
+.coach .bubble{margin:0;font-size:16px}
+.note{background:light-dark(#f3dfb0,#3d2c12);border:2px dashed var(--gold);border-radius:8px;padding:10px 14px;font-family:Kalam,cursive;font-size:16px}
+.hints{display:grid;gap:12px}
+.hint{position:relative;border-radius:8px;border:2px solid var(--wood);background:var(--paper);overflow:hidden}
+.hint>button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border:0;background:linear-gradient(180deg,light-dark(#d9b77a,#6b4a26),light-dark(#c49a57,#563a1d));text-align:left}
+.hint>button:disabled{cursor:not-allowed;filter:grayscale(.7) opacity(.55)}
+.hint .lab{font-family:"IM Fell English SC",serif;font-size:21px;flex:1}
+.hint .ico{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--wood);color:#f6ead0;font-family:"IM Fell English SC",serif;font-size:18px;flex:none}
+.hint.super .ico{background:var(--red)}
+.hint .body{padding:14px 16px;font-family:Kalam,cursive;font-size:17px;line-height:1.45;animation:unfold .35s ease-out}
+.hint.super .body{background:light-dark(#f8e2d8,#3b1d18)}
+@keyframes unfold{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.confirm{padding:12px 14px;font-family:Kalam,cursive;display:grid;gap:8px}
+.confirm div{display:flex;gap:8px;flex-wrap:wrap}
+.confirm button{min-height:44px;padding:6px 14px;border-radius:8px;border:2px solid var(--wood);background:var(--paper2)}
+.confirm button.go{background:var(--red);color:#fff;border-color:var(--red)}
+.reset{justify-self:start;background:none;border:0;color:var(--soft);text-decoration:underline;font-family:Kalam,cursive;min-height:44px}
+.locked{font-family:Kalam,cursive;font-size:18px}
+.zoom{position:fixed;inset:0;z-index:20;background:rgba(20,12,6,.88);display:none;overflow:auto;padding:20px;cursor:zoom-out}
+.zoom.on{display:block}.zoom img{display:block;max-width:none;width:min(1400px,180%);margin:0 auto;background:#fff}
+footer{padding:24px 0 40px;color:var(--soft);font-size:14px;font-family:Kalam,cursive}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><p class="wrap" style="padding:40px 18px">Het hintboek wordt opengeslagen...</p></div>
+<div class="zoom" id="zoom"><img alt="Vergrote puzzelpagina"></div>
+<script src="basis.js"></script>
+<script src="hints.enc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
