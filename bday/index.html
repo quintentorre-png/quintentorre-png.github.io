@@ -109,6 +109,12 @@
   @media (orientation:portrait){ #animlaag video.speelt{width:200vw; max-width:none; height:auto; flex:0 0 auto} }
   @keyframes infade{from{opacity:0}to{opacity:1}}
 
+
+  /* ---------- muziekknop ---------- */
+  #muziekknop{position:fixed; right:14px; bottom:14px; z-index:15; font-family:inherit; font-weight:900; font-size:12px; letter-spacing:.22em;
+    padding:9px 12px; background:#fff; color:var(--inkt); border:2px solid var(--inkt)}
+  #muziekknop:hover{background:#fff; color:var(--goud)}
+
   #melding{min-height:1.2em; margin-top:12px; font-weight:700; letter-spacing:.12em; font-size:14px; color:#13893f}
 
   #stempel{
@@ -146,6 +152,8 @@
   <p id="melding" role="status" aria-live="polite"></p>
 </main>
 <div id="stempel" aria-hidden="true"></div>
+<audio id="muziek" src="muziek.mp3" loop preload="auto"></audio>
+<button id="muziekknop" type="button" aria-label="Muziek aan of uit">MUZIEK AAN</button>
 <div id="animlaag" aria-hidden="true"><video id="foutvideo" src="fout.mp4" playsinline preload="auto"></video><video id="goedvideo" src="goed.mp4" playsinline preload="auto"></video></div>
 
 <script>
@@ -233,9 +241,11 @@ function sluitAnim(){
   const v = huidig; huidig = null;
   v.pause(); v.classList.remove("speelt"); animlaag.classList.remove("aan");
   const f = naAfloop; naAfloop = null; if(f) f();
+  if(typeof startMuziek === "function") startMuziek();
 }
 function speelAnim(v, daarna){
   huidig = v; naAfloop = daarna;
+  if(typeof pauzeerMuziek === "function") pauzeerMuziek();
   v.muted = false; v.currentTime = 0; v.classList.add("speelt");
   animlaag.classList.add("aan");
   const p = v.play();
@@ -244,6 +254,28 @@ function speelAnim(v, daarna){
 [foutvideo, goedvideo].forEach(v => v.addEventListener("ended", () => { if(v === huidig) sluitAnim(); }));
 animlaag.addEventListener("click", sluitAnim);
 addEventListener("keydown", e => { if(e.key === "Escape") sluitAnim(); });
+
+
+/* ---------- achtergrondmuziek (nummer van Q): speelt altijd, behalve tijdens de animaties ---------- */
+const muziek = $("#muziek"), muziekknop = $("#muziekknop");
+muziek.volume = .8;
+let muziekGewild = true;           // bezoeker kan hem uitzetten met de knop
+function knopTekst(){ muziekknop.textContent = (!muziek.paused) ? "MUZIEK UIT" : "MUZIEK AAN"; }
+function startMuziek(){
+  if(!muziekGewild || huidig) return;
+  const p = muziek.play(); if(p) p.then(knopTekst).catch(knopTekst);
+}
+function pauzeerMuziek(){ muziek.pause(); knopTekst(); }
+muziek.addEventListener("play", knopTekst); muziek.addEventListener("pause", knopTekst);
+muziekknop.addEventListener("click", e => {
+  e.stopPropagation();
+  if(muziek.paused){ muziekGewild = true; startMuziek(); } else { muziekGewild = false; pauzeerMuziek(); }
+});
+startMuziek();                                   // lukt meteen als de browser het toestaat
+["pointerdown","keydown","touchstart"].forEach(ev => addEventListener(ev, e => {   // anders bij de eerste tik/toets
+  if(e.target === muziekknop) return;
+  if(muziek.paused && muziekGewild && !huidig) startMuziek();
+}, {passive:true}));
 
 /* ---------- checken ---------- */
 function toonStempel(soort, tekst){
