@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bart</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none;font-family:"Trebuchet MS",Arial,sans-serif}
+  #bart{position:absolute;left:0;top:0;width:200px;height:240px;background:#000 center/cover no-repeat;
+        will-change:transform;image-rendering:auto;box-shadow:0 0 0 2px #111}
+  .bubble{position:absolute;background:#fff;color:#111;border-radius:18px;padding:14px 18px;font-size:22px;line-height:1.3;
+          max-width:340px;box-shadow:0 4px 18px rgba(255,255,255,.15);opacity:0;transition:opacity .2s;pointer-events:none;font-weight:bold}
+  .bubble.small{font-size:20px;padding:8px 14px;border-radius:14px;font-style:italic}
+  .bubble.show{opacity:1}
+  .bubble::after{content:"";position:absolute;width:0;height:0;border:12px solid transparent}
+  .bubble.tail-down::after{bottom:-22px;left:var(--tx,40px);border-top-color:#fff}
+  .bubble.tail-up::after{top:-22px;left:var(--tx,40px);border-bottom-color:#fff}
+  #start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#ddd;
+         background:#000;cursor:pointer;z-index:10;text-align:center}
+  #start img{width:160px;height:192px;object-fit:cover;margin-bottom:18px;border:2px solid #333}
+  #start b{font-size:26px}
+  #start small{margin-top:8px;color:#888}
+</style>
+</head>
+<body>
+<div id="bart"></div>
+<div id="hmm" class="bubble small">hmm</div>
+<div id="say" class="bubble">Damn, niemand vertellen dat ik mijn geld in mijn kussensloop heb gedaan.</div>
+<div id="start"><img src="img/3.jpg" alt=""><b>Klik om Bart los te laten</b><small>(geluid aan) · F = volledig scherm</small></div>
+<script>
+(() => {
+  const HEADS = [1,2,3,4,5,6].map(n => `img/${n}.jpg`);
+  HEADS.forEach(src => { const i = new Image(); i.src = src; });
+  const params = new URLSearchParams(location.search);
+  // Eén hoek-treffer per PERIOD seconden (?test → elke 30 s)
+  const PERIOD = params.has('test') ? 30 : 360;
+  const START_OFFSET = 4;          // we beginnen 4 s na een hoek, dus eerste hoek na PERIOD-4 s
+  const SWAP_EVERY = 20;           // seconden per hoofd
+  const FREEZE = 7.5;              // seconden stilstaan in de hoek
+  const TARGET_SPEED = 170;        // px/s, ongeveer
+
+  const el = document.getElementById('bart');
+  const hmmEl = document.getElementById('hmm');
+  const sayEl = document.getElementById('say');
+  let W, H, w, h, Rx, Ry, a, b;
+
+  function gcd(x,y){ while(y){ [x,y]=[y,x%y]; } return x; }
+  function layout(){
+    W = innerWidth; H = innerHeight;
+    w = Math.round(Math.min(W, H) * 0.24); h = Math.round(w * 1.2);
+    el.style.width = w+'px'; el.style.height = h+'px';
+    Rx = W - w; Ry = H - h;
+    // a = aantal keer x-bereik oversteken per PERIOD, b idem voor y.
+    // ggd(a,b)=1 → x en y zitten pas na precies PERIOD s tegelijk op een rand: een hoek.
+    a = Math.max(1, Math.round(TARGET_SPEED * PERIOD / Rx));
+    b = Math.max(1, Math.round(TARGET_SPEED * PERIOD / Ry));
+    if (b === a) b++;
+    let d = 0;
+    while (gcd(a, b + d) !== 1 && gcd(a, b - d) !== 1) d++;
+    b = gcd(a, b + d) === 1 ? b + d : b - d;
+  }
+  // driehoeksgolf: 0..R..0 met periode 2 oversteken
+  function tri(u){ const m = ((u % 2) + 2) % 2; return m <= 1 ? m : 2 - m; }
+
+  let simT = START_OFFSET;   // gesimuleerde tijd (staat stil tijdens bevriezen)
+  let last = null, frozenUntil = 0, nextCornerAt = PERIOD;
+  let headIdx = 2, nextSwap = SWAP_EVERY, bx = 0, by = 0;
+  let realT = 0;
+
+  function place(){
+    const ux = simT * a / PERIOD, uy = simT * b / PERIOD;
+    bx = tri(ux) * Rx; by = tri(uy) * Ry;
+    el.style.transform = `translate(${bx}px,${by}px)`;
+  }
+  function setHead(){ el.style.backgroundImage = `url(${HEADS[headIdx]})`; }
+
+  function positionBubble(bub){
+    const bw = bub.offsetWidth, bh = bub.offsetHeight;
+    let left = bx + w/2 - bw/2;
+    left = Math.max(10, Math.min(W - bw - 10, left));
+    let top, cls;
+    if (by > bh + 30) { top = by - bh - 22; cls = 'tail-down'; }
+    else { top = by + h + 22; cls = 'tail-up'; }
+    bub.classList.remove('tail-down','tail-up'); bub.classList.add(cls);
+    bub.style.left = left+'px'; bub.style.top = top+'px';
+    bub.style.setProperty('--tx', Math.max(14, Math.min(bw - 38, bx + w/2 - left - 12)) + 'px');
+  }
+
+  // ---------- eigen "hmm"-geluid (Web Audio, gesynthetiseerd) ----------
+  let ac = null;
+  function hmm(){
+    if (!ac) return;
+    const now = ac.currentTime;
+    const syll = Math.random() < 0.55 ? 1 : (Math.random() < 0.7 ? 2 : 3);
+    const base = 105 + Math.random()*40;
+    const out = ac.createGain(); out.gain.value = 0.9; out.connect(ac.destination);
+    let t = now;
+    for (let s = 0; s < syll; s++){
+      const dur = 0.28 + Math.random()*0.25;
+      const osc = ac.createOscillator(); osc.type = 'sawtooth';
+      const f0 = base * (1 + (Math.random()-0.3)*0.25);
+      const shape = Math.random();
+      osc.frequency.setValueAtTime(f0 * (shape < .5 ? 1.0 : 1.25), t);
+      osc.frequency.linearRampToValueAtTime(f0 * (shape < .5 ? 1.3 : 0.85), t + dur*0.45);
+      osc.frequency.linearRampToValueAtTime(f0 * (shape < .5 ? 0.9 : 0.75), t + dur);
+      // brommerige vibrato
+      const lfo = ac.createOscillator(); lfo.frequency.value = 7 + Math.random()*4;
+      const lg = ac.createGain(); lg.gain.value = f0*0.04; lfo.connect(lg); lg.connect(osc.frequency);
+      // nasale klank: formanten van een "m"/"h-m"
+      const f1 = ac.createBiquadFilter(); f1.type='bandpass'; f1.frequency.value=320; f1.Q.value=4;
+      const f2 = ac.createBiquadFilter(); f2.type='bandpass'; f2.frequency.value=1150; f2.Q.value=6;
+      const f3 = ac.createBiquadFilter(); f3.type='bandpass'; f3.frequency.value=2500; f3.Q.value=8;
+      const g1 = ac.createGain(); g1.gain.value=1.0;
+      const g2 = ac.createGain(); g2.gain.value=0.35;
+      const g3 = ac.createGain(); g3.gain.value=0.15;
+      const env = ac.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(0.5, t + 0.04);
+      env.gain.setValueAtTime(0.5, t + dur*0.7);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(f1); osc.connect(f2); osc.connect(f3);
+      f1.connect(g1); f2.connect(g2); f3.connect(g3);
+      g1.connect(env); g2.connect(env); g3.connect(env); env.connect(out);
+      osc.start(t); lfo.start(t); osc.stop(t+dur+0.05); lfo.stop(t+dur+0.05);
+      t += dur + 0.04 + Math.random()*0.06;
+    }
+    const words = ['hmm','hrmm','hmmm','hm-hm','hrrm','hmm?'];
+    hmmEl.textContent = syll === 1 ? words[Math.floor(Math.random()*3)] : (syll === 2 ? 'hm-hmm' : 'hrm-hm-hmm');
+    hmmEl.classList.add('show');
+    clearTimeout(hmm._t); hmm._t = setTimeout(() => hmmEl.classList.remove('show'), (t-now)*1000 + 500);
+  }
+  let nextHmm = 6 + Math.random()*10;
+
+  // ---------- de hoek ----------
+  let dutchVoice = null;
+  function pickVoice(){
+    const vs = speechSynthesis.getVoices();
+    dutchVoice = vs.find(v => /^nl[-_]NL/i.test(v.lang) && /male|man|frank|maarten|xander|colette/i.test(v.name))
+              || vs.find(v => /^nl[-_]NL/i.test(v.lang)) || vs.find(v => /^nl/i.test(v.lang)) || null;
+  }
+  if ('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  function cornerMoment(){
+    frozenUntil = realT + FREEZE;
+    el.style.boxShadow = '0 0 0 3px #fff, 0 0 40px rgba(255,255,255,.5)';
+    hmmEl.classList.remove('show');
+    sayEl.classList.add('show');
+    requestAnimationFrame(() => positionBubble(sayEl));
+    if ('speechSynthesis' in window){
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(sayEl.textContent);
+      u.lang = 'nl-NL'; if (dutchVoice) u.voice = dutchVoice;
+      u.rate = 0.95; u.pitch = 0.8;
+      speechSynthesis.speak(u);
+    }
+  }
+  function unfreeze(){
+    sayEl.classList.remove('show');
+    el.style.boxShadow = '0 0 0 2px #111';
+  }
+
+  function frame(ts){
+    if (last === null) last = ts;
+    let dt = Math.min(0.1, (ts - last) / 1000); last = ts;
+    realT += dt;
+    if (realT < frozenUntil){ requestAnimationFrame(frame); return; }
+    if (frozenUntil && realT >= frozenUntil){ frozenUntil = 0; unfreeze(); }
+    let nt = simT + dt;
+    if (nt >= nextCornerAt){             // precies in de hoek landen
+      simT = nextCornerAt; nextCornerAt += PERIOD; place(); cornerMoment();
+      requestAnimationFrame(frame); return;
+    }
+    simT = nt; place();
+    if (simT >= nextSwap){
+      nextSwap += SWAP_EVERY;
+      let n; do { n = Math.floor(Math.random()*HEADS.length); } while (n === headIdx);
+      headIdx = n; setHead();
+    }
+    if (simT >= nextHmm){ nextHmm = simT + 9 + Math.random()*22; hmm(); }
+    if (hmmEl.classList.contains('show')) positionBubble(hmmEl);
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', () => { layout(); place(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    if (e.key === 'h' || e.key === 'H') hmm();
+  });
+  layout(); setHead(); place();
+  document.getElementById('start').addEventListener('click', e => {
+    e.currentTarget.remove();
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch(_) {}
+    // speech "ontgrendelen" op iOS met een lege uiting
+    if ('speechSynthesis' in window){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+    requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>
