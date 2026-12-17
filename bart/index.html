@@ -32,8 +32,8 @@
   const HEADS = [1,2,3,4,5,6].map(n => `img/${n}.jpg`);
   HEADS.forEach(src => { const i = new Image(); i.src = src; });
   const params = new URLSearchParams(location.search);
-  // Eén hoek-treffer per PERIOD seconden (?test → elke 30 s)
-  const PERIOD = params.has('test') ? 30 : 360;
+  // Eén hoek-treffer per PERIOD seconden (4 min; ?test → elke 30 s)
+  const PERIOD = params.has('test') ? 30 : 240;
   const START_OFFSET = 4;          // we beginnen 4 s na een hoek, dus eerste hoek na PERIOD-4 s
   const SWAP_EVERY = 15;           // seconden per hoofd
   const FREEZE = 7.5;              // seconden stilstaan in de hoek
@@ -145,13 +145,7 @@
     hmmEl.classList.remove('show');
     sayEl.classList.add('show');
     requestAnimationFrame(() => positionBubble(sayEl));
-    if ('speechSynthesis' in window){
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(sayEl.textContent);
-      u.lang = 'nl-NL'; if (dutchVoice) u.voice = dutchVoice;
-      u.rate = 0.95; u.pitch = 0.8;
-      speechSynthesis.speak(u);
-    }
+    // geen geluid in de hoek (Q, 17 dec): alleen de tekstballon
   }
   function unfreeze(){
     sayEl.classList.remove('show');
