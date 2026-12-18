@@ -353,8 +353,8 @@ const RD=[
  {n:"Design de advertisements",at:""},
  {n:"Finale",at:""}
 ];
-/* startstand (Q, 18 dec): team van Yannick en Bart -2, team van Lou -1 */
-const HC={r:-2,o:-1};
+/* startstand (Q, 18 dec 17:36): iedereen 10, team van Lou 8, team van Yannick en Bart 6 */
+const START={b:10,r:6,g:10,o:8,z:10},HC_OLD={r:-2,o:-1};
 const B_HANDEL=["Elk team heeft <b>3 producten</b>: verdeel je team erover","Zoek de spelers van andere teams met <b>hetzelfde product</b>","Iedereen zet tegelijk <b>1 tot 4</b> in","Iedereen gelijk? Ieder krijgt <b>zijn getal</b>","Eén iemand het laagst? Die krijgt <b>getal × 3</b>","Samen het laagst? Alleen <b>je getal</b>. Hoger geboden: niets"];
 const PH=[
  {k:"pre",r:0,t:"Inloop",d:40},
@@ -399,7 +399,7 @@ let S=null,ready=false,local=false,prevS=null,P=null;
 const cur=()=>P||S;
 function norm(s){if(!s)return s;s.halts=Array.isArray(s.halts)?s.halts:[];while(s.halts.length<3)s.halts.push(null);s.pick=s.pick||[];s.news=s.news||[];s.results=s.results||{};s.cfg=s.cfg||{};
   s.teams=s.teams||{};TEAMS.forEach(t=>{const d=s.teams[t.id]=s.teams[t.id]||{score:0};d.score=+d.score||0;d.hist=d.hist||[d.score];d.moves=d.moves||{};if(d.outAt===undefined)d.outAt=null});
-  if(!s.hc){s.hc=1;s.results["0"]=s.results["0"]||{};Object.entries(HC).forEach(([id,v])=>{const d=s.teams[id];d.score+=v;d.hist=[d.score];s.results["0"][id]=(s.results["0"][id]||0)+v})}
+  if(!s.hc2){s.results["0"]=s.results["0"]||{};TEAMS.forEach(t=>{const d=s.teams[t.id];const old=s.hc?(HC_OLD[t.id]||0):0;d.score+=START[t.id]-old;d.hist=[d.score];delete s.results["0"][t.id]});s.hc=1;s.hc2=1}
   s.qz=s.qz&&Number.isFinite(s.qz.i)?s.qz:{i:-1,s:false};s.note=typeof s.note==="string"?s.note:"";return s}
 
 /* ---------- opslag: live via MQTT (retained bericht), met lokale kopie als vangnet ---------- */
