@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hofgeist: de gang</title>
+<style>
+/* VOICE: stil, beetje spookachtig, een oud huis op een grijze middag
+   IDEA: een 1-bit gravure die je in kunt lopen
+   PICTURE: het spel zelf, schermvullend
+   COLOUR and TYPE: twee tinten per palet, inkt op papier; IM Fell English voor de titel
+   LAYOUT: canvas over het hele scherm, startkaart in het midden, toetsen onderin */
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap');
+:root{--ink:#1b1a17;--paper:#ece4cf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:var(--paper);font:16px/1.5 'IM Fell English',Georgia,serif}
+canvas{position:fixed;inset:0;width:100vw!important;height:100vh!important;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#start{position:fixed;inset:0;display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+#card{max-width:440px;margin:16px;padding:28px 32px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);outline:2px solid var(--paper);text-align:center}
+#card h1{font-size:40px;line-height:1.05;margin:0 0 6px;font-weight:400}
+#card p{margin:6px 0}
+#card .go{margin-top:16px;font-size:20px;font-style:italic}
+#keys{position:fixed;left:12px;bottom:10px;font-size:14px;color:var(--paper);text-shadow:1px 1px 0 var(--ink),-1px -1px 0 var(--ink);pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--paper);outline:1px solid var(--ink);pointer-events:none;display:none}
+#load{position:fixed;inset:auto 0 45% 0;text-align:center}
+</style>
+</head>
+<body>
+<div id="load">De gang wordt opgebouwd…</div>
+<div id="start" hidden><div id="card">
+  <h1>De gang</h1>
+  <p><i>Een test in 1-bit stijl</i></p>
+  <p>WASD of pijltjes om te lopen, muis om rond te kijken, Shift om te rennen.</p>
+  <p>Toetsen 1 tot 4 wisselen het palet, E zet de omlijning aan of uit.</p>
+  <p class="go">Klik om binnen te stappen</p>
+</div></div>
+<div id="cross"></div>
+<div id="keys">WASD lopen · muis kijken · 1–4 palet · E lijnen · Esc pauze</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const renderer=new THREE.WebGLRenderer({antialias:false});
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.BasicShadowMap;
+document.body.prepend(renderer.domElement);
+
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(68,1,0.05,40);
+cam.rotation.order='YXZ';
+
+/* ---------- procedurele texturen ---------- */
+function tex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.magFilter=THREE.NearestFilter;return t}
+const wallTex=tex(64,64,(g,w,h)=>{g.fillStyle='#d8d2c4';g.fillRect(0,0,w,h);g.fillStyle='#b9b2a2';for(let x=0;x<w;x+=16){g.fillRect(x,0,3,h)}g.fillStyle='#c8c1b0';for(let y=0;y<h;y+=16)for(let x=8;x<w;x+=16){g.beginPath();g.arc(x,y+8,3,0,7);g.fill()}},14,3);
+const floorTex=tex(128,128,(g,w,h)=>{g.fillStyle='#7a6a55';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){g.fillStyle=i%2?'#6e5f4b':'#85745d';g.fillRect(i*16,0,15,h);g.fillStyle='#3a3026';g.fillRect(i*16+15,0,1,h);g.fillRect(i*16,(i*37)%h,15,1)}},2,12);
+const rugTex=tex(64,128,(g,w,h)=>{g.fillStyle='#5a3a30';g.fillRect(0,0,w,h);g.strokeStyle='#c9b48a';g.lineWidth=3;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#c9b48a';for(let y=20;y<h-16;y+=20){g.beginPath();g.moveTo(w/2,y);g.lineTo(w/2+10,y+10);g.lineTo(w/2,y+20);g.lineTo(w/2-10,y+10);g.fill()}},1,1);
+const paintTex=tex(64,48,(g,w,h)=>{g.fillStyle='#d9d2bd';g.fillRect(0,0,w,h);g.fillStyle='#8a8676';g.fillRect(0,30,w,18);g.fillStyle='#4a4638';g.beginPath();g.moveTo(8,30);g.lineTo(26,12);g.lineTo(44,30);g.fill();g.fillStyle='#2f2c24';g.fillRect(48,14,4,16);g.beginPath();g.arc(50,12,8,0,7);g.fill()},1,1);
+
+/* ---------- materialen ---------- */
+const M=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c},o));
+const mat={wall:M(0xffffff,{map:wallTex}),floor:M(0xffffff,{map:floorTex}),ceil:M(0xf2efe8),wood:M(0x8a6a48),dark:M(0x4a3a2a),door:M(0xe8e2d4),trim:M(0xf0ece2),metal:M(0x9a9a92),brass:M(0xc8a860),coat:M(0x3c3a40),coat2:M(0x8a7a60),rug:M(0xffffff,{map:rugTex}),paint:M(0xffffff,{map:paintTex}),
+  glass:new THREE.MeshBasicMaterial({color:0xffffff}),bulb:new THREE.MeshBasicMaterial({color:0xfff6dd}),shade:M(0xe6dccb,{side:THREE.DoubleSide,emissive:0x302820})};
+
+const solids=[]; // botsboxen [minX,maxX,minZ,maxZ]
+function box(w,h,d,x,y,z,m,solid,parent){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;(parent||scene).add(b);if(solid)solids.push([x-w/2,x+w/2,z-d/2,z+d/2]);return b}
+function cyl(rt,rb,h,x,y,z,m,seg=10,parent){const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);c.position.set(x,y,z);c.castShadow=c.receiveShadow=true;(parent||scene).add(c);return c}
+
+/* ---------- de gang: x -1.1..1.1, z 0..12, hoogte 2.6 ---------- */
+const W=1.1,L=12,H=2.6;
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(2*W,L),mat.floor);fl.rotation.x=-Math.PI/2;fl.position.set(0,0,L/2);fl.receiveShadow=true;scene.add(fl);
+const ce=new THREE.Mesh(new THREE.PlaneGeometry(2*W,L),mat.ceil);ce.rotation.x=Math.PI/2;ce.position.set(0,H,L/2);ce.receiveShadow=true;scene.add(ce);
+box(0.1,H,L,-W-0.05,H/2,L/2,mat.wall);box(0.1,H,L,W+0.05,H/2,L/2,mat.wall);
+box(2*W,H,0.1,0,H/2,-0.05,mat.wall);
+// muur bij de voordeur, met deuropening
+box(0.65,H,0.1,-0.78,H/2,L+0.05,mat.wall);box(0.65,H,0.1,0.78,H/2,L+0.05,mat.wall);box(0.9,0.5,0.1,0,H-0.25,L+0.05,mat.wall);
+// plinten en sierlijst
+for(const s of[-1,1]){box(0.02,0.12,L,s*(W-0.01),0.06,L/2,mat.trim);box(0.03,0.05,L,s*(W-0.015),H-0.03,L/2,mat.trim);box(0.015,0.03,L,s*(W-0.008),0.95,L/2,mat.trim)}
+box(2*W,0.12,0.02,0,0.06,0.01,mat.trim);
+
+/* deur aan de zijmuur */
+function door(z,side,ajar=0){
+  const g=new THREE.Group();g.position.set(side*(W-0.01),0,z);scene.add(g);
+  box(0.05,2.15,0.08,0,1.075,-0.47,mat.trim,0,g);box(0.05,2.15,0.08,0,1.075,0.47,mat.trim,0,g);box(0.05,0.08,1.02,0,2.15,0,mat.trim,0,g);
+  const hinge=new THREE.Group();hinge.position.set(-side*0.02,0,-0.43);g.add(hinge);hinge.rotation.y=-side*ajar;
+  const p=new THREE.Group();p.position.set(0,0,0.43);hinge.add(p);
+  box(0.04,2.05,0.86,0,1.025,0,mat.door,0,p);
+  for(const [y,h] of[[1.5,0.7],[0.55,0.8]])for(const dz of[-0.19,0.19])box(0.06,h,0.28,0,y,dz,mat.trim,0,p);
+  const k=cyl(0.03,0.03,0.07,-side*0.05,1.0,0.34,mat.brass,8,p);k.rotation.z=Math.PI/2;
+  box(0.02,0.12,0.05,-side*0.025,1.0,0.34,mat.brass,0,p);
+  if(ajar){box(0.02,2.0,0.84,side*0.006,1.0,0,M(0x050505),0,g);}
+}
+door(9.6,-1);door(5.6,-1,0.5);door(7.6,1);door(3.6,1);
+
+/* voordeur achter de speler, met raampje */
+{const g=new THREE.Group();g.position.set(0,0,L-0.01);scene.add(g);
+ box(0.9,2.1,0.05,0,1.05,0,mat.dark,0,g);box(0.98,0.08,0.08,0,2.12,0,mat.trim,0,g);
+ const win=box(0.4,0.5,0.06,0,1.55,0,mat.glass,0,g);
+ box(0.03,0.5,0.07,0,1.55,0,mat.dark,0,g);box(0.4,0.03,0.07,0,1.55,0,mat.dark,0,g);
+ box(0.06,0.14,0.03,0.33,1.0,-0.04,mat.brass,0,g);box(0.2,0.04,0.03,0,0.9,-0.04,mat.brass,0,g);}
+
+/* kapstok rechts bij de voordeur */
+{const z=10.6,x=W-0.03;
+ box(0.03,0.14,1.3,x,1.72,z,mat.wood);box(0.32,0.03,1.3,x-0.16,1.92,z,mat.wood);
+ for(let i=0;i<5;i++){const hz=z-0.55+i*0.275;const h=cyl(0.012,0.012,0.12,x-0.06,1.72,hz,mat.brass,6);h.rotation.z=Math.PI/2.6;}
+ // jassen
+ const c1=cyl(0.1,0.2,0.95,x-0.14,1.2,z-0.42,mat.coat,8);c1.scale.z=0.7;cyl(0.06,0.1,0.15,x-0.12,1.68,z-0.42,mat.coat,8);
+ const c2=cyl(0.09,0.17,0.8,x-0.13,1.28,z+0.15,mat.coat2,8);c2.scale.z=0.7;
+ cyl(0.06,0.11,0.6,x-0.12,1.36,z+0.45,M(0x9a3a30),8);
+ cyl(0.12,0.12,0.1,x-0.16,1.99,z-0.1,mat.coat,12);cyl(0.17,0.17,0.01,x-0.16,1.94,z-0.1,mat.coat,12);
+ // schoenen en bankje
+ box(0.36,0.04,1.0,x-0.2,0.42,z,mat.wood,1);for(const dz of[-0.42,0.42])box(0.34,0.4,0.04,x-0.2,0.2,z+dz,mat.wood);
+ for(let i=0;i<3;i++){box(0.1,0.07,0.26,x-0.12-i*0.0,0.035,z-0.3+i*0.28,mat.dark);box(0.1,0.07,0.26,x-0.25,0.035,z-0.28+i*0.28,i==1?mat.coat2:mat.dark)}}
+/* paraplubak links */
+{cyl(0.12,0.1,0.5,-W+0.18,0.25,11.4,mat.metal,12);solids.push([-W,-W+0.32,11.25,11.55]);
+ const u=cyl(0.015,0.015,0.85,-W+0.16,0.6,11.38,mat.dark,6);u.rotation.z=0.12;const u2=cyl(0.04,0.015,0.8,-W+0.22,0.58,11.44,M(0x2a2a40),6);u2.rotation.x=-0.1;}
+
+/* dressoir links tussen de deuren */
+{const z=7.6,x=-W+0.24;
+ box(0.46,0.85,1.3,x,0.45,z,mat.wood,1);box(0.5,0.04,1.36,x,0.89,z,mat.dark);
+ for(let r=0;r<3;r++)for(const dz of[-0.31,0.31]){box(0.02,0.22,0.56,x+0.24,0.2+r*0.25+0.02,z+dz,mat.dark);cyl(0.015,0.015,0.03,x+0.26,0.22+r*0.25,z+dz,mat.brass,6).rotation.z=Math.PI/2}
+ for(const dz of[-0.6,0.6])for(const dx of[-0.18,0.18])box(0.05,0.05,0.05,x+dx,0.0,z+dz,mat.dark);
+ // tafellamp
+ cyl(0.08,0.1,0.04,x,0.93,z-0.4,mat.brass,10);cyl(0.015,0.015,0.36,x,1.1,z-0.4,mat.brass,6);
+ cyl(0.08,0.17,0.2,x,1.32,z-0.4,mat.shade,12).material=mat.shade;
+ const tl=new THREE.PointLight(0xfff0d0,0.6,3.2,2);tl.position.set(x+0.05,1.22,z-0.4);scene.add(tl);
+ // schaal en boeken
+ cyl(0.12,0.06,0.07,x,0.945,z+0.25,M(0xd8d0c0),12);
+ for(let i=0;i<4;i++)box(0.2,0.24-i*0.02,0.04,x-0.05,1.03-i*0.01,z+0.5-i*0.045,[mat.dark,M(0x6a2a2a),mat.coat,mat.coat2][i]);
+ // spiegel erboven
+ box(0.03,0.9,0.7,-W+0.015,1.6,z,mat.brass);box(0.035,0.8,0.6,-W+0.018,1.6,z,M(0x606870));}
+
+/* radiator rechts */
+{const z=5.6,x=W-0.08;for(let i=0;i<12;i++)box(0.07,0.6,0.04,x,0.45,z-0.33+i*0.06,mat.trim);box(0.1,0.03,0.74,x,0.76,z,mat.trim);solids.push([x-0.06,W,z-0.4,z+0.4]);
+ cyl(0.015,0.015,0.15,x,0.07,z-0.4,mat.metal,6);}
+
+/* schilderijen */
+for(const [z,s] of[[6.6,1],[4.5,-1],[8.6,1]]){const x=s*(W-0.02);box(0.03,0.5,0.66,x,1.6,z,mat.dark);const p=box(0.035,0.4,0.56,x,1.6,z,mat.paint);if(s>0)p.rotation.y=Math.PI;}
+
+/* loper */
+{const r=new THREE.Mesh(new THREE.PlaneGeometry(0.9,6.5),mat.rug);r.rotation.x=-Math.PI/2;r.position.set(0.1,0.006,7.6);r.receiveShadow=true;scene.add(r);}
+
+/* trap achterin links */
+{const n=11;for(let i=0;i<n;i++){const h=(i+1)*0.21,z0=3.2-(i+1)*0.27;box(1.1,h,0.27,-W+0.55,h/2,z0+0.135,i%2?mat.wood:M(0x7d5f40));box(1.12,0.025,0.29,-W+0.55,h+0.012,z0+0.135,mat.dark)}
+ solids.push([-W,0.02,0,3.25]);
+ for(let i=0;i<n;i+=2){const z=3.2-(i+0.5)*0.27,h=(i+1)*0.21;box(0.03,0.85,0.03,0.0,h+0.42,z,mat.trim)}
+ box(0.06,1.1,0.06,0.0,0.55,3.15,mat.dark);
+ const rail=box(0.05,0.05,3.6,0.0,0,0,mat.dark);rail.position.set(0,0.21*n/2+0.95,3.2-1.6);rail.rotation.x=Math.atan2(0.21,0.27);
+ // donker trapgat in het plafond
+ box(1.1,0.02,1.4,-W+0.55,H-0.01,0.7,M(0x0a0a0a));}
+
+/* staande klok achterin rechts */
+let pend;{const x=W-0.25,z=0.4;
+ box(0.4,1.9,0.3,x,0.95,z,mat.dark,1);box(0.46,0.12,0.34,x,1.96,z,mat.wood);box(0.46,0.1,0.34,x,0.05,z,mat.wood);
+ const face=cyl(0.14,0.14,0.02,x,1.65,z+0.16,M(0xf2ecd8),20);face.rotation.x=Math.PI/2;
+ const hand=box(0.01,0.1,0.01,x,1.69,z+0.175,mat.dark);const hand2=box(0.008,0.07,0.01,x+0.03,1.65,z+0.175,mat.dark);hand2.rotation.z=-1.2;
+ box(0.22,0.9,0.01,x,0.95,z+0.152,M(0x2a2018));
+ pend=new THREE.Group();pend.position.set(x,1.35,z+0.16);scene.add(pend);
+ box(0.01,0.65,0.01,0,-0.33,0,mat.brass,0,pend);const bob=cyl(0.06,0.06,0.015,0,-0.66,0,mat.brass,14,pend);bob.rotation.x=Math.PI/2;}
+
+/* plafondlampen */
+const lamps=[];
+for(const z of[9.4,4.8]){const g=new THREE.Group();g.position.set(0,H,z);scene.add(g);
+ cyl(0.06,0.06,0.02,0,-0.01,0,mat.trim,10,g);cyl(0.005,0.005,0.5,0,-0.26,0,mat.dark,4,g);
+ const sh=new THREE.Mesh(new THREE.ConeGeometry(0.22,0.18,14,1,true),mat.shade);sh.position.y=-0.58;sh.castShadow=true;g.add(sh);
+ const b=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,6),mat.bulb);b.position.y=-0.62;g.add(b);
+ const l=new THREE.PointLight(0xfff4e0,1.25,9,1.6);l.position.y=-0.68;l.castShadow=true;l.shadow.mapSize.set(512,512);l.shadow.bias=-0.004;l.shadow.camera.near=0.05;g.add(l);
+ lamps.push({g,l,base:1.25});}
+scene.add(new THREE.AmbientLight(0xffffff,0.16));
+const dl=new THREE.PointLight(0xe8f0ff,0.5,5,2);dl.position.set(0,1.6,L-0.4);scene.add(dl);
+
+/* ---------- render targets ---------- */
+const mk=d=>{const t=new THREE.WebGLRenderTarget(4,4,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter});if(d){t.depthTexture=new THREE.DepthTexture();t.depthTexture.type=THREE.UnsignedIntType}return t};
+const rtC=mk(true),rtN=mk(true);
+const normMat=new THREE.MeshNormalMaterial();
+
+const PAL=[['#1b1a17','#ece4cf'],['#0e1a2b','#d6e4ea'],['#120d0a','#f0b35e'],['#0b1a0f','#8cf0a2']];
+const post=new THREE.ShaderMaterial({
+ uniforms:{tC:{value:rtC.texture},tN:{value:rtN.texture},tD:{value:rtC.depthTexture},res:{value:new THREE.Vector2()},near:{value:cam.near},far:{value:cam.far},
+  c0:{value:new THREE.Color(PAL[0][0])},c1:{value:new THREE.Color(PAL[0][1])},edges:{value:1}},
+ vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`
+ uniform sampler2D tC,tN,tD;uniform vec2 res;uniform float near,far,edges;uniform vec3 c0,c1;varying vec2 v;
+ float lin(vec2 p){float z=texture2D(tD,p).x*2.-1.;return 2.*near*far/(far+near-z*(far-near));}
+ vec3 nrm(vec2 p){return texture2D(tN,p).xyz*2.-1.;}
+ float b2(vec2 a){a=floor(a);return fract(dot(a,vec2(.5,a.y*.75)));}
+ float b4(vec2 a){return b2(.5*a)*.25+b2(a);}
+ float b8(vec2 a){return b4(.5*a)*.25+b2(a);}
+ void main(){
+  vec2 px=1./res;vec3 col=texture2D(tC,v).rgb;
+  float l=dot(col,vec3(.299,.587,.114));l=clamp(pow(l,.85)*1.08,0.,1.);
+  float on=step(b8(gl_FragCoord.xy)+.001,l);
+  float d0=lin(v);vec3 n0=nrm(v);float e=0.;
+  for(int i=0;i<4;i++){vec2 o=i==0?vec2(px.x,0):i==1?vec2(-px.x,0):i==2?vec2(0,px.y):vec2(0,-px.y);
+   float d1=lin(v+o);if((d0-d1)/d1>.06)e=1.;
+   if(i==0||i==2){if(dot(n0,nrm(v+o))<.82&&d0<far*.9)e=1.;}}
+  e*=edges;
+  float outv=mix(on,l<.12?1.:0.,e);
+  gl_FragColor=vec4(mix(c0,c1,outv),1.);
+ }`,depthTest:false,depthWrite:false});
+const pScene=new THREE.Scene();const pCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+pScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
+
+function setPal(i){const p=PAL[i];post.uniforms.c0.value.set(p[0]);post.uniforms.c1.value.set(p[1]);document.documentElement.style.setProperty('--ink',p[0]);document.documentElement.style.setProperty('--paper',p[1])}
+
+function resize(){const h=Math.min(400,innerHeight),w=Math.round(h*innerWidth/innerHeight);
+ renderer.setSize(w,h,false);rtC.setSize(w,h);rtN.setSize(w,h);post.uniforms.res.value.set(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+/* ---------- besturing ---------- */
+const pos=new THREE.Vector3(0.1,1.6,11.2);let yaw=0,pitch=0,bob=0;
+const keys={};let active=false,locked=false,drag=false;
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code>='Digit1'&&e.code<='Digit4')setPal(+e.code.slice(5)-1);if(e.code=='KeyE')post.uniforms.edges.value=1-post.uniforms.edges.value;if(e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.code]=false);
+const cv=renderer.domElement;
+$('start').addEventListener('click',()=>{active=true;$('start').hidden=true;$('cross').style.display='block';try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;if(!locked&&active){active=false;$('start').hidden=false;$('cross').style.display='none'}});
+const look=(dx,dy)=>{yaw-=dx*0.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*0.0022))};
+addEventListener('mousemove',e=>{if(locked)look(e.movementX,e.movementY);else if(active&&drag)look(e.movementX*1.5,e.movementY*1.5)});
+cv.addEventListener('mousedown',()=>{drag=true});addEventListener('mouseup',()=>drag=false);
+
+function blocked(x,z){const r=0.25;if(x<-W+r||x>W-r||z<r||z>L-r)return true;
+ for(const s of solids)if(x>s[0]-r&&x<s[1]+r&&z>s[2]-r&&z<s[3]+r)return true;return false}
+
+let t0=performance.now(),time=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-t0)/1000);t0=now;time+=dt;
+ if(active){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  if(keys.ArrowLeft&&!locked){yaw+=dt*1.8;s+=1}if(keys.ArrowRight&&!locked){yaw-=dt*1.8;s-=1}
+  const sp=(keys.ShiftLeft||keys.ShiftRight?2.6:1.4)*dt,len=Math.hypot(f,s)||1;
+  const dx=(-Math.sin(yaw)*f+Math.cos(yaw)*s)/len*sp,dz=(-Math.cos(yaw)*f-Math.sin(yaw)*s)/len*sp;
+  if(!blocked(pos.x+dx,pos.z))pos.x+=dx;if(!blocked(pos.x,pos.z+dz))pos.z+=dz;
+  if(f||s)bob+=dt*(sp/dt)*5.5;}
+ else yaw=Math.sin(time*.25)*.25;
+ cam.position.set(pos.x,pos.y+Math.sin(bob)*0.025,pos.z);cam.rotation.set(pitch,yaw,0);
+ pend.rotation.z=Math.sin(time*Math.PI)*0.22;
+ lamps.forEach((o,i)=>{o.g.rotation.z=Math.sin(time*.7+i)*0.02;o.l.intensity=o.base*(1-(Math.random()<.004?.5:0))});
+ renderer.setRenderTarget(rtC);renderer.render(scene,cam);
+ scene.overrideMaterial=normMat;renderer.setRenderTarget(rtN);renderer.render(scene,cam);scene.overrideMaterial=null;
+ renderer.setRenderTarget(null);renderer.render(pScene,pCam);}
+$('load').remove();$('start').hidden=false;
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

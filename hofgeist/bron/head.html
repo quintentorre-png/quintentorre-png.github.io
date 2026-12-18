@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hofgeist: het huis</title>
+<meta name="claude:search" content="Een first-person wandelspel door een huis in 1-bit stijl: zwart met witte lijnen en dither-puntjes. Je begint buiten op straat, loopt naar de voordeur en tikt hem open, daarna loop je vrij rond door kamers en tuin. Werkt met toetsenbord en muis of op de telefoon met een joystick.">
+<style>
+/* VOICE: stil, beetje spookachtig, een oud huis op een grijze avond
+   IDEA: een 1-bit gravure van je eigen huis die je in kunt lopen
+   PICTURE: het spel zelf, schermvullend
+   COLOUR and TYPE: twee tinten per palet, inkt op papier; IM Fell English voor de titel
+   LAYOUT: canvas over het hele scherm, startkaart in het midden, toetsen onderin */
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Lobster&display=swap');
+:root{--ink:#1e1f16;--paper:#e6eedf}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--ink);overflow:hidden;color:var(--paper);font:16px/1.5 'IM Fell English',Georgia,serif}
+canvas#game{position:fixed;inset:0;width:100vw!important;height:100vh!important;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#start{position:fixed;inset:0;display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--ink) 55%,transparent)}
+#card{max-width:460px;max-height:calc(100vh - 24px);overflow:auto;margin:12px;padding:28px 32px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);outline:2px solid var(--paper);text-align:center}
+#card h1{font-size:40px;line-height:1.05;margin:0 0 6px;font-weight:400}
+#card p{margin:6px 0}
+#card .go{margin-top:16px;font-size:20px;font-style:italic}
+#start[hidden]{display:none!important}
+body{touch-action:none;-webkit-user-select:none;user-select:none}
+#joy{position:fixed;left:28px;bottom:40px;width:120px;height:120px;border-radius:50%;border:2px solid var(--paper);outline:2px solid var(--ink);display:none;pointer-events:none;opacity:.7}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.tbtn{position:fixed;top:12px;min-width:44px;height:44px;padding:0 12px;font:16px 'IM Fell English',Georgia,serif;background:var(--paper);color:var(--ink);border:2px solid var(--ink);display:none}
+#pal{right:12px}#mapb{right:96px}#ghostb{right:180px}#tuinb{right:318px}#springb{top:auto;bottom:36px;right:24px;height:56px;min-width:80px}#ghostb.on{background:var(--ink);color:var(--paper);border-color:var(--paper)}
+.touch #joy,.touch .tbtn{display:block}.touch #cross{display:none!important}
+#keys{position:fixed;left:12px;bottom:10px;font-size:14px;color:var(--paper);text-shadow:1px 1px 0 var(--ink),-1px -1px 0 var(--ink);pointer-events:none}
+#where{position:fixed;left:12px;top:10px;font-size:15px;font-style:italic;color:var(--paper);text-shadow:1px 1px 0 var(--ink),-1px -1px 0 var(--ink);pointer-events:none}
+#cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;background:var(--paper);outline:1px solid var(--ink);pointer-events:none;display:none}
+#map{position:fixed;right:12px;bottom:12px;width:min(42vw,340px);aspect-ratio:1;background:var(--ink);border:2px solid var(--paper);outline:2px solid var(--ink);display:none;pointer-events:none}
+#map.on{display:block}
+/* intro: pulserende tekst, geen kaart met uitleg */
+@keyframes puls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.94)}}
+#tapt,#intro,#succes{font-size:clamp(28px,7vw,54px);font-style:italic;color:var(--paper);text-shadow:2px 2px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink);text-align:center;pointer-events:none}
+.puls{animation:puls 1.6s ease-in-out infinite}
+#start{background:transparent}
+#intro,#succes{position:fixed;left:0;right:0;bottom:16%}
+#succes{bottom:auto;top:38%;font-size:clamp(40px,11vw,84px);transition:opacity .8s}
+#intro[hidden],#succes[hidden]{display:none}
+body.intro #keys,body.intro .tbtn,body.intro #joy{display:none!important}
+#load{position:fixed;inset:auto 0 45% 0;text-align:center}
+</style>
+</head>
+<body class="intro">
+<div id="load">Het huis wordt opgebouwd…</div>
+<div id="start" hidden><div id="tapt" class="puls">tap to start</div></div>
+<div id="intro" class="puls" hidden>tap to open doors</div>
+<div id="succes" hidden>Succes!</div>
+<div id="cross"></div>
+<div id="where"></div>
+<div id="keys">WASD lopen · spatie springen · muis kijken · klik deur open/dicht · Shift door muren · T tuin · M kaart · E lijnen · Esc pauze</div>
+<div id="joy"><div id="knob"></div></div>
+<button id="tuinb" class="tbtn" type="button">Tuin</button>
+<button id="springb" class="tbtn" type="button">Spring</button>
+<button id="ghostb" class="tbtn" type="button">Door muren</button>
+<button id="mapb" class="tbtn" type="button">Kaart</button>
+<canvas id="map" width="340" height="340"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
