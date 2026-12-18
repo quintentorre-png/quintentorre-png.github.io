@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handelsvloer live</title>
+<meta name="claude:search" content="Live tv-scorebord voor een spelavond in de stijl van een beursterminal uit de jaren tachtig, met een telefoon als controller. De huidige ronde staat groot in beeld met een aftelklok, rechts een compacte koerslijst van vijf teams, onderaan het programma van de avond met de stemmingen ertussen. Per ronde staan de spelregels als korte punten naast een grote aftelklok, en het opwarmertje is een klikbare quiz waarin citaten na een klik hun antwoord onthullen. Eliminaties verschijnen als handelsstop. Lijkt op een gameshow-scorebord of een Bloomberg-scherm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="mqtt.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#0B1630;--ink:#07090D;--up:#19E27A;--amb:#FFB21A;--red:#FF4D4D;--txt:#E8EEF8;--mut:#8C9AB8;--ln:#1E2C52;--pan:#0E1B3A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--ink);color:var(--txt);font:16px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.bb{font-family:"Bebas Neue",Impact,sans-serif;font-weight:400;letter-spacing:.02em;line-height:.92}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* ================= TV 1920×1080 ================= */
+#tv{position:fixed;inset:0;background:#000;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:center;background:var(--navy);display:grid;grid-template-rows:88px 1fr 250px 58px;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px);background-size:100% 4px;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 48px;background:var(--ink);border-bottom:2px solid var(--ln)}
+.brand{font-size:50px;color:var(--amb)}
+.brand small{font-family:"IBM Plex Mono",monospace;font-size:18px;color:var(--mut);letter-spacing:.1em;margin-left:18px}
+.pvtag{font-family:"IBM Plex Mono",monospace;font-size:24px;font-weight:700;color:var(--ink);background:#c58cff;padding:8px 16px}
+.roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:30px}
+.roster div{border-top:6px solid var(--c);padding-top:12px}
+.roster b{display:block;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:46px;line-height:1;color:var(--c);margin-bottom:6px}
+.roster span{display:block;font-family:"IBM Plex Mono",monospace;font-size:21px;line-height:1.5;color:#c5d0e6}
+.pv{position:fixed;left:16px;bottom:16px;z-index:50;display:flex;flex-wrap:wrap;gap:8px;align-items:center;transition:opacity .4s}
+.pv.idle{opacity:0;pointer-events:none}
+.pv button,.pv a{min-height:44px;padding:8px 14px;font:600 15px "IBM Plex Mono",monospace;background:#1b1238;color:#fff;border:2px solid #c58cff;text-decoration:none;display:inline-flex;align-items:center}
+.pv #pvOpen{background:#c58cff;color:var(--ink)}
+.pv span{font:600 15px "IBM Plex Mono",monospace;background:var(--ink);color:#c58cff;padding:10px 12px;border:2px solid #c58cff}
+
+.mid{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:40px;padding:34px 48px 26px;min-height:0}
+
+/* hero: de ronde van nu */
+.hero{position:relative;display:flex;flex-direction:column;padding:34px 44px 30px;background:var(--pan);border:2px solid var(--ln);border-left:14px solid var(--hc,var(--up));overflow:hidden}
+.hero .kick{font-family:"IBM Plex Mono",monospace;font-size:26px;font-weight:700;color:var(--hc,var(--up));letter-spacing:.06em}
+.hero h1{white-space:nowrap;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:180px;line-height:.86;margin:14px 0 0;letter-spacing:.01em}
+.hero .what{font-size:30px;color:#c5d0e6;margin-top:16px;max-width:34ch;line-height:1.3}
+.hero .foot{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:30px}
+.pill{display:inline-flex;align-items:center;gap:14px;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:26px;padding:10px 20px;border:3px solid var(--hc,var(--up));color:var(--hc,var(--up))}
+.pill i{width:16px;height:16px;border-radius:50%;background:currentColor;animation:blink 1.2s steps(2) infinite}
+.next{font-family:"IBM Plex Mono",monospace;font-size:22px;color:var(--mut);margin-top:12px}
+.next b{color:var(--txt);font-weight:600}
+.cd{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:150px;line-height:.85;letter-spacing:-.04em;text-align:right}
+.cd small{display:block;font-size:20px;letter-spacing:.08em;color:var(--mut);font-weight:400;margin-bottom:10px}
+.cd.low{color:var(--red)}
+.hero.sc{--hc:var(--amb);background:#22190a}
+.hero.st{--hc:var(--red);background:#2a0e12}
+.hero.st .pill{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+
+/* koerslijst */
+.list{display:flex;flex-direction:column;background:var(--ink);border:2px solid var(--ln);min-height:0}
+.list h2{display:flex;justify-content:space-between;align-items:baseline;margin:0;padding:16px 22px 12px;font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:40px;border-bottom:2px solid var(--ln)}
+.list h2 span{font-family:"IBM Plex Mono",monospace;font-size:16px;color:var(--mut)}
+.rows{flex:1;display:flex;flex-direction:column;min-height:0}
+.rw{display:grid;grid-template-columns:44px 10px 1fr 96px 100px;align-items:center;gap:0 14px;padding:0 22px 0 14px;flex:1 1 0;border-bottom:1px solid var(--ln);position:relative;min-height:0}
+.rw .pos{font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:700;color:var(--mut);text-align:center}
+.rw .sw{align-self:stretch;margin:14px 0;background:var(--c)}
+.rw .nm{display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.rw .tk{font-family:"Bebas Neue",sans-serif;font-size:50px;line-height:.9;color:var(--c);display:flex;align-items:center;gap:10px}
+.rw .tk .tn{flex:0 1 auto;min-width:0;font-family:"IBM Plex Sans",sans-serif;font-size:18px;font-weight:600;color:var(--txt);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rw .mb em{white-space:nowrap;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:700;background:var(--amb);color:var(--ink);padding:2px 7px;letter-spacing:.04em}
+.rw .mb{font-family:"IBM Plex Mono",monospace;font-size:14px;line-height:1.35;color:#aab6d0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.rw .mb b{color:var(--amb);font-weight:600}
+.rw svg{width:96px;height:44px;display:block}
+.rw .px{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:54px;line-height:1}
+.rw .px small{display:block;font-size:18px;font-weight:700;margin-top:4px}
+.u{color:var(--up)}.d{color:var(--red)}.z{color:var(--mut)}
+.rw.fu{animation:fu 1.6s}.rw.fd{animation:fd 1.6s}
+@keyframes fu{0%,40%{background:rgba(25,226,122,.22)}100%{background:transparent}}
+@keyframes fd{0%,40%{background:rgba(255,77,77,.25)}100%{background:transparent}}
+.rw.out{flex:0 0 74px;grid-template-columns:44px 10px 1fr;opacity:.8}
+.rw.out .sw{background:#3a4566}
+.rw.out .tk{font-size:34px;color:#5d6a8c}
+.rw.out .tk s{text-decoration-thickness:3px;text-decoration-color:var(--red)}
+.rw.out .pos{font-size:16px;color:var(--red);font-weight:700}
+.rw.out .mb{color:#9aa6c3}
+
+/* programma van de avond */
+.prog{background:var(--ink);border-top:2px solid var(--ln);padding:20px 48px;display:flex;align-items:stretch}
+.rd{flex:1 1 0;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 12px;border:2px solid var(--ln);background:var(--pan)}
+.rd .t{font-family:"IBM Plex Mono",monospace;font-size:18px;color:var(--mut);display:flex;justify-content:space-between}
+.rd .n{font-family:"Bebas Neue",sans-serif;font-size:38px;line-height:.95;color:#c5d0e6}
+.rd .s{font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:700;color:var(--mut);min-height:1.2em}
+.rd .nn{display:inline-block;white-space:nowrap}
+.res{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.res span{display:inline-flex;align-items:center;gap:5px;font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:700;padding:2px 7px 2px 4px;background:rgba(255,255,255,.07);color:var(--txt)}
+.res span i{width:10px;height:18px;background:var(--c)}
+.res span.neg{color:var(--red)}
+.rd.now .res span{background:rgba(7,9,13,.2);color:var(--ink)}
+.rd.done .res span{color:var(--txt)}
+.rd.done{background:transparent;border-color:#1a284c}
+.rd.done .n{color:#6b7898}
+.rd.done .s{color:var(--up)}
+.rd.now{background:var(--up);border-color:var(--up);transform:scale(1.05);z-index:2;box-shadow:0 0 0 6px rgba(25,226,122,.18)}
+.rd.now .n,.rd.now .t,.rd.now .s{color:var(--ink)}
+.stop{flex:0 0 118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;position:relative}
+.stop:before{content:"";position:absolute;left:0;right:0;top:calc(50% - 14px);border-top:2px dashed #34426a}
+.oct{position:relative;width:92px;height:92px;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:#34426a;display:grid;place-items:center}
+.oct div{width:82px;height:82px;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.oct b{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:30px;line-height:.9;color:#7d8bb0}
+.oct small{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mut)}
+.stop .lb{position:relative;font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--mut);text-align:center}
+.stop.sc .oct{background:var(--amb)}.stop.sc .oct b{color:var(--amb)}.stop.sc .lb{color:var(--amb)}
+.stop.st .oct{background:var(--red);animation:blink 1s steps(2) infinite}.stop.st .oct b{color:var(--red)}.stop.st .lb{color:var(--red)}
+.stop.gone .oct,.stop.gone .oct div{background:var(--red)}.stop.gone .oct b,.stop.gone .oct small{color:#fff}.stop.gone .lb{color:#ffb3b3}
+
+/* ticker */
+.ticker{background:var(--amb);color:var(--ink);overflow:hidden;display:flex;align-items:center;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:24px;white-space:nowrap}
+.ticker .lab{background:var(--ink);color:var(--amb);padding:0 22px;height:100%;display:flex;align-items:center;flex:none;font-family:"Bebas Neue",sans-serif;font-size:34px;font-weight:400;z-index:1}
+.ticker .run{display:inline-block;padding-left:100%;animation:run 45s linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+
+/* grote momenten over het hele scherm */
+.big{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(7,9,13,.95);padding:60px}
+.big .l{font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:700;letter-spacing:.12em}
+.big .w{font-family:"Bebas Neue",sans-serif;font-size:260px;line-height:.85;margin:24px 0 14px}
+.big .s{font-family:"IBM Plex Mono",monospace;font-size:28px;color:#c5d0e6}
+.big.out{background:rgba(42,8,12,.97)}
+.big.out .l{color:var(--red)}
+.big.out .w{color:#fff}
+.big.out .w s{text-decoration-color:var(--red);text-decoration-thickness:18px}
+.mv{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 22px;margin-top:34px;max-width:1600px}
+.mv span{font-family:"IBM Plex Mono",monospace;font-size:30px;padding:10px 18px;border:2px solid var(--c);display:flex;gap:12px;align-items:center}
+.mv span b{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:38px;color:var(--c)}
+.big.win .l{color:var(--amb)}
+.big.win .w{color:var(--c)}
+.big .stamp{animation:stamp .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:scale(2.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.conn{position:absolute;left:48px;top:96px;font:15px "IBM Plex Mono",monospace;color:var(--amb)}
+.ctl-link{position:absolute;right:10px;bottom:62px;font:13px "IBM Plex Mono",monospace;color:#2a3760;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ================= CONTROLLER ================= */
+#ctl{max-width:560px;margin:0 auto;padding:0 14px 60px;background:var(--navy);min-height:100%}
+.cbar{position:sticky;top:0;z-index:5;background:var(--ink);margin:0 -14px;padding:12px 14px;border-bottom:2px solid var(--ln)}
+.cbar .ph{font-size:30px;color:var(--amb)}
+.cbar .sub{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--mut)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:48px;padding:8px 14px;border:2px solid var(--ln);background:#101d3d;font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.big2{flex:1;font-size:18px;min-height:56px}
+.btn.go{background:var(--up);color:var(--ink);border-color:var(--up)}
+.btn.am{background:var(--amb);color:var(--ink);border-color:var(--amb)}
+.btn.rd2{border-color:var(--red);color:var(--red);background:transparent}
+.btn.rf{background:var(--red);color:#fff;border-color:var(--red)}
+.btn:disabled{opacity:.35;cursor:default}
+.sec{margin-top:22px}
+.sec h2{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:26px;margin:0 0 8px}
+.sec p.h{margin:-4px 0 8px;font-size:14px;color:var(--mut)}
+.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.pick{min-height:60px;border:2px solid var(--c);background:transparent;font-family:"Bebas Neue",sans-serif;font-size:22px;color:var(--c);position:relative}
+.pick b{position:absolute;top:2px;right:5px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--txt)}
+.pick.sel{background:var(--c);color:var(--ink)}
+.pick:disabled{opacity:.2}
+.trow{display:grid;grid-template-columns:4.4em 2.2em 44px 44px 1fr 1fr;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}
+.trow .n{font-family:"Bebas Neue",sans-serif;font-size:24px;color:var(--c)}
+.trow .s{font-family:"IBM Plex Mono",monospace;font-size:20px;font-weight:700;text-align:right}
+.trow .btn{min-height:44px;padding:4px 6px;font-size:14px}
+.trow .btn.on{background:var(--amb);color:var(--ink);border-color:var(--amb)}
+.trow .btn.ko{background:var(--red);color:#fff;border-color:var(--red)}
+.nmrow{border-left:6px solid var(--c);padding:8px 0 10px 10px;margin-bottom:10px;display:grid;grid-template-columns:1fr 5.5em;gap:6px}
+.nmrow input{min-height:44px}
+.nmrow .full{grid-column:1/-1}
+.mvbox{border:2px solid var(--red);padding:10px 12px;margin:6px 0 10px}
+.mvbox .hd{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--red);margin-bottom:6px}
+.mvr{display:grid;grid-template-columns:5.6em 1fr;gap:6px;align-items:center;padding:4px 0}
+.mvr span{font-family:"IBM Plex Mono",monospace;font-size:14px}
+.mvr .opts{display:flex;gap:4px;flex-wrap:wrap}
+.mvr .opts button{min-height:40px;min-width:44px;padding:2px 6px;border:2px solid var(--c,#4a5880);background:transparent;color:var(--c,var(--txt));font-family:"Bebas Neue",sans-serif;font-size:18px}
+.mvr .opts button.sel{background:var(--c,#8C9AB8);color:var(--ink)}
+input[type=text]{width:100%;min-height:48px;font:16px "IBM Plex Mono",monospace;background:#07090D;color:var(--txt);border:2px solid var(--ln);padding:8px 10px}
+.msg{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--amb);margin-top:8px;min-height:1.2em}
+.phl{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.phl button{text-align:left;min-height:42px;border:1px solid var(--ln);background:transparent;padding:6px 10px;font:14px "IBM Plex Mono",monospace;color:var(--mut)}
+.phl button.cur{border-color:var(--amb);color:var(--amb)}
+.phl button.k-sc,.phl button.k-st{padding-left:28px}
+
+/* ---- v4: rustiger + nieuwe controller ---- */
+/* ---- v6: dia's per ronde ---- */
+.hero.pre{justify-content:center}
+.hero.pre h1{font-size:170px;white-space:normal}
+.hb{flex:1;display:flex;gap:36px;align-items:center;margin-top:18px;min-height:0}
+.hb .cd{margin-left:auto;font-size:var(--cds,210px)!important;flex:none}
+.hb .cd small{font-size:24px}
+.bul{list-style:none;margin:0;padding:0;flex:1 1 auto;display:flex;flex-direction:column;gap:12px}
+.bul li{position:relative;padding-left:34px;font-size:31px;line-height:1.22;color:#dbe3f2}
+.bul li:before{content:"";position:absolute;left:4px;top:.42em;width:14px;height:14px;background:var(--hc,var(--up))}
+.bul li b{color:var(--amb);font-weight:600}
+.note{flex:1;font-size:40px;line-height:1.25;color:var(--txt);white-space:pre-line}
+.cd.ready{color:var(--txt)}
+.qq{font-family:"IBM Plex Sans",sans-serif;font-size:50px;line-height:1.2;font-weight:600;margin:24px 0 0;color:var(--txt)}
+.qq.long{font-size:42px}
+.qch{display:flex;gap:22px;margin-top:auto}
+.qch>div{flex:1;display:flex;align-items:center;gap:16px;padding:16px 22px;border:3px solid var(--c);color:var(--c);font-family:"Bebas Neue",sans-serif;font-size:58px;line-height:1;transition:opacity .3s}
+.qch small{display:block;font-family:"IBM Plex Mono",monospace;font-size:18px;color:var(--mut);margin-top:4px}
+.qch>div.dim{opacity:.18}
+.qch>div.win{background:var(--c);color:var(--ink)}.qch>div.win small{color:var(--ink)}
+.qwho{margin-top:20px;font-size:28px;color:#c5d0e6;min-height:84px}
+.qwho b{font-family:"Bebas Neue",sans-serif;font-weight:400;font-size:52px;color:var(--amb);display:block;line-height:1}
+.tvhint{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:30;font:700 26px "IBM Plex Mono",monospace;background:var(--amb);color:var(--ink);padding:12px 22px}
+.nrow{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+textarea{width:100%;min-height:90px;font:16px "IBM Plex Mono",monospace;background:#07090D;color:var(--txt);border:2px solid var(--ln);padding:8px 10px;grid-column:1/-1}
+.rw{grid-template-columns:44px 10px 1fr 110px}
+.rd .t{letter-spacing:.08em}
+.cd.pause{color:var(--amb)}
+.cbar .ph{font-size:30px;color:var(--amb)}
+input[type=number]{width:100%;min-height:48px;font:600 20px "IBM Plex Mono",monospace;background:#07090D;color:var(--txt);border:2px solid var(--ln);padding:8px 10px;text-align:center}
+.tin{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.tin input{font:600 20px "IBM Plex Mono",monospace;text-align:center}
+.clk{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--mut);margin:0 0 8px}
+.clk b{color:var(--txt);font-size:22px}
+.srow{display:grid;grid-template-columns:1fr 2.6em 48px 5.2em 48px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--ln)}
+.srow .n{font-family:"Bebas Neue",sans-serif;font-size:26px;color:var(--c);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.srow .s{font-family:"IBM Plex Mono",monospace;font-size:15px;color:var(--mut);text-align:right}
+.srow .btn{min-height:48px;padding:0;font-size:22px}
+.srow input{padding:6px 4px}
+.trow{grid-template-columns:1fr 2.4em 1fr 1fr}
+.nmrow{grid-template-columns:1fr}
+.tl{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.tlr{display:grid;grid-template-columns:1fr 52px;gap:4px}
+.tlr .tj{display:grid;grid-template-columns:3.4em 1fr auto;gap:8px;align-items:center;text-align:left;min-height:46px;border:1px solid var(--ln);background:transparent;padding:6px 8px;font:13px "IBM Plex Mono",monospace;color:var(--txt)}
+.tlr .tj b{font-weight:700;color:var(--amb)}
+.tlr .tj em{font-style:normal;color:var(--mut);font-size:12px}
+.tlr.k-sc .tj span,.tlr.k-st .tj span{padding-left:10px;color:var(--mut)}
+.tlr.k-st .tj span{color:var(--red)}
+.tlr.cur .tj{border-color:var(--up);background:#10284a}
+.tlr.past .tj{opacity:.55}
+.tlr .te{min-height:46px;border:2px solid var(--ln);background:#101d3d;color:var(--amb);font:700 15px "IBM Plex Mono",monospace}
+.tlr .te.on{background:var(--amb);color:var(--ink);border-color:var(--amb)}
+.tled{border:2px solid var(--amb);padding:10px 12px;margin:2px 0 8px}
+.tled .hd{font:700 13px "IBM Plex Mono",monospace;color:var(--amb);margin-bottom:8px}
+.tled .ln{display:grid;grid-template-columns:4.4em repeat(2,1fr) 4.6em repeat(2,1fr);gap:4px;align-items:center;margin-bottom:6px}
+.tled .ln>span{font:12px "IBM Plex Mono",monospace;color:var(--mut)}
+.tled .ln>b{font:700 16px "IBM Plex Mono",monospace;text-align:center}
+.tled .btn{min-height:44px;padding:4px;font-size:13px}
+.tled p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<div id="tv">
+  <div id="stage">
+    <header class="top">
+      <div class="brand bb">De Oude Economie<small>HANDELSVLOER · 18.12</small></div>
+      <div class="pvtag" id="pvTag" hidden>VOORBEELD · NIET LIVE</div>
+    </header>
+    <section class="mid">
+      <div class="hero" id="hero"></div>
+      <div class="list"><h2>Koersen<span id="lsub">in biljetten</span></h2><div class="rows" id="rows"></div></div>
+    </section>
+    <section class="prog" id="prog"></section>
+    <div class="ticker"><span class="lab">BEURSNIEUWS</span><span class="run" id="news">Welkom op de handelsvloer.</span></div>
+    <div id="bigs"></div>
+    <div class="tvhint" id="tvHint" hidden></div>
+    <div class="conn" id="conn"></div>
+    <a class="ctl-link" href="#controller">controller</a>
+  </div>
+  <div class="pv idle" id="pv"><button id="pvOpen">Voorbeeld van de avond</button><span id="pvLbl" hidden></span><button id="pvPrev" hidden>◀ Vorige</button><button id="pvNext" hidden>Volgende ▶</button><button id="pvOut" hidden>Toon eliminatie</button><button id="pvClose" hidden>Sluit voorbeeld</button><a href="#controller">Controller</a></div>
+</div>
+
+<main id="ctl" hidden>
+  <div class="cbar">
+    <div class="sub" id="cSub">verbinden…</div>
+    <div class="ph bb" id="cPh">—</div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn big2" id="bPrev">◀ Vorige</button>
+      <button class="btn big2 go" id="bNext">Volgende ▶</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Klok op de tv</h2>
+    <div class="clk" id="cTimer">geen klok</div>
+    <form class="tin" id="fTimer"><input type="text" id="tIn" placeholder="7 of 7:30" inputmode="text" autocomplete="off" aria-label="Minuten"><button class="btn go">Start klok</button></form>
+    <div class="row" id="timers"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Eigen tekst op de dia</h2>
+    <p class="h">Vervangt de punten op de tv tot je naar het volgende blok gaat. Leeg laten = de standaardpunten.</p>
+    <form class="nrow" id="fNote"><textarea id="iNote" maxlength="300" placeholder="Typ hier wat er op de tv moet staan"></textarea><button class="btn go">Op de tv</button><button class="btn" type="button" id="bNoteClr">Wis</button></form>
+  </div>
+
+  <div class="sec">
+    <h2>Biljetten uitdelen</h2>
+    <p class="h">Typ per team het aantal biljetten (min mag ook). Met Verstuur komt alles tegelijk op de tv, bij de ronde van nu.</p>
+    <div id="sIn"></div>
+    <div class="row" style="margin-top:8px"><button class="btn big2 go" id="bSend">Verstuur naar tv</button><button class="btn" id="bSClr">Leeg</button></div>
+  </div>
+
+  <div class="sec">
+    <h2>Teams</h2>
+    <p class="h">Grootste aandeel beslist bij gelijkspel. "Eruit" zet het team stil en toont de handelsstop op de tv.</p>
+    <div id="trows"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Teamnamen en spelers</h2>
+    <p class="h">Pas de teamnaam en de spelers aan. Spelers scheid je met komma's.</p>
+    <div id="names"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Beursnieuws</h2>
+    <form id="fNews" class="row"><input type="text" id="iNews" placeholder="Bericht voor de ticker" maxlength="120"><button class="btn am" style="width:100%">Op de ticker</button></form>
+  </div>
+
+  <div class="sec">
+    <div class="row">
+      <button class="btn" id="bUndo">↶ Ongedaan maken</button>
+      <a class="btn" href="#tv">Tv-scherm openen</a>
+    </div>
+    <div class="msg" id="cMsg"></div>
+  </div>
+
+  <div class="sec">
+    <h2>Tijdlijn</h2>
+    <p class="h">Tik een blok om ernaartoe te springen. Met ± rek je een blok, kort je het in of verschuif je het begin; alles erna schuift automatisch mee, ook op de tv.</p>
+    <div class="tl" id="phl"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="bTlReset">Standaardtijden terug</button></div>
+    <div class="row" style="margin-top:14px"><button class="btn rd2" id="bReset">Nieuw spel (scores op nul)</button></div>
+  </div>
+</main>
+
+<script>
+{
+const clone=o=>JSON.parse(JSON.stringify(o));
+const TEAMS=[
+ {id:"b",tk:"BLW",nm:"Blauw",c:"#4D8DFF",m:["Olivier","Vicky","Vera","Siophan"]},
+ {id:"r",tk:"RD",nm:"Rood",c:"#FF6A5A",m:["Koen","Nadav","Storm","Bart","Yannick"]},
+ {id:"g",tk:"GRN",nm:"Groen",c:"#19E27A",m:["Jarno","Leilanie","Jo","Rania","Loran"]},
+ {id:"o",tk:"GLD",nm:"Goud",c:"#FFC83D",m:["Lou","Rhea","Elio","Elvira","Leonie"]},
+ {id:"z",tk:"ZWT",nm:"Zwart",c:"#D7DDE8",m:["Camee","Petar","Romee","Wouter"]}
+];
+const TM=Object.fromEntries(TEAMS.map(t=>[t.id,t]));
+const BASE=clone(TEAMS);
+const cl=x=>String(x).replace(/[<>"'`]/g,"");
+function applyCfg(st){applySched(st);TEAMS.forEach((t,i)=>{const b=BASE[i];const c=(st&&st.cfg&&st.cfg[t.id])||{};t.nm=cl(c.nm||b.nm);t.tk=t.nm.toUpperCase();t.m=(Array.isArray(c.m)&&c.m.length?c.m:b.m).map(cl)})}
+const RD=[
+ {n:"Miljonair of schurk",at:""},
+ {n:"Rendementszoeker",at:""},
+ {n:"Handelsspel",at:""},
+ {n:"De inflatietoren",at:""},
+ {n:"Design de advertisements",at:""},
+ {n:"Finale",at:""}
+];
+/* startstand (Q, 18 dec): team van Yannick en Bart -2, team van Lou -1 */
+const HC={r:-2,o:-1};
+const B_HANDEL=["Elk team heeft <b>3 producten</b>: verdeel je team erover","Zoek de spelers van andere teams met <b>hetzelfde product</b>","Iedereen zet tegelijk <b>1 tot 4</b> in","Iedereen gelijk? Ieder krijgt <b>zijn getal</b>","Eén iemand het laagst? Die krijgt <b>getal × 3</b>","Samen het laagst? Alleen <b>je getal</b>. Hoger geboden: niets"];
+const PH=[
+ {k:"pre",r:0,t:"Inloop",d:40},
+ {k:"spel",r:0,t:"Uitleg",d:10,n:"Uitleg",b:[]},
+ {k:"spel",r:0,t:"Opwarmertje: Miljonair of schurk",d:10,n:"Miljonair of schurk?",qz:1},
+ {k:"spel",r:1,t:"Ronde 1: Rendementszoeker",d:60,cm:50,b:["Los de puzzels op, door het hele huis","De winnaar krijgt <b>het grootste aandeel</b>","Het grootste aandeel beslist bij <b>gelijkspel</b>"]},
+ {k:"spel",r:2,t:"Ronde 2: Handelsspel · ronde 1",n:"Handelsspel",sub:"HANDELSRONDE 1 VAN 3",d:10,cm:8,b:B_HANDEL},
+ {k:"spel",r:2,t:"Ronde 2: Handelsspel · ronde 2",n:"Handelsspel",sub:"HANDELSRONDE 2 VAN 3",d:10,cm:8,b:B_HANDEL},
+ {k:"spel",r:2,t:"Ronde 2: Handelsspel · ronde 3",n:"Handelsspel",sub:"HANDELSRONDE 3 VAN 3",d:10,cm:8,b:B_HANDEL},
+ {k:"sc",r:2,h:0,t:"Achterkamertjespolitiek 1",d:10},
+ {k:"st",r:2,h:0,t:"Stemronde 1: 5 → 4",d:15},
+ {k:"spel",r:3,t:"Ronde 3: De inflatietoren",d:30,cm:20,b:["Papier en <b>1 rol plakband</b> per team","Bouw zo hoog mogelijk, <b>de ballon telt</b>","De ballon mag <b>niet vastgeplakt</b> worden","Niets uit de kamer gebruiken","Het afgevallen team <b>bekogelt</b> met papier","Ballon gevallen? Dan heb je niks","Prijzen: <b>10 · 5 · 3</b> biljetten"]},
+ {k:"sc",r:3,h:1,t:"Achterkamertjespolitiek 2",d:10},
+ {k:"st",r:3,h:1,t:"Stemronde 2: 4 → 3",d:10},
+ {k:"spel",r:4,t:"Ronde 4: Design de advertisements",d:25,cm:10,b:["De afgevallen teams bedenken jullie product","Het product <b>alliteert</b> met de eerste letter van jullie CEO","<b>10 minuten</b>: maak een reclameclip met muziek en dans","Musical mag, liefst zelfs","De jury beslist: <b>10 · 5 · 3</b> biljetten"]},
+ {k:"st",r:4,h:2,t:"Stemronde 3: 3 → 2",d:5},
+ {k:"spel",r:5,t:"Finalespeech + stemronde",d:15,b:["De laatste 2 teams houden <b>een speech</b>","Elke afgevallen speler heeft <b>5 stemmen</b>","Geef ze aan <b>één van de 2 teams</b>","Stemmen + biljetten bij elkaar: <b>de hoogste wint</b>"]},
+ {k:"end",r:5,t:"Winnaar",d:0}
+];
+const QZ=[
+ {a:"S",en:"There is no good and evil. There is only power… and those too weak to seek it.",who:"Lord Voldemort",role:"de duistere heer uit Harry Potter, 2001"},
+ {a:"T",en:"The best thing you can do with environmentalists is shoot them.",who:"Michael O’Leary",role:"miljardair, topman van Ryanair"},
+ {a:"T",en:"I no longer believe that freedom and democracy are compatible.",who:"Peter Thiel",role:"miljardair, oprichter van PayPal en Palantir, 2009"},
+ {a:"S",en:"It’s the unspoken truth of humanity, that you crave subjugation. … You were made to be ruled.",who:"Loki",role:"god die de aarde wil onderwerpen, The Avengers, 2012"},
+ {a:"S",en:"Guilt is like a bag of fuckin’ bricks. All ya gotta do is set it down.",who:"John Milton",role:"de duivel zelf, The Devil’s Advocate, 1997"},
+ {a:"T",en:"If you’re evil, you’re at least competent. And if you’re evil, you’re not bad.",who:"Peter Thiel",role:"miljardair, oprichter van PayPal en Palantir, 2026"},
+ {a:"T",en:"The fundamental weakness of Western civilization is empathy.",who:"Elon Musk",role:"rijkste mens ter wereld, topman van Tesla en SpaceX, 2025"}
+];
+const QZ_INTRO=["Iedereen <b>staat</b>","▲ Hand omhoog: een echte <b>miljonair</b> zei het","▼ Hand omlaag: een <b>filmschurk</b> zei het","Fout? <b>Ga zitten</b>","Wie als laatste staat, wint voor zijn team"];
+const DEF_S=18*60;let TT=[];
+const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+function applySched(st){const c=(st&&st.cfg&&st.cfg.sched2)||{};let t=Number.isFinite(c.s)?c.s:DEF_S;
+  TT=PH.map((p,i)=>{const at=t;p.dur=Array.isArray(c.d)&&Number.isFinite(c.d[i])?c.d[i]:p.d;t+=p.dur;return at});
+  RD.forEach((r,i)=>{const j=PH.findIndex(p=>p.k==="spel"&&p.r===i);r.at=hm(TT[j])})}
+const STOPS=[{after:2,lab:"5 → 4"},{after:3,lab:"4 → 3"},{after:4,lab:"3 → 2"}];
+const fresh=()=>norm({v:3,phase:0,timer:null,news:[],pick:[],halts:[null,null,null],flash:null,results:{},cfg:{},qz:{i:-1,s:false},note:"",
+  teams:Object.fromEntries(TEAMS.map(t=>[t.id,{score:0,hist:[0],out:false,outAt:null,crown:false,last:0,moves:{}}])),undo:[]});
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null,ready=false,local=false,prevS=null,P=null;
+const cur=()=>P||S;
+function norm(s){if(!s)return s;s.halts=Array.isArray(s.halts)?s.halts:[];while(s.halts.length<3)s.halts.push(null);s.pick=s.pick||[];s.news=s.news||[];s.results=s.results||{};s.cfg=s.cfg||{};
+  s.teams=s.teams||{};TEAMS.forEach(t=>{const d=s.teams[t.id]=s.teams[t.id]||{score:0};d.score=+d.score||0;d.hist=d.hist||[d.score];d.moves=d.moves||{};if(d.outAt===undefined)d.outAt=null});
+  if(!s.hc){s.hc=1;s.results["0"]=s.results["0"]||{};Object.entries(HC).forEach(([id,v])=>{const d=s.teams[id];d.score+=v;d.hist=[d.score];s.results["0"][id]=(s.results["0"][id]||0)+v})}
+  s.qz=s.qz&&Number.isFinite(s.qz.i)?s.qz:{i:-1,s:false};s.note=typeof s.note==="string"?s.note:"";return s}
+
+/* ---------- opslag: live via MQTT (retained bericht), met lokale kopie als vangnet ---------- */
+const MQ_URL="wss://broker.hivemq.com:8884/mqtt",TOPIC="qtr-bday-18dec/handelsvloer-k7p2mz/state";
+const SID=Math.random().toString(36).slice(2,8);let seq=0,mq=null,pending=false;const mine=new Set();
+const bc=("BroadcastChannel" in window)?new BroadcastChannel("handelsvloer"):null;
+function lsGet(){try{return JSON.parse(localStorage.getItem("handelsvloer18")||"null")}catch(e){return null}}
+function lsSet(){try{localStorage.setItem("handelsvloer18",JSON.stringify(S))}catch(e){}}
+function cmsg(t){const m=$("cMsg");if(m)m.textContent=t}
+function setConn(t){$("conn").textContent=t}
+function pub(){lsSet();if(bc)try{bc.postMessage(S)}catch(e){}
+  if(mq&&mq.connected){mq.publish(TOPIC,JSON.stringify(S),{qos:1,retain:true},err=>{if(err)pending=true})}else pending=true}
+function stamp(n){n.sid=SID+"-"+(++seq);mine.add(n.sid)}
+async function save(next,msg){
+  if(!ready)return;
+  next.undo=S?[JSON.stringify({...S,undo:[]}),...(S.undo||[])].slice(0,12):[];
+  stamp(next);S=next;render();pub();cmsg((msg||"")+(mq&&mq.connected?"":" (nog niet verbonden, wordt verstuurd zodra het lukt)"));
+}
+function undoTo(prev){stamp(prev);S=prev;render();pub();cmsg("Ongedaan gemaakt")}
+(function(){
+  const c=lsGet();if(c){S=norm(c)}
+  if(bc)bc.onmessage=e=>{if(e.data&&e.data.sid&&!mine.has(e.data.sid)){S=norm(e.data);render()}};
+  const goReady=()=>{if(!ready){ready=true;render()}};
+  setTimeout(goReady,10000);
+  if(!window.mqtt){local=true;setConn("geen verbinding: alleen dit scherm");goReady();return}
+  setConn("verbinden…");
+  mq=mqtt.connect(MQ_URL,{reconnectPeriod:2000,connectTimeout:8000,clientId:"hv-"+SID});
+  mq.on("connect",()=>{setConn("");local=false;mq.subscribe(TOPIC,{qos:1});setTimeout(goReady,2500);if(pending&&ready&&S){pending=false;pub()}render()});
+  mq.on("message",(t,b)=>{let d;try{d=JSON.parse(b.toString())}catch(e){return}if(!d||(d.sid&&mine.has(d.sid)))return;S=norm(d);lsSet();ready=true;render()});
+  mq.on("offline",()=>{setConn("verbinding weg, opnieuw verbinden…");render()});
+  mq.on("reconnect",()=>setConn("verbinden…"));
+})();
+
+/* ---------- TV ---------- */
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);$("stage").style.transform=`scale(${s})`}
+addEventListener("resize",fit);
+
+function spark(h,c){
+  const W=120,H=44,mx=Math.max(4,...h),n=Math.max(h.length-1,1);
+  const p=h.map((v,i)=>[i/n*W,H-4-(v/mx)*(H-8)]);if(p.length===1)p.push([W,p[0][1]]);
+  const d=p.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d} L${W} ${H} L0 ${H}Z" fill="${c}" opacity=".14"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function incoming(st,id){return [];const r=[];TEAMS.forEach(t=>{const mv=st.teams[t.id].moves||{};Object.entries(mv).forEach(([p,dst])=>{if(dst===id&&st.teams[t.id].out)r.push(p)})});return r}
+
+function heroHTML(st,ph){
+  const r=RD[ph.r];
+  const num=ph.r===0?"OPENING":ph.r===5?"DE FINALE":"RONDE "+ph.r+" VAN 4";
+  const i=PH.indexOf(ph);const nx=PH[i+1];
+  const nxt=nx&&ph.k!=="pre"?`Hierna: <b>${esc(nx.t)}</b>`:"";
+  const note=(st.note||"").trim();
+  const cdh=`<div class="cd" id="cd"></div>`;
+  if(ph.k==="pre")return {cls:"pre",html:`<h1>Pak wat te eten</h1>`};
+  if(ph.qz&&!note){
+    const q=st.qz||{i:-1,s:false};
+    if(q.i<0)return {cls:"",html:`<div class="kick"><b>OPWARMERTJE</b></div><h1>${esc(ph.n)}</h1><div class="hb"><ul class="bul">${QZ_INTRO.map(x=>`<li>${x}</li>`).join("")}</ul>${cdh}</div>`};
+    const d=QZ[Math.min(q.i,QZ.length-1)],sh=!!q.s;
+    const ch=(a,lab,sm,c)=>`<div class="${sh?(d.a===a?"win":"dim"):""}" style="--c:${c}"><span>${a==="T"?"▲":"▼"}</span><div>${lab}<small>${sm}</small></div></div>`;
+    return {cls:"",html:`<div class="kick"><b>MILJONAIR OF SCHURK? · CITAAT ${q.i+1} VAN ${QZ.length}</b></div>
+      <p class="qq${d.en.length>90?" long":""}">“${esc(d.en)}”</p>
+      <div class="qwho">${sh?`<b>${esc(d.who)}</b>${esc(d.role)}`:""}</div>
+      <div class="qch">${ch("T","Miljonair","HAND OMHOOG","#19E27A")}${ch("S","Filmschurk","HAND OMLAAG","#FF4D4D")}</div>`};
+  }
+  let kick=ph.sub?num+" · "+ph.sub:num,cls="",pill="",title=ph.n||r.n,body="";
+  const bl=a=>a&&a.length?`<ul class="bul">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`:`<div style="flex:1"></div>`;
+  if(ph.k==="spel"){body=bl(ph.b)}
+  else if(ph.k==="sc"){cls="sc";kick="NA-BEURS · NA "+num;title="Achterkamertjespolitiek";pill="NA-BEURS · DEALS OPEN";
+    body=bl(["Insider trading toegestaan","Sluit deals en maak afspraken voor de stemming","Klok op nul? Dan sluit de achterkamer"])}
+  else if(ph.k==="st"){cls="st";kick="HANDELSSTOP "+(ph.h+1)+" VAN 3";title="Stemming";pill="HANDELSSTOP";
+    const al=TEAMS.filter(t=>!st.teams[t.id].out).length;const done=st.halts[ph.h];
+    body=bl([done?"Team "+esc(TM[done].nm)+" is eruit gestemd.":"Het team met de meeste stemmen gaat eruit",done?"":"Van <b>"+al+"</b> naar <b>"+(al-1)+"</b> teams"].filter(Boolean))}
+  else if(ph.k==="end"){kick="SLOTKOERS";title="Markt gesloten";pill="BEURS GESLOTEN";body=bl([])}
+  if(note)body=`<div class="note">${esc(note)}</div>`;
+  return {cls,html:`<div class="kick"><b>${esc(kick)}</b></div><h1>${esc(title)}</h1><div class="hb">${body}${cdh}</div>
+   <div class="foot"><div>${pill?`<span class="pill"><i></i>${esc(pill)}</span>`:""}<div class="next">${nxt}</div></div></div>`};
+}
+function rowsHTML(st){
+  const al=TEAMS.filter(t=>!st.teams[t.id].out).sort((a,b)=>st.teams[b.id].score-st.teams[a.id].score);
+  const out=TEAMS.filter(t=>st.teams[t.id].out).sort((a,b)=>st.halts.indexOf(a.id)-st.halts.indexOf(b.id));
+  let rank=0,prev=null;
+  const live=al.map((t,i)=>{const d=st.teams[t.id];if(d.score!==prev){rank=i+1;prev=d.score}
+    const inc=incoming(st,t.id);const l=d.last||0;
+    const mem=t.m.map(esc).join(" · ")+(inc.length?` · <b>${inc.map(esc).join(" · ")}</b>`:"");
+    return `<div class="rw" id="rw-${t.id}" style="--c:${t.c}"><span class="pos">${rank}</span><span class="sw"></span>
+      <div class="nm"><span class="tk">${esc(t.tk)}</span><span class="mb">${d.crown?"<em>★ GROOTSTE AANDEEL</em> ":""}${mem}</span></div>
+      <div class="px">${d.score}<small class="${l>0?"u":l<0?"d":"z"}">${l>0?"▲ +"+l:l<0?"▼ "+l:"■ 0"}</small></div></div>`});
+  const dead=out.map(t=>{const d=st.teams[t.id];const k=st.halts.indexOf(t.id);
+    const mv=t.m.map(p=>{const dst=(d.moves||{})[p];return dst&&dst!=="jury"&&TM[dst]?TM[dst].tk:null});
+    const to=[...new Set(mv.filter(Boolean))];const nj=mv.filter(x=>!x).length;
+    const where=(to.length?"spelers → "+to.join(", "):"")+(to.length&&nj?" · ":"")+(nj?nj+" in de jury":"");
+    return `<div class="rw out"><span class="pos">${k>=0?"ST "+(k+1):"UIT"}</span><span class="sw"></span><div class="nm"><span class="tk"><s>${esc(t.tk)}</s></span><span class="mb">van de beurs gehaald · ${d.score} biljetten</span></div></div>`});
+  return live.join("")+dead.join("");
+}
+function resHTML(st,i){const o=st.results[i]||{};const e=Object.entries(o).filter(([k,v])=>v&&TM[k]).sort((a,b)=>b[1]-a[1]);if(!e.length)return "";return `<div class="res">${e.map(([k,v])=>`<span class="${v<0?"neg":""}" style="--c:${TM[k].c}"><i></i>${TM[k].tk} ${v>0?"+":""}${v}</span>`).join("")}</div>`}
+function progHTML(st,ph){
+  const cur=ph.k==="pre"?-1:ph.r;
+  let h="";
+  RD.forEach((r,i)=>{
+    const done=ph.k==="end"||i<cur||(i===cur&&(ph.k==="sc"||ph.k==="st"));
+    const now=i===cur&&ph.k==="spel";
+    h+=`<div class="rd${now?" now":done?" done":""}"><div class="t"><span>${i===0?"START":i===5?"SLOT":"RONDE "+i}</span><span></span></div><div class="n"><span class="nn">${esc(r.n)}</span>${resHTML(st,i)}</div><div class="s">${now?"● NU":done&&!resHTML(st,i)?"✓ GESPEELD":""}</div></div>`;
+    const sp=STOPS.findIndex(s=>s.after===i);
+    if(sp>=0){
+      const gone=st.halts[sp];const active=ph.h===sp&&(ph.k==="sc"||ph.k==="st");
+      const cls=gone&&TM[gone]?"gone":active?ph.k:"";
+      const inner=cls==="gone"?`<b style="font-size:${TM[gone].tk.length>6?18:26}px">${esc(TM[gone].tk)}</b><small>eruit</small>`:`<b>STOP</b><small>${STOPS[sp].lab}</small>`;
+      const si=PH.findIndex(p=>p.k==="st"&&p.h===sp);const lb=active&&ph.k==="sc"?"na-beurs nu":active&&!gone?"stemming nu":"stemming "+(sp+1);
+      h+=`<div class="stop ${cls}"><div class="oct"><div>${inner}</div></div><span class="lb">${lb}</span></div>`;
+    }
+  });
+  return h;
+}
+function flashLive(st){const f=st&&st.flash;return !!(f&&f.type==="out"&&TM[f.team]&&Date.now()-f.at<20000)}
+function bigHTML(st,ph){
+  if(flashLive(st)){
+    const f=st.flash,t=TM[f.team],d=st.teams[f.team];const k=st.halts.indexOf(f.team);
+    const mv=t.m.map(p=>{const dst=(d.moves||{})[p];const T=dst&&dst!=="jury"?TM[dst]:null;return `<span>${esc(p)} → <b class="${T?"":"j"}">${T?esc(T.tk):"JURY"}</b></span>`}).join("");
+    return `<div class="big out"><div class="l">HANDELSSTOP${k>=0?" "+(k+1):""} · HANDEL STILGELEGD</div><div class="w stamp"><s>${esc(t.tk)}</s></div><div class="s">${esc(t.nm)} is van de beurs gehaald. Eindkoers ${d.score} biljetten.</div></div>`;
+  }
+  if(ph.k==="end"){
+    const al=TEAMS.filter(t=>!st.teams[t.id].out).sort((a,b)=>st.teams[b.id].score-st.teams[a.id].score);const w=al[0];
+    if(w){const inc=incoming(st,w.id);return `<div class="big win" style="--c:${w.c}"><div class="l">SLOTKOERS · WINNAAR VAN DE AVOND</div><div class="w stamp">${esc(w.tk)}</div><div class="s" style="margin-bottom:10px">${esc(w.nm)} wint de avond met ${st.teams[w.id].score} biljetten.</div><div class="s">${esc([...w.m,...inc].join(" · "))}</div></div>`}
+  }
+  return "";
+}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const HL=["AEX sluit {p}% hoger na sterke cijfers uit de keuken","Analisten verhogen koersdoel {T} naar {n} biljetten","Rente op stembiljetten blijft onveranderd op {p}%","{T} kondigt inkoop eigen aandelen aan ter waarde van {n} miljoen","Papierprijs stijgt {p}% door bouwwoede in de woonkamer","Moraal-index daalt naar laagste stand sinds 1987","Centrale bank drukt {n} miljard extra biljetten","Insiders melden verdacht veel gefluister bij de koelkast","Short-posities op {T} verdubbeld","Volatiliteitsindex staat op {d}","Goudprijs {n} dollar per ons, kroon niet inbegrepen","Bitcoin {p}% lager door een verkeerd geplaatste komma","Ratingbureau geeft {T} een AAA, niemand weet waarom","Hapjesindex {p}% hoger na nieuwe lading bitterballen","Dividend {T}: {d} cent per speler","Toezichthouder kijkt de andere kant op, beurs {p}% hoger","Olieprijs daalt {p}%, niemand in de kamer heeft olie","Fusiegeruchten rond {T} en {U}","Koffiefutures {p}% hoger, kopjes op","{T} verwacht {p}% meer winst en belooft verder niets","Handelsvolume {n}% boven gemiddelde, vooral in roddels","Obligaties {T} gewaardeerd op {d}, met een knipoog"];
+const nl=(x,d)=>x.toFixed(d).replace(".",",").replace(/\B(?=(\d{3})+(?!\d))/g,".");
+function marketNews(st){
+  let seed=st.phase*7919+(st.news||[]).length*31;TEAMS.forEach(t=>{seed=seed*31+st.teams[t.id].score+(st.teams[t.id].out?17:3)});const r=rng(seed);
+  const al=TEAMS.filter(t=>!st.teams[t.id].out);const pick=a=>a[Math.floor(r()*a.length)];
+  const q=TEAMS.map(t=>{const d=st.teams[t.id];if(d.out)return t.tk+" GEDELIST ▼ -100%";
+    const l=d.last||0;const ch=l>0?r()*8+1.2:l<0?-(r()*8+1.2):(r()*2-1)*.9;const px=d.score*112.5+400+r()*99;
+    return t.tk+" "+nl(px,2)+" "+(ch>=0?"▲ +":"▼ ")+nl(ch,2)+"%"});
+  const h=[...HL].sort(()=>r()-.5).slice(0,5).map(x=>{const T=al.length?pick(al):TEAMS[0];const o=al.filter(y=>y!==T);const U=o.length?pick(o):T;
+    return x.replace("{T}",T.nm).replace("{U}",U.nm).replace("{p}",nl(r()*30+.1,1)).replace("{n}",String(Math.floor(r()*900+12))).replace("{d}",nl(r()*60+10,2))});
+  const own=(st.news||[]).slice(0,2);
+  return [...own,...q.slice(0,3),h[0],h[1],...q.slice(3),h[2],h[3],h[4]];
+}
+let bigKey=null,bigOn=false;
+function renderTV(){
+  const st=cur()||fresh(),ph=PH[st.phase]||PH[0];$("pvTag").hidden=!P;$("stage").classList.toggle("pre",ph.k==="pre");
+  const hr=heroHTML(st,ph);const he=$("hero");he.className="hero "+hr.cls;he.innerHTML=hr.html;
+  $("rows").innerHTML=rowsHTML(st);
+  const al=TEAMS.filter(t=>!st.teams[t.id].out).length;$("lsub").textContent=al+" teams in de handel · biljetten";
+  if(prevS)TEAMS.forEach(t=>{const a=prevS.teams[t.id].score,b=st.teams[t.id].score;if(a!==b){const e=$("rw-"+t.id);e&&e.classList.add(b>a?"fu":"fd")}});
+  $("prog").innerHTML=progHTML(st,ph);
+  shrink(he.querySelector("h1"),hr.cls==="pre"?170:(he.querySelector(".bul li:nth-child(5)")?100:130),70);document.querySelectorAll(".rd .nn").forEach(e=>{e.style.whiteSpace="";shrink(e,38,24);if(e.offsetWidth>e.parentElement.clientWidth){if(/\s/.test(e.textContent.trim())){e.style.whiteSpace="normal";e.style.fontSize="28px"}else shrink(e,24,16)}});
+  const bg=bigHTML(st,ph);bigOn=flashLive(st);if(bg!==bigKey){bigKey=bg;$("bigs").innerHTML=bg}
+  const nw=marketNews(st).map(esc).join("   ◆   ");
+  const run=$("news");if(run.dataset.v!==nw){run.dataset.v=nw;run.innerHTML=nw||"&nbsp;";run.style.animation="none";void run.offsetWidth;run.style.animation="";run.style.animationDuration=Math.round((nw.length*14.4+1920)/140)+"s"}
+  tick();fitHero(he);
+}
+function fitHero(he){const ul=he.querySelector(".bul"),cd=he.querySelector(".hb .cd");let f=31,c=210;
+  const set=()=>{if(ul)ul.querySelectorAll("li").forEach(li=>li.style.fontSize=f+"px");if(ul)ul.style.gap=Math.round(f*.35)+"px";if(cd)cd.style.setProperty("--cds",c+"px")};set();
+  const hb=he.querySelector(".hb");if(!hb)return;const over=()=>(ul&&ul.offsetHeight>hb.clientHeight)||(cd&&cd.offsetHeight>hb.clientHeight);
+  while(over()&&f>18){f-=1;c=Math.max(150,c-4);set()}}
+function shrink(el,max,min){if(!el)return;let f=max;el.style.fontSize=f+"px";const box=el.parentElement;const over=()=>el.tagName==="H1"?el.scrollWidth>el.clientWidth:el.offsetWidth>box.clientWidth;while(f>min&&over()){f-=2;el.style.fontSize=f+"px"}}
+function left(){const x=$("ctl").hidden?cur():S;const t=x&&x.timer;if(!t)return null;if(t.paused!=null)return Math.max(0,Math.round(t.paused/1000));return t.end?Math.max(0,Math.round((t.end-Date.now())/1000)):null}
+const isReady=()=>{const x=$("ctl").hidden?cur():S;return !!(x&&x.timer&&x.timer.ready)};
+const paused=()=>{const x=$("ctl").hidden?cur():S;return !!(x&&x.timer&&x.timer.paused!=null)};
+const mmss=r=>String(Math.floor(r/60)).padStart(2,"0")+":"+String(r%60).padStart(2,"0");
+function tick(){
+  const cd=$("cd");const r=left();
+  if(cd){if(r===null){cd.innerHTML="";cd.className="cd";cd.style.fontSize=""}
+    else{const pz=paused(),rd=isReady();cd.innerHTML=`<small>${rd?"KLAAR VOOR START":pz?"GEPAUZEERD":r?"NOG":"TIJD IS OM"}</small>${mmss(r)}`;cd.className="cd"+(rd?" ready":pz?" pause":r<=30?" low":"");cd.style.fontSize=""}}
+  const ct=$("cTimer");if(ct)ct.innerHTML=r===null?"geen klok op de tv":(isReady()?"klaar, start met Volgende of ▶ ":paused()?"gepauzeerd op ":"loopt nog ")+"<b>"+mmss(r)+"</b>";
+  if(cur()&&!$("tv").hidden&&bigOn!==flashLive(cur()))renderTV();
+}
+setInterval(tick,500);
+
+/* ---------- CONTROLLER ---------- */
+let openMv=null,tlOpen=null;const draft={};
+function renderCtl(){
+  const has=!!S;
+  $("cSub").textContent=!ready?"verbinden…":!has?"nog geen spel gestart":(mq&&mq.connected?"live · ":"niet verbonden · ")+"fase "+(S.phase+1)+" van "+PH.length+(PH[S.phase].k!=="end"?" · tot "+hm(TT[S.phase]+PH[S.phase].dur):"");
+  $("cPh").textContent=has?PH[S.phase].t:"Start het spel";
+  $("bPrev").disabled=!has||S.phase===0;
+  const na=ready?nextAct(S):null;$("bNext").disabled=!na;
+  $("bNext").textContent=na?na.lab:"Volgende ▶";
+  const dis=has?"":"disabled";
+  const al=TEAMS.filter(t=>!has||!S.teams[t.id].out);
+  if(!$("sIn").contains(document.activeElement))$("sIn").innerHTML=al.map(t=>`<div class="srow" style="--c:${t.c}"><span class="n">${esc(t.nm)}</span><span class="s">${has?S.teams[t.id].score:0}</span><button class="btn" data-sd="-1" data-t="${t.id}" ${dis} aria-label="min">−</button><input type="number" data-si="${t.id}" value="${draft[t.id]||""}" placeholder="0" ${dis} aria-label="Biljetten ${esc(t.nm)}"><button class="btn" data-sd="1" data-t="${t.id}" ${dis} aria-label="plus">+</button></div>`).join("");
+  $("bSend").disabled=!has||!Object.values(draft).some(v=>v);$("bSClr").disabled=!Object.values(draft).some(v=>v);
+  $("trows").innerHTML=TEAMS.map(t=>{const d=has?S.teams[t.id]:{score:0};
+    if(d.out)return `<div class="trow" style="--c:${t.c}"><span class="n">${esc(t.nm)}</span><span class="s">${d.score}</span><button class="btn rf" data-show="${t.id}">Toon op tv</button><button class="btn rd2" data-back="${t.id}">Terug</button></div>`;
+    return `<div class="trow" style="--c:${t.c}"><span class="n">${esc(t.nm)}</span><span class="s">${d.score}</span><button class="btn${d.crown?" on":""}" data-a="cr" data-t="${t.id}" ${dis}>Aandeel</button><button class="btn" data-a="ko" data-t="${t.id}" ${dis}>Eruit</button></div>`}).join("");
+  const tm=has&&S.timer,pz=tm&&tm.paused!=null;
+  $("timers").innerHTML=(has&&PH[S.phase].dur?`<button class="btn am" data-m="blk">${PH[S.phase].cm||PH[S.phase].dur} min (blok)</button>`:"")+[5,10,15].map(m=>`<button class="btn" data-m="${m}" ${dis}>${m} min</button>`).join("")+`<button class="btn" data-m="+1" ${dis}>+1 min</button><button class="btn${pz?" go":""}" data-m="p" ${tm?"":"disabled"}>${tm&&tm.ready?"▶ Start":pz?"▶ Hervat":"❚❚ Pauze"}</button><button class="btn rd2" data-m="0" ${tm?"":"disabled"}>Stop</button>`;
+  if(!$("names").contains(document.activeElement)){
+    $("names").innerHTML=TEAMS.map(t=>`<form class="nmrow" data-nm="${t.id}" style="--c:${t.c}"><input type="text" id="nm-${t.id}" value="${esc(t.nm)}" maxlength="24" aria-label="Teamnaam"><input type="text" id="mm-${t.id}" value="${esc(t.m.join(", "))}" aria-label="Spelers"><button class="btn am" ${has?"":"disabled"}>Opslaan</button></form>`).join("");
+  }
+  $("bUndo").disabled=!has||!(S.undo&&S.undo.length);
+  if(document.activeElement!==$("iNote"))$("iNote").value=has?S.note||"":"";
+  $("phl").innerHTML=PH.map((p,i)=>{const cu=has&&S.phase===i,pa=has&&i<S.phase;
+    const ed=tlOpen===i?`<div class="tled"><div class="hd">${esc(p.t.toUpperCase())} · ${hm(TT[i])}${p.k!=="end"?"–"+hm(TT[i]+p.dur):""}</div>
+      ${p.k!=="end"?`<div class="ln"><span>DUUR</span><button class="btn" data-op="dur" data-i="${i}" data-v="-5">−5</button><button class="btn" data-op="dur" data-i="${i}" data-v="-1">−1</button><b>${p.dur} min</b><button class="btn" data-op="dur" data-i="${i}" data-v="1">+1</button><button class="btn" data-op="dur" data-i="${i}" data-v="5">+5</button></div>`:""}
+      <div class="ln"><span>BEGIN</span><button class="btn" data-op="shift" data-i="${i}" data-v="-5">−5</button><button class="btn" data-op="shift" data-i="${i}" data-v="-1">−1</button><b>${hm(TT[i])}</b><button class="btn" data-op="shift" data-i="${i}" data-v="1">+1</button><button class="btn" data-op="shift" data-i="${i}" data-v="5">+5</button></div>
+      <div class="row" style="margin-top:6px"><button class="btn am" data-op="now" data-i="${i}" style="flex:1">Begint nu (${hm(nowMin())})</button><button class="btn" data-tlc="1">Klaar</button></div>
+      <p>${i===0?"Verschuift de hele avond.":"Begin verschuiven rekt of krimpt het blok ervoor."} Alles erna schuift mee.</p></div>`:"";
+    return `<div class="tlr k-${p.k}${cu?" cur":""}${pa?" past":""}"><button class="tj" data-j="${i}" ${dis}><b>${hm(TT[i])}</b><span>${esc(p.t)}</span><em>${p.k!=="end"?p.dur+"m":""}</em></button><button class="te${tlOpen===i?" on":""}" data-ed="${i}" ${ready?"":"disabled"} aria-label="Tijd aanpassen">±</button></div>${ed}`}).join("");
+  tick();
+}
+function render(){applyCfg($("ctl").hidden?cur():S);if(!$("ctl").hidden)renderCtl();else renderTV();const c=$("ctl").hidden?cur():S;prevS=c?clone(c):null}
+const addNews=(n,t)=>{n.news=[t,...(n.news||[])].slice(0,8)};
+
+function go(i,back){
+  const n=clone(S);n.phase=i;n.timer=null;n.pick=[];n.flash=null;n.note="";const p=PH[i];
+  n.qz=p.qz&&back?{i:QZ.length-1,s:true}:{i:-1,s:false};
+  if(p.cm)n.timer={paused:p.cm*60000,ready:true};
+  if(p.k==="sc")addNews(n,"Na-beurs: de achterkamer is open. Deals mogen.");
+  if(p.k==="st")addNews(n,"Handelsstop "+(p.h+1)+": er wordt gestemd.");
+  if(p.k==="spel"&&p.r>0)addNews(n,p.t+" is begonnen.");
+  TEAMS.forEach(t=>n.teams[t.id].last=0);
+  save(n,"Fase: "+p.t);
+}
+/* één knop "Volgende": citaat → antwoord → volgend citaat, klok starten, dan pas het volgende blok */
+function nextAct(st){
+  if(!st)return {lab:"Spel starten",f:()=>save(fresh(),"Spel gestart")};
+  const ph=PH[st.phase];
+  if(ph.qz){const q=st.qz||{i:-1,s:false};
+    if(q.i>=0&&!q.s)return {lab:"Toon antwoord",f:()=>{const n=clone(S);n.qz={i:q.i,s:true};save(n,"Antwoord "+(q.i+1)+" op de tv")}};
+    if(q.i<QZ.length-1)return {lab:q.i<0?"Eerste citaat":"Citaat "+(q.i+2)+" van "+QZ.length,f:()=>{const n=clone(S);n.qz={i:q.i+1,s:false};save(n,"Citaat "+(q.i+2)+" op de tv")}};}
+  if(st.timer&&st.timer.ready)return {lab:"Start klok",f:()=>{const n=clone(S);n.timer={end:Date.now()+n.timer.paused};save(n,"Klok loopt")}};
+  if(st.phase<PH.length-1)return {lab:"Volgende ▶",f:()=>go(st.phase+1)};
+  return null;
+}
+function prevAct(){if(!S)return;const ph=PH[S.phase];
+  if(ph.qz){const q=S.qz||{i:-1,s:false};
+    if(q.i>=0&&q.s){const n=clone(S);n.qz={i:q.i,s:false};save(n,"Antwoord verborgen");return}
+    if(q.i>=0){const n=clone(S);n.qz={i:q.i-1,s:q.i-1>=0};save(n,"Terug");return}}
+  if(S.phase>0)go(S.phase-1,true)}
+function stepNext(){if(!ready)return;const a=nextAct(S);if(a)a.f()}
+$("bNext").onclick=stepNext;
+$("bPrev").onclick=prevAct;
+$("phl").onclick=e=>{
+  if(e.target.closest("[data-tlc]")){tlOpen=null;renderCtl();return}
+  const ed=e.target.closest("[data-ed]");if(ed){const i=+ed.dataset.ed;tlOpen=tlOpen===i?null:i;renderCtl();return}
+  const o=e.target.closest("[data-op]");if(o){schedEdit(+o.dataset.i,o.dataset.op,+o.dataset.v||0);return}
+  const b=e.target.closest("[data-j]");if(b&&S)go(+b.dataset.j)};
+function schedEdit(i,op,v){if(!ready)return;const n=S?clone(S):fresh();n.cfg=n.cfg||{};const c=n.cfg.sched2=n.cfg.sched2||{};
+  if(!Number.isFinite(c.s))c.s=DEF_S;c.d=PH.map((p,j)=>Array.isArray(c.d)&&Number.isFinite(c.d[j])?c.d[j]:p.d);
+  const start=j=>c.s+c.d.slice(0,j).reduce((a,b)=>a+b,0);
+  if(op==="dur")c.d[i]=Math.max(1,Math.min(240,c.d[i]+v));
+  if(op==="shift"){if(i===0)c.s+=v;else c.d[i-1]=Math.max(1,c.d[i-1]+v)}
+  if(op==="now"){const t=nowMin();if(i===0)c.s=t;else c.d[i-1]=Math.max(1,t-start(i-1))}
+  if(op==="reset")delete n.cfg.sched2;
+  save(n,op==="reset"?"Standaardtijden terug":PH[i].t+": "+hm(start(i))+(PH[i].k!=="end"?"–"+hm(start(i)+c.d[i]):""))}
+$("bTlReset").onclick=()=>schedEdit(0,"reset",0);
+$("sIn").addEventListener("input",e=>{const i=e.target.closest("[data-si]");if(!i)return;const v=parseInt(i.value,10);draft[i.dataset.si]=Number.isFinite(v)?v:0;$("bSend").disabled=!S||!Object.values(draft).some(x=>x);$("bSClr").disabled=!Object.values(draft).some(x=>x)});
+$("sIn").addEventListener("click",e=>{const b=e.target.closest("[data-sd]");if(!b)return;const id=b.dataset.t;draft[id]=(draft[id]||0)+(+b.dataset.sd);const i=document.querySelector(`[data-si="${id}"]`);if(i)i.value=draft[id]||"";$("bSend").disabled=!S||!Object.values(draft).some(x=>x);$("bSClr").disabled=!Object.values(draft).some(x=>x)});
+$("bSClr").onclick=()=>{Object.keys(draft).forEach(k=>delete draft[k]);document.activeElement&&document.activeElement.blur();renderCtl()};
+$("bSend").onclick=()=>{if(!S)return;const e=Object.entries(draft).filter(([k,v])=>v&&S.teams[k]&&!S.teams[k].out);if(!e.length)return;
+  const n=clone(S);const rr=String(PH[n.phase].r);n.results[rr]=n.results[rr]||{};const parts=[];
+  TEAMS.forEach(t=>n.teams[t.id].last=0);
+  e.forEach(([id,v])=>{const d=n.teams[id];d.score+=v;d.last=v;n.results[rr][id]=(n.results[rr][id]||0)+v;parts.push(TM[id].tk+" "+(v>0?"+":"")+v)});
+  TEAMS.forEach(t=>{const d=n.teams[t.id];if(!d.out)d.hist=[...(d.hist||[]),d.score].slice(-20)});
+  addNews(n,"Uitslag "+RD[PH[n.phase].r].n+": "+parts.join(", "));
+  Object.keys(draft).forEach(k=>delete draft[k]);document.activeElement&&document.activeElement.blur();save(n,"Verstuurd: "+parts.join(", "))};
+$("trows").onclick=e=>{
+  if(!S)return;
+  const sh=e.target.closest("[data-show]");if(sh){const n=clone(S);n.flash={type:"out",team:sh.dataset.show,at:Date.now()};save(n,"De handelsstop staat 20 seconden op de tv");return}
+  const bk=e.target.closest("[data-back]");if(bk){const id=bk.dataset.back;const n=clone(S);const d=n.teams[id];d.out=false;d.outAt=null;d.moves={};n.halts=n.halts.map(x=>x===id?null:x);n.flash=null;openMv=null;addNews(n,"Handel in "+TM[id].tk+" hervat.");save(n,"Team teruggezet");return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const n=clone(S),id=b.dataset.t,d=n.teams[id],T=TM[id];
+  if(false){const v=b.dataset.a==="up"?1:-1;d.score+=v;d.last=(d.last||0)+v;const rr=String(PH[n.phase].r);n.results[rr]=n.results[rr]||{};n.results[rr][id]=(n.results[rr][id]||0)+v;if(d.hist.length)d.hist[d.hist.length-1]=d.score}
+  if(b.dataset.a==="cr"){const on=!d.crown;TEAMS.forEach(t=>n.teams[t.id].crown=false);d.crown=on;if(on)addNews(n,"Team "+T.nm+" krijgt het grootste aandeel en beslist bij gelijkspel.")}
+  if(b.dataset.a==="ko"){
+    const p=PH[n.phase];let k=p.h!==undefined?p.h:n.halts.findIndex(x=>!x);if(k<0)k=2;
+    d.out=true;d.outAt=Date.now();d.moves={};d.crown=false;n.halts[k]=id;n.pick=n.pick.filter(x=>x!==id);
+    n.flash={type:"out",team:id,at:Date.now()};
+    addNews(n,"HANDEL STILGELEGD in "+T.tk+". Team "+T.nm+" is eruit gestemd.");
+  }
+  save(n);
+};
+$("timers").onclick=e=>{const b=e.target.closest("[data-m]");if(!b||!S)return;const n=clone(S);const m=b.dataset.m;const t=n.timer;
+  if(m==="blk")n.timer={end:Date.now()+(PH[n.phase].cm||PH[n.phase].dur)*60000};
+  else if(m==="0")n.timer=null;
+  else if(m==="p"){if(!t)return;n.timer=t.paused!=null?{end:Date.now()+t.paused}:{paused:Math.max(0,t.end-Date.now())}}
+  else if(m==="+1"&&t&&t.ready){t.paused+=60000}
+  else if(m==="+1"){if(!t)n.timer={end:Date.now()+60000};else if(t.paused!=null)t.paused+=60000;else t.end+=60000}
+  else n.timer={end:Date.now()+(+m)*60000};save(n)};
+$("fTimer").onsubmit=e=>{e.preventDefault();if(!S)return;const v=$("tIn").value.trim().replace(",",".");let sec=NaN;
+  const mm=v.match(/^(\d+):(\d{1,2})$/);if(mm)sec=(+mm[1])*60+(+mm[2]);else if(/^\d+(\.\d+)?$/.test(v))sec=Math.round(parseFloat(v)*60);
+  if(!(sec>0&&sec<=6*3600)){cmsg("Typ minuten, bv. 7 of 7:30");return}
+  const n=clone(S);n.timer={end:Date.now()+sec*1000};$("tIn").value="";$("tIn").blur();save(n,"Klok: "+mmss(sec))};
+$("names").addEventListener("submit",e=>{e.preventDefault();const f=e.target.closest("[data-nm]");if(!f||!S)return;const id=f.dataset.nm;
+  const nm=$("nm-"+id).value.trim().slice(0,24),m=$("mm-"+id).value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,10);
+  const n=clone(S);n.cfg[id]={nm:nm||BASE.find(b=>b.id===id).nm,m:m.length?m:BASE.find(b=>b.id===id).m};
+  document.activeElement&&document.activeElement.blur();save(n,"Team opgeslagen: "+n.cfg[id].nm)});
+$("fNote").onsubmit=e=>{e.preventDefault();if(!S)return;const n=clone(S);n.note=$("iNote").value.trim().slice(0,300);$("iNote").blur();save(n,n.note?"Tekst staat op de tv":"Standaardpunten terug")};
+$("bNoteClr").onclick=()=>{$("iNote").value="";if(!S)return;const n=clone(S);n.note="";save(n,"Standaardpunten terug")};
+$("fNews").onsubmit=e=>{e.preventDefault();const v=$("iNews").value.trim();if(!v||!S)return;const n=clone(S);addNews(n,v);$("iNews").value="";save(n,"Op de ticker gezet")};
+$("bUndo").onclick=()=>{if(!S||!S.undo||!S.undo.length)return;const prev=norm(JSON.parse(S.undo[0]));prev.undo=S.undo.slice(1);undoTo(prev)};
+$("bReset").onclick=()=>{const b=$("bReset");if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="Zeker weten? Tik nog een keer";setTimeout(()=>{b.dataset.c="";b.textContent="Nieuw spel (scores op nul)"},4000);return}b.dataset.c="";b.textContent="Nieuw spel (scores op nul)";const f=fresh();f.cfg=clone((S&&S.cfg)||{});save(f,"Nieuw spel gestart, teams en tijden blijven")};
+
+/* ---------- voorbeeldmodus (alleen dit scherm, raakt het live spel niet) ---------- */
+function demoState(i){
+  const st=fresh();st.phase=i;st.cfg=clone((S&&S.cfg)||{});const ph=PH[i];
+  const RES={1:{o:4,g:2,b:1},2:{g:4,b:2,z:1},3:{b:4,o:2,g:1},4:{g:4,o:2,b:1}};
+  const OUT=[{t:"r",mv:{Koen:"b",Nadav:"z"}},{t:"z",mv:{Camee:"g",Petar:"b"}},{t:"o",mv:{}}];
+  const upto=ph.k==="pre"?-1:ph.k==="spel"?ph.r-1:ph.r;
+  st.news=["Voorbeeld: zo ziet de avond eruit."];
+  for(let r=1;r<=upto;r++){
+    const o=RES[r];if(!o)continue;st.results[r]=clone(o);
+    TEAMS.forEach(t=>st.teams[t.id].last=0);
+    Object.entries(o).forEach(([id,v])=>{st.teams[id].score+=v;st.teams[id].last=v});
+    TEAMS.forEach(t=>{const d=st.teams[t.id];if(!d.out)d.hist.push(d.score)});
+    st.news.unshift("Uitslag "+RD[r].n+": "+Object.entries(o).map(([k,v])=>TM[k].tk+" +"+v).join(", "));
+    if(r===1)st.teams.o.crown=true;
+    STOPS.forEach((sp,k)=>{if(sp.after!==r)return;const si=PH.findIndex(p=>p.k==="st"&&p.h===k);if(si>i)return;
+      const d=st.teams[OUT[k].t];d.out=true;d.crown=false;d.moves=clone(OUT[k].mv);st.halts[k]=OUT[k].t;
+      st.news.unshift("HANDEL STILGELEGD in "+TM[OUT[k].t].tk+".")});
+  }
+  if(ph.k==="st"&&st.halts[ph.h])st.flash={type:"out",team:st.halts[ph.h],at:Date.now()};
+  if(ph.cm)st.timer={end:Date.now()+ph.cm*60000+1500};else if(ph.k==="sc")st.timer={end:Date.now()+10*60000+1500};
+  if(ph.qz)st.qz={i:1,s:true};
+  st.news=st.news.slice(0,6);return st;
+}
+function pvShow(i){$("pv").classList.remove("idle");P=demoState(Math.max(0,Math.min(PH.length-1,i)));prevS=null;bigKey=null;
+  ["pvLbl","pvPrev","pvNext","pvOut","pvClose"].forEach(x=>$(x).hidden=false);$("pvOpen").hidden=true;
+  $("pvLbl").textContent=(P.phase+1)+"/"+PH.length+" · "+PH[P.phase].t;$("pvOut").disabled=!P.halts.some(Boolean);render()}
+function pvEnd(){P=null;prevS=null;bigKey=null;["pvLbl","pvPrev","pvNext","pvOut","pvClose"].forEach(x=>$(x).hidden=true);$("pvOpen").hidden=false;render()}
+$("pvOpen").onclick=()=>pvShow(S?S.phase:0);
+$("pvPrev").onclick=()=>pvShow(P.phase-1);
+$("pvNext").onclick=()=>pvShow(P.phase+1);
+$("pvClose").onclick=pvEnd;
+$("pvOut").onclick=()=>{const last=[...P.halts].reverse().find(Boolean);if(last){P.flash={type:"out",team:last,at:Date.now()};bigKey=null;render()}};
+let idleT=null;
+function wake(){const pv=$("pv");pv.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(!P)pv.classList.add("idle")},3000)}
+addEventListener("mousemove",wake);addEventListener("pointerdown",wake);
+/* bediening op de tv zelf: klik of → = volgende stap, ← = terug, spatie of P = klok pauze/start */
+let armT=0,hintT=null;
+function tvHint(t){const h=$("tvHint");h.textContent=t;h.hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>h.hidden=true,2600)}
+function tvNext(){if(!S&&!ready)return;const t=S&&S.timer;const running=t&&t.end&&t.paused==null&&t.end-Date.now()>5000;
+  const a=nextAct(S);if(!a)return;
+  if(running&&a.lab==="Volgende ▶"&&Date.now()-armT>3000){armT=Date.now();tvHint("De klok loopt nog. Klik nog een keer om door te gaan.");return}
+  armT=0;a.f()}
+function tvPause(){if(!S||!S.timer)return;const n=clone(S),t=n.timer;n.timer=t.paused!=null?{end:Date.now()+t.paused}:{paused:Math.max(0,t.end-Date.now())};save(n)}
+addEventListener("keydown",e=>{if($("tv").hidden)return;wake();
+  if(P){if(e.key==="ArrowRight")pvShow(P.phase+1);if(e.key==="ArrowLeft")pvShow(P.phase-1);if(e.key==="Escape")pvEnd();return}
+  if(["ArrowRight","PageDown","Enter"].includes(e.key)){e.preventDefault();tvNext()}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prevAct()}
+  else if(e.key===" "||e.key==="p"||e.key==="P"){e.preventDefault();tvPause()}});
+$("stage").addEventListener("click",e=>{if(P||e.target.closest("a,button"))return;tvNext()});
+
+function route(){const c=location.hash==="#controller";$("ctl").hidden=!c;$("tv").hidden=c;prevS=null;bigKey=null;render();if(!c)fit()}
+addEventListener("hashchange",route);route();fit();
+}
+</script>
+</body>
+</html>
