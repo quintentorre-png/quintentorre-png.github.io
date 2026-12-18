@@ -187,6 +187,7 @@ input[type=text]{width:100%;min-height:48px;font:16px "IBM Plex Mono",monospace;
 /* ---- v6: dia's per ronde ---- */
 .hero.pre{justify-content:center}
 .hero.pre h1{font-size:170px;white-space:normal}
+.hero.pre .pw{font-family:"Bebas Neue",sans-serif;font-size:96px;line-height:.95;color:var(--amb);margin-top:30px}
 .hb{flex:1;display:flex;gap:36px;align-items:center;margin-top:18px;min-height:0}
 .hb .cd{margin-left:auto;font-size:var(--cds,210px)!important;flex:none}
 .hb .cd small{font-size:24px}
@@ -451,7 +452,7 @@ function heroHTML(st,ph){
   const nxt=nx&&ph.k!=="pre"?`Hierna: <b>${esc(nx.t)}</b>`:"";
   const note=(st.note||"").trim();
   const cdh=`<div class="cd" id="cd"></div>`;
-  if(ph.k==="pre")return {cls:"pre",html:`<h1>Pak wat te eten</h1>`};
+  if(ph.k==="pre")return {cls:"pre",html:`<h1>Neem eten</h1><div class="pw">Begin nog niet aan de puzzels!</div>`};
   if(ph.qz&&!note){
     const q=st.qz||{i:-1,s:false};
     if(q.i<0)return {cls:"",html:`<div class="kick"><b>OPWARMERTJE</b></div><h1>${esc(ph.n)}</h1><div class="hb"><ul class="bul">${QZ_INTRO.map(x=>`<li>${x}</li>`).join("")}</ul>${cdh}</div>`};
